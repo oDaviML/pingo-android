@@ -336,7 +336,7 @@ class EditarLancamentoTest {
     @Test
     fun `sair da classificacao de transferencia limpa vinculo e metadado`() = runTest {
         val origem = ambiente.instrumento(ambiente.conta("Nubank"))
-        val categoria = ambiente.categoria("Salário", TipoCategoria.RECEITA)
+        val categoria = ambiente.categoria("Mercado", TipoCategoria.DESPESA)
         ambiente.lancamentos.salvar(
             lancamentoDeTeste(
                 publicId = "lanc",
@@ -351,7 +351,7 @@ class EditarLancamentoTest {
         val resultado = ambiente.editar.editar(
             edicao(
                 publicId = "lanc",
-                tipo = TipoLancamento.RECEITA,
+                tipo = TipoLancamento.DESPESA,
                 valorCentavos = 50000,
                 instrumento = origem.publicId,
                 categoria = categoria.publicId,
@@ -361,7 +361,7 @@ class EditarLancamentoTest {
         val salvo = (resultado as ResultadoDaEdicao.Salvo).lancamento
         assertNull(salvo.transferenciaId)
         assertNull(salvo.tipoSemTransferencia)
-        assertEquals(TipoLancamento.RECEITA, salvo.tipo)
+        assertEquals(TipoLancamento.DESPESA, salvo.tipo)
     }
 
     @Test

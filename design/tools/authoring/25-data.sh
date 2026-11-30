@@ -257,6 +257,38 @@ txt "$V" "R\$ 21,90" Amount onBackground; A=$R
 comp "$V"; prop "$V" Title text '"Spotify"' "$T"; prop "$V" Detail text '"Próxima cobrança ≈ 12/11 · Nubank"' "$S"; prop "$V" Amount text '"R$ 21,90"' "$A"
 
 VARIANTS=()
+for type in Expense Income Benefit; do
+  for mode in Auto Reminder; do
+    case $type in
+      Expense) title="Aluguel"; detail="Dia 10 · Nubank · próx. 10/11"; amt="- R\$ 1.800,00"; tone=expense; cat=Moradia ;;
+      Income) title="Salário"; detail="5º dia útil · Inter · próx. 07/11"; amt="+ R\$ 5.200,00"; tone=income; cat=Receita ;;
+      Benefit) title="Recarga VR"; detail="1º dia útil · Caju VR · próx. 03/11"; amt="+ R\$ 800,00"; tone=income; cat=Assinaturas ;;
+    esac
+    if [[ $mode == Auto ]]; then
+      mlabel="Automática"; mbg=primaryContainer; mfg=onPrimaryContainer
+    else
+      mlabel="Lembrete"; mbg=warningContainer; mfg=onWarningContainer
+    fi
+    frame "$G" "Type=$type, Mode=$mode" '{"layout":"horizontal","gap":12,"padding":[12,16,12,16],"crossAlign":"center","sizingH":"fixed","sizingV":"hug"}' 412
+    V=$R; paint "$V" fill surface
+    inst "$V" "$CA"; CAI=$R; props_of "$CAI" "$(jq -cn --arg c "$cat" '{Category:$c}')"
+    col "$V" "Text" 2; TX=$R; set_props "$TX" '{"sizingH":"fill"}'
+    row "$TX" "TitleRow" 6; TR=$R
+    txt "$TR" "$title" "Body Strong" onBackground; T=$R
+    frame "$TR" "ModeBadge" '{"layout":"horizontal","padding":[2,8,2,8],"cornerRadius":6,"sizingH":"hug","sizingV":"hug"}'; paint "$R" fill "$mbg"; txt "$R" "$mlabel" "Label Small" "$mfg"
+    txt "$TX" "$detail" Caption onSurfaceVariant '{"props":{"sizingH":"fill","textAutoResize":"height"}}'; S=$R
+    txt "$V" "$amt" Amount "$tone"; A=$R
+    comp "$V"
+    prop "$V" Title text "$(jq -cn --arg v "$title" '$v')" "$T"
+    prop "$V" Detail text "$(jq -cn --arg v "$detail" '$v')" "$S"
+    prop "$V" Amount text "$(jq -cn --arg v "$amt" '$v')" "$A"
+    prop "$V" Category instanceSwap "$(ref "$CA")" "$CAI"
+    VARIANTS+=("$V")
+  done
+done
+combine "RecurrenceRow" "$SETW" "${VARIANTS[@]}"
+
+VARIANTS=()
 for tone in Recognized Review Ignored Unknown; do
   case $tone in
     Recognized) bg=incomeContainer; c=income; n=184; l="Reconhecidas" ;;

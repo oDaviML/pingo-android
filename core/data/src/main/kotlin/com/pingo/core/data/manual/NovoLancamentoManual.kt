@@ -8,6 +8,7 @@ import java.time.Instant
 enum class CampoDeLancamentoManual {
     TIPO,
     VALOR,
+    CONTA,
     INSTRUMENTO,
     ORIGEM,
     DESTINO,
@@ -17,13 +18,14 @@ enum class CampoDeLancamentoManual {
 data class NovoLancamentoManual(
     val tipo: TipoLancamento,
     val valorCentavos: Long,
-    val instrumentoPublicId: String?,
+    val instrumentoPublicId: String? = null,
     val destinoPublicId: String? = null,
     val categoriaPublicId: String? = null,
     val dataHora: Instant,
     val estabelecimento: String? = null,
     val totalParcelas: Int = 1,
     val modoParcelamento: ModoParcelamento = ModoParcelamento.VALOR_TOTAL,
+    val contaPublicId: String? = null,
 )
 
 sealed interface ResultadoLancamentoManual {

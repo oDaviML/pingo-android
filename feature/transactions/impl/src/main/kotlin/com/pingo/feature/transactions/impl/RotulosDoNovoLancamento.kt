@@ -67,22 +67,27 @@ internal object RotulosDoNovoLancamento {
         return "$totalParcelas parcelas de ${Valores.formatar(parcelaCentavos)} · Total ${Valores.formatar(totalCentavos)}"
     }
 
-    fun origemIgualAoDestino(estado: NovoLancamentoUiState): Boolean =
-        estado.tipo == TipoDoLancamentoManual.TRANSFERENCIA && estado.instrumento != null && estado.instrumento == estado.destino
+    fun origemIgualAoDestino(estado: NovoLancamentoUiState): Boolean = estado.tipo == TipoDoLancamentoManual.TRANSFERENCIA &&
+        (
+            (estado.conta != null && estado.conta == estado.destinoConta) ||
+                (estado.conta == null && estado.instrumento != null && estado.instrumento == estado.destino)
+            )
 
-    fun mensagemDoInstrumento(estado: NovoLancamentoUiState): String? = when {
-        estado.semInstrumentos -> "Nenhum instrumento cadastrado. Cadastre um banco para lançar."
-        CampoDeLancamentoManual.INSTRUMENTO !in estado.erros -> null
+    fun mensagemDaConta(estado: NovoLancamentoUiState): String? = when {
+        estado.semContas -> "Nenhuma conta cadastrada. Cadastre um banco para lançar."
+        CampoDeLancamentoManual.CONTA !in estado.erros && CampoDeLancamentoManual.INSTRUMENTO !in estado.erros -> null
         estado.tipo == TipoDoLancamentoManual.RECEITA -> "Informe onde o dinheiro entrou"
         else -> "Informe de onde saiu o dinheiro"
     }
+
+    fun mensagemDoInstrumento(estado: NovoLancamentoUiState): String? = mensagemDaConta(estado)
 
     fun mensagemDaOrigem(estado: NovoLancamentoUiState): String? =
         if (CampoDeLancamentoManual.ORIGEM in estado.erros) "Escolha a conta de origem" else null
 
     fun mensagemDoDestino(estado: NovoLancamentoUiState): String? = when {
         CampoDeLancamentoManual.DESTINO !in estado.erros -> null
-        estado.instrumento != null && estado.instrumento == estado.destino -> "Origem e destino precisam ser diferentes"
+        origemIgualAoDestino(estado) -> "Origem e destino precisam ser diferentes"
         else -> "Escolha a conta de destino"
     }
 

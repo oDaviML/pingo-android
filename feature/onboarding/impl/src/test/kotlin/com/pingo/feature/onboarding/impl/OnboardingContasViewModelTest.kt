@@ -200,13 +200,20 @@ class OnboardingContasViewModelTest {
     }
 
     @Test
-    fun `nao remove o ultimo instrumento do banco`() {
+    fun `nao remove o ultimo instrumento de beneficio e permite zero em conta corrente`() {
+        viewModel.onEvent(OnboardingContasEvent.AlternarBanco(InstituicaoFinanceira.CAJU))
+        val chaveCaju = chaveDe(InstituicaoFinanceira.CAJU)
+        alterar(InstituicaoFinanceira.CAJU, EventoDoFormularioDeConta.AlterarBeneficio(chaveCaju, BeneficioVoucher.VR))
+        alterar(InstituicaoFinanceira.CAJU, EventoDoFormularioDeConta.AlterarSaldoInicial(chaveCaju, "250,00"))
+        alterar(InstituicaoFinanceira.CAJU, EventoDoFormularioDeConta.RemoverInstrumento(chaveCaju))
+
+        assertEquals(listOf(TipoInstrumento.VOUCHER), contaDe(InstituicaoFinanceira.CAJU).instrumentos.map { it.tipo })
+
         viewModel.onEvent(OnboardingContasEvent.AlternarBanco(InstituicaoFinanceira.NUBANK))
         preencherCredito(InstituicaoFinanceira.NUBANK)
-
         alterar(InstituicaoFinanceira.NUBANK, EventoDoFormularioDeConta.RemoverInstrumento(chaveDe(InstituicaoFinanceira.NUBANK)))
 
-        assertEquals(listOf(TipoInstrumento.CREDITO), contaDe(InstituicaoFinanceira.NUBANK).instrumentos.map { it.tipo })
+        assertTrue(contaDe(InstituicaoFinanceira.NUBANK).instrumentos.isEmpty())
         assertTrue(viewModel.uiState.value.podeContinuar)
     }
 

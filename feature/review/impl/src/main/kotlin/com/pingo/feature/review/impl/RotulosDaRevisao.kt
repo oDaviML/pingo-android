@@ -9,12 +9,13 @@ internal object RotulosDaRevisao {
     const val VAZIO: String = "Tudo em dia 💧"
     const val VAZIO_DETALHE: String = "Nenhum lançamento esperando revisão."
     const val TEXTO_INDISPONIVEL: String = "Texto indisponível neste aparelho"
-    const val INSTRUMENTO_NECESSARIO: String = "Escolha um instrumento no detalhe para confirmar."
+    const val INSTRUMENTO_NECESSARIO: String = "Escolha a conta no detalhe para confirmar."
+    const val CONTA_NECESSARIA: String = "Escolha a conta no detalhe para confirmar."
     const val BENEFICIO_AMBIGUO_ORIENTACAO: String =
         "Não foi possível identificar qual benefício (VR, VA ou VT) recebeu a recarga."
     const val DIVERGENCIA_RECARGA_ORIENTACAO: String =
         "Valor ou data diferente da recarga prevista. Escolha como registrar."
-    const val SEM_OPCOES_DE_TRANSFERENCIA: String = "Nenhum instrumento de outra conta disponível."
+    const val SEM_OPCOES_DE_TRANSFERENCIA: String = "Nenhuma outra conta disponível."
 
     fun quantidade(total: Int): String = if (total == 1) "1 para revisar" else "$total para revisar"
 
@@ -25,6 +26,8 @@ internal object RotulosDaRevisao {
         MotivoDaRevisao.ESTABELECIMENTO_NOVO -> "Estabelecimento novo"
         MotivoDaRevisao.INSTRUMENTO_AMBIGUO -> "Instrumento ambíguo"
         MotivoDaRevisao.INSTRUMENTO_NAO_ENCONTRADO -> "Instrumento não encontrado"
+        MotivoDaRevisao.CONTA_AMBIGUA -> "Conta ambígua"
+        MotivoDaRevisao.CONTA_NAO_ENCONTRADA -> "Conta não encontrada"
         MotivoDaRevisao.MOEDA_ESTRANGEIRA -> "Moeda estrangeira"
         MotivoDaRevisao.DADOS_INCOMPLETOS -> "Dados incompletos"
         MotivoDaRevisao.BENEFICIO_AMBIGUO -> "Benefício ambíguo"

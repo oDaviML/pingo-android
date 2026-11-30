@@ -273,6 +273,7 @@ class ReviewViewModel private constructor(
                         publicId = lancamento.publicId,
                         tipo = lancamento.tipo,
                         valorCentavos = lancamento.valorCentavos,
+                        contaPublicId = lancamento.contaPublicId,
                         instrumentoPublicId = lancamento.instrumentoPublicId,
                         categoriaPublicId = categoriaPublicId,
                         dataHora = lancamento.dataHora,
@@ -292,13 +293,14 @@ class ReviewViewModel private constructor(
     private fun abrirMarcarTransferencia(publicId: String) {
         val lancamento = lancamentoAtual(publicId) ?: return
 
+        val opcoesConta = contasParaTransferencia(base.value, lancamento)
         controle.update {
             it.copy(
                 painelDeTransferencia = MarcarTransferenciaDaRevisao(
                     lancamentoPublicId = lancamento.publicId,
                     estabelecimento = lancamento.estabelecimento.orEmpty(),
                     valorCentavos = lancamento.valorCentavos,
-                    opcoes = instrumentosParaTransferencia(base.value, lancamento),
+                    opcoes = opcoesConta.ifEmpty { instrumentosParaTransferencia(base.value, lancamento) },
                 ),
                 mensagem = null,
             )

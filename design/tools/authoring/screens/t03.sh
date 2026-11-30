@@ -28,7 +28,7 @@ appbar "$SC" Small "Revisão de pendentes"; link "$R" home dissolve 150
 body_hug "$SC" 16 20 4 24; B=$R
 rev_header "$B"; link "$REV_ALL" rev_empty dissolve 150
 review_card "$B" LowConfidence "Padaria do Zé" "- R\$ 42,90" "Compra aprovada R\$ 42,90 PADARIA DO ZE" Alimentação; link "$R" rev_sheet up 250
-review_card "$B" Duplicate "Mercado do Bairro" "- R\$ 80,00" "Pix enviado R\$ 80,00 para Mercado do Bairro" Mercado
+review_card "$B" Duplicate "Mercado do Bairro" "- R\$ 80,00" "Pix enviado R\$ 80,00 na conta Inter para Mercado do Bairro" Mercado
 review_card "$B" NewMerchant "ZPT*LOJA2231" "- R\$ 19,90" "Compra no débito R\$ 19,90 ZPT*LOJA2231" Outros
 
 sheet_screen rev_sheet "$H" 2 "2 · Trocar categoria" "T-06.2 Revisão — trocar categoria"
@@ -55,15 +55,41 @@ spacer "$B"
 # ---------------- T-07 Novo lançamento ----------------
 H="08 T-07 · Novo lançamento"
 
+pay_method_chips() {
+  local parent="$1" selected="${2:-Conta}"
+  txt "$parent" "Forma de pagamento" "Body Small" onSurfaceVariant
+  hrow "$parent" "Forma de pagamento" 8; local ch=$R
+  set_props "$ch" '{"wrap":true,"crossGap":8}'
+  local st_acc="Unselected" st_cred="Unselected" st_deb="Unselected"
+  case "$selected" in
+    Conta) st_acc="Selected" ;;
+    Crédito) st_cred="Selected" ;;
+    Débito) st_deb="Selected" ;;
+  esac
+  inst "$ch" FilterChip; props_of "$R" "$(jq -cn --arg s "$st_acc" '{Kind:"Toggle", Label:"Conta (Pix/boleto)", State:$s}')"
+  inst "$ch" FilterChip; props_of "$R" "$(jq -cn --arg s "$st_cred" '{Kind:"Toggle", Label:"Crédito · 4321", State:$s}')"
+  inst "$ch" FilterChip; props_of "$R" "$(jq -cn --arg s "$st_deb" '{Kind:"Toggle", Label:"Débito", State:$s}')"
+}
+
 new_form() {
   local parent="$1" kind="$2" astate="$3" avalue="$4" asup="$5" place="$6"
   segmented "$parent" "$kind"; NEW_SEG=$R
   amount_field "$parent" "$astate" "$avalue" "$asup"; NEW_AMT=$R
   if [[ "$kind" == Transferência ]]; then
-    select_field "$parent" "Origem" "Inter · conta" landmark
-    select_field "$parent" "Destino" "Mercado Pago · conta" landmark
+    select_field "$parent" "Origem" "Inter" landmark
+    select_field "$parent" "Destino" "Mercado Pago" landmark
+  elif [[ "$kind" == Receita ]]; then
+    select_field "$parent" "Conta ou benefício" "Inter · conta" landmark
+    txt "$parent" "Contas correntes e benefícios (sem cartões)" Caption onSurfaceVariant
+    select_field "$parent" "Categoria" "$place" tag
   else
-    select_field "$parent" "Instrumento" "Nubank · crédito" credit-card
+    select_field "$parent" "Conta" "Nubank pessoal" landmark
+    if [[ "$astate" == Filled ]]; then
+      pay_method_chips "$parent" Crédito
+      select_field "$parent" "Parcelamento" "À vista" repeat
+    else
+      pay_method_chips "$parent" Conta
+    fi
     select_field "$parent" "Categoria" "$place" tag
   fi
   select_field "$parent" "Data" "Hoje, 22 de outubro" calendar-days; NEW_DATE=$R
@@ -80,31 +106,37 @@ new_form "$NB" Despesa Empty "0,00" "Digite no teclado abaixo" "Escolher categor
 field "$NB" Default "Estabelecimento ou descrição" "Opcional" " " store
 inst "$NB" NumericKeypad; fillw "$R"
 
-new_screen new_filled 2 "2 · Preenchido" "T-07.2 Novo lançamento — preenchido"
+new_screen new_filled 2 "2 · Despesa" "T-07.2 Novo lançamento — despesa"
 new_form "$NB" Despesa Filled "42,90" "Pronto para salvar" "Alimentação"
 field "$NB" Filled "Estabelecimento ou descrição" "Padaria do Zé" "Categoria sugerida pelo estabelecimento" store
 inst "$NB" NumericKeypad; fillw "$R"
 
-new_screen new_transfer 3 "3 · Transferência" "T-07.3 Novo lançamento — transferência"
+new_screen new_income 3 "3 · Receita" "T-07.3 Novo lançamento — receita"
+new_form "$NB" Receita Filled "5.200,00" "Pronto para salvar" "Salário"
+field "$NB" Filled "Descrição" "Salário mensal" " " pencil
+inst "$NB" NumericKeypad; fillw "$R"
+
+new_screen new_transfer 4 "4 · Transferência" "T-07.4 Novo lançamento — transferência"
 new_form "$NB" Transferência Filled "500,00" "Origem e destino precisam ser diferentes" ""
 field "$NB" Default "Descrição" "Opcional" " " pencil
 inst "$NB" NumericKeypad; fillw "$R"
 
-new_screen new_error 4 "4 · Validação" "T-07.4 Novo lançamento — erro de validação"
+new_screen new_error 5 "5 · Validação" "T-07.5 Novo lançamento — erro de validação"
 segmented "$NB" Despesa
 amount_field "$NB" Error "0,00" "O valor precisa ser maior que zero"
-field "$NB" Error "Instrumento" "Escolha um instrumento" "Informe de onde saiu o dinheiro" credit-card
+field "$NB" Error "Conta" "Escolha uma conta" "Informe de onde saiu o dinheiro" landmark
 select_field "$NB" "Data" "Hoje, 22 de outubro" calendar-days
 field "$NB" Default "Estabelecimento ou descrição" "Opcional" " " store
 inst "$NB" NumericKeypad; fillw "$R"
 
-sheet_screen new_date "$H" 5 "5 · Escolher data" "T-07.5 Novo lançamento — data"
+sheet_screen new_date "$H" 6 "6 · Escolher data" "T-07.6 Novo lançamento — data"
 BH=$R
 appbar "$BH" Modal "Novo lançamento"
 body "$BH" 14 20 4 20; B=$R
 segmented "$B" Despesa
 amount_field "$B" Filled "42,90" "Pronto para salvar"
-select_field "$B" "Instrumento" "Nubank · crédito" credit-card
+select_field "$B" "Conta" "Nubank pessoal" landmark
+pay_method_chips "$B" Conta
 select_field "$B" "Data" "15 de outubro" calendar-days
 overlay_inst "$BH" DatePickerDialog; link "$R" new_filled dissolve 150
 
@@ -139,7 +171,8 @@ det_fields() {
   local parent="$1" mode="$2"
   amount_field "$parent" Filled "42,90" "Valor do lançamento"
   segmented "$parent" Despesa
-  select_field "$parent" "Instrumento" "Nubank · crédito" credit-card
+  select_field "$parent" "Conta" "Nubank pessoal" landmark
+  pay_method_chips "$parent" Crédito
   select_field "$parent" "Categoria" "Alimentação" tag
   inst "$parent" Checkbox; props_of "$R" '{"State":"Unchecked","Label":"Aplicar a todos deste estabelecimento"}'; fillw "$R"
   select_field "$parent" "Data" "22 de outubro, 14:32" calendar-days
@@ -159,13 +192,14 @@ button "$DB" Primary Medium "Salvar alterações" false wide; link "$R" tx disso
 button "$DB" Outline Medium "Marcar como transferência" false wide; link "$R" det_transfer dissolve 150
 button "$DB" Text Medium "Excluir lançamento" false wide; link "$R" det_delete up 250
 
-det_screen det_manual 2 "2 · Manual" "T-08.2 Detalhe — manual"
-amount_field "$DB" Filled "63,80" "Valor do lançamento"
+det_screen det_manual 2 "2 · Manual (Pix/conta)" "T-08.2 Detalhe — manual"
+amount_field "$DB" Filled "142,30" "Valor do lançamento"
 segmented "$DB" Despesa
-select_field "$DB" "Instrumento" "Itaú · débito" credit-card
-select_field "$DB" "Categoria" "Alimentação" tag
+select_field "$DB" "Conta" "Itaú" landmark
+pay_method_chips "$DB" Conta
+select_field "$DB" "Categoria" "Moradia" tag
 select_field "$DB" "Data" "20 de outubro, 21:44" calendar-days
-field "$DB" Filled "Descrição" "iFood" " " pencil
+field "$DB" Filled "Descrição" "Conta de luz (Pix)" " " pencil
 origin_card "$DB" manual
 button "$DB" Primary Medium "Salvar alterações" false wide
 button "$DB" Text Medium "Excluir lançamento" false wide
@@ -173,8 +207,8 @@ button "$DB" Text Medium "Excluir lançamento" false wide
 det_screen det_transfer 3 "3 · Transferência" "T-08.3 Detalhe — transferência"
 amount_field "$DB" Filled "500,00" "Valor transferido"
 segmented "$DB" Transferência
-select_field "$DB" "Origem" "Inter · conta" landmark
-select_field "$DB" "Destino" "Mercado Pago · conta" landmark
+select_field "$DB" "Origem" "Inter" landmark
+select_field "$DB" "Destino" "Mercado Pago" landmark
 select_field "$DB" "Data" "21 de outubro, 08:02" calendar-days
 pad_card "$DB" "Par" 0 0; PC=$R
 frame "$PC" "Pair header" '{"layout":"horizontal","padding":[16,16,8,16],"sizingH":"fill","sizingV":"hug","fills":[]}'
@@ -190,6 +224,7 @@ appbar "$BH" Small "Detalhe do lançamento" action
 body "$BH" 14 20 4 24; B=$R
 amount_field "$B" Filled "42,90" "Valor do lançamento"
 segmented "$B" Despesa
-select_field "$B" "Instrumento" "Nubank · crédito" credit-card
+select_field "$B" "Conta" "Nubank pessoal" landmark
+pay_method_chips "$B" Crédito
 select_field "$B" "Categoria" "Alimentação" tag
 dialog_screen "$BH" Destructive "Excluir lançamento?" "Padaria do Zé, R\$ 42,90. Você pode desfazer logo depois."; link "$R" tx_swipe dissolve 150

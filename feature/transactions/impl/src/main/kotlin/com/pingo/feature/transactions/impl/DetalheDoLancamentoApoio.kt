@@ -3,6 +3,18 @@ package com.pingo.feature.transactions.impl
 import com.pingo.core.ui.Valores
 
 internal fun configuracaoDoPainel(state: DetalheDoLancamentoUiState, painel: PainelDoDetalhe): ConfiguracaoPainelDetalhe = when (painel) {
+    PainelDoDetalhe.CONTA -> ConfiguracaoPainelDetalhe(
+        selecionado = state.conta?.publicId,
+        titulo = if (state.ehTransferencia) "Conta de origem" else "Conta",
+        prefixo = "conta-detalhe",
+    )
+
+    PainelDoDetalhe.CONTA_RECEITA -> ConfiguracaoPainelDetalhe(
+        selecionado = state.opcaoReceitaSelecionada?.publicId,
+        titulo = "Conta ou benefício",
+        prefixo = "conta-receita-detalhe",
+    )
+
     PainelDoDetalhe.INSTRUMENTO -> ConfiguracaoPainelDetalhe(
         selecionado = state.instrumento?.publicId,
         titulo = if (state.ehTransferencia) "Conta de origem" else "Instrumento",
@@ -10,7 +22,7 @@ internal fun configuracaoDoPainel(state: DetalheDoLancamentoUiState, painel: Pai
     )
 
     PainelDoDetalhe.DESTINO -> ConfiguracaoPainelDetalhe(
-        selecionado = state.destino?.publicId,
+        selecionado = state.destinoConta?.publicId ?: state.destino?.publicId,
         titulo = "Conta de destino",
         prefixo = "destino-detalhe",
     )
@@ -35,15 +47,22 @@ internal fun configuracaoDoPainel(state: DetalheDoLancamentoUiState, painel: Pai
 }
 
 internal fun opcoesDoPainel(state: DetalheDoLancamentoUiState, painel: PainelDoDetalhe): List<OpcaoDePainel> = when (painel) {
+    PainelDoDetalhe.CONTA -> state.contas.map { OpcaoDePainel(it.publicId, it.rotulo) }
+    PainelDoDetalhe.CONTA_RECEITA -> state.opcoesReceita.map { OpcaoDePainel(it.publicId, it.rotulo) }
     PainelDoDetalhe.INSTRUMENTO -> state.instrumentos.map { OpcaoDePainel(it.publicId, it.rotulo) }
-    PainelDoDetalhe.DESTINO, PainelDoDetalhe.MARCAR_TRANSFERENCIA -> state.destinosDaTransferencia.map {
-        OpcaoDePainel(it.publicId, it.rotulo)
-    }
+    PainelDoDetalhe.DESTINO, PainelDoDetalhe.MARCAR_TRANSFERENCIA ->
+        if (state.destinosContaDaTransferencia.isNotEmpty()) {
+            state.destinosContaDaTransferencia.map { OpcaoDePainel(it.publicId, it.rotulo) }
+        } else {
+            state.destinosDaTransferencia.map { OpcaoDePainel(it.publicId, it.rotulo) }
+        }
 
     PainelDoDetalhe.CATEGORIA, PainelDoDetalhe.PARCELAS -> state.categorias.map { OpcaoDePainel(it.publicId, it.nome) }
 }
 
 internal fun eventoDeSelecao(painel: PainelDoDetalhe, publicId: String): DetalheDoLancamentoEvent = when (painel) {
+    PainelDoDetalhe.CONTA -> DetalheDoLancamentoEvent.SelecionarConta(publicId)
+    PainelDoDetalhe.CONTA_RECEITA -> DetalheDoLancamentoEvent.SelecionarContaReceita(publicId)
     PainelDoDetalhe.INSTRUMENTO -> DetalheDoLancamentoEvent.SelecionarInstrumento(publicId)
     PainelDoDetalhe.DESTINO, PainelDoDetalhe.MARCAR_TRANSFERENCIA -> DetalheDoLancamentoEvent.SelecionarDestino(publicId)
     PainelDoDetalhe.CATEGORIA, PainelDoDetalhe.PARCELAS -> DetalheDoLancamentoEvent.SelecionarCategoria(publicId)

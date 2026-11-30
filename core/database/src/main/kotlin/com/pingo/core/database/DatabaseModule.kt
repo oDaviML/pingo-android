@@ -9,7 +9,9 @@ import com.pingo.core.database.dao.FaturaDao
 import com.pingo.core.database.dao.GestaoDeCategoriasDao
 import com.pingo.core.database.dao.InstrumentoDao
 import com.pingo.core.database.dao.LancamentoDao
+import com.pingo.core.database.dao.OcorrenciaRecorrenciaDao
 import com.pingo.core.database.dao.RecargaProgramadaVoucherDao
+import com.pingo.core.database.dao.RecorrenciaDao
 import com.pingo.core.database.dao.ReferenciaSaldoVoucherDao
 import com.pingo.core.database.dao.RegraCategoriaDao
 import com.pingo.core.database.dao.RegraParserDao
@@ -67,4 +69,10 @@ object DatabaseModule {
 
     @Provides
     fun provideGestaoDeCategoriasDao(database: PingoDatabase): GestaoDeCategoriasDao = database.gestaoDeCategoriasDao()
+
+    @Provides
+    fun provideRecorrenciaDao(database: PingoDatabase): RecorrenciaDao = database.recorrenciaDao()
+
+    @Provides
+    fun provideOcorrenciaRecorrenciaDao(database: PingoDatabase): OcorrenciaRecorrenciaDao = database.ocorrenciaRecorrenciaDao()
 }

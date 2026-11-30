@@ -38,6 +38,8 @@ data class AccountsUiState(
     val hoje: LocalDate = LocalDate.now(),
     val modalCompletarDatas: ModalCompletarDatasUiState? = null,
     val modalAjustarSaldo: ModalAjustarSaldoUiState? = null,
+    val recorrenciasAtivasCount: Int = 0,
+    val recorrenciasPendentesCount: Int = 0,
 ) {
     val vazia: Boolean
         get() = !carregando && !falha && grupos.isEmpty() && arquivadas.isEmpty()

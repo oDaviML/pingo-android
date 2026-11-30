@@ -45,7 +45,7 @@ internal fun montarRevisao(base: BaseDaRevisao, controle: ControleDaRevisao, ago
         .sortedByDescending { it.dataHora }
         .map { lancamento ->
             val instrumento = instrumentoValido(lancamento, instrumentosPorId)
-            val conta = instrumento?.let { contasPorId[it.contaPublicId] }
+            val conta = (lancamento.contaPublicId ?: instrumento?.contaPublicId)?.let { contasPorId[it] }
             val motivo = motivoDe(lancamento.motivoPendencia)
             val ehRevisaoVoucher = motivo == MotivoDaRevisao.BENEFICIO_AMBIGUO ||
                 motivo == MotivoDaRevisao.DIVERGENCIA_RECARGA
@@ -62,7 +62,7 @@ internal fun montarRevisao(base: BaseDaRevisao, controle: ControleDaRevisao, ago
                 vinculo = rotuloDoVinculo(instrumento, conta),
                 categoriaNome = lancamento.categoriaPublicId?.let { categoriasPorId[it]?.nome },
                 textoInterpretado = trechoDe(lancamento.textoBruto),
-                podeConfirmar = instrumento != null && !ehRevisaoVoucher,
+                podeConfirmar = (conta != null || instrumento != null) && !ehRevisaoVoucher,
             )
         }
 
@@ -82,14 +82,13 @@ internal fun instrumentoValido(lancamento: Lancamento, instrumentosPorId: Map<St
     ?.let { instrumentosPorId[it] }
     ?.takeIf { it.excluidoEm == null }
 
-internal fun rotuloDoVinculo(instrumento: Instrumento?, conta: Conta?): String {
-    if (instrumento == null) {
-        return "Instrumento não identificado"
+internal fun rotuloDoVinculo(instrumento: Instrumento?, conta: Conta?): String = when {
+    instrumento != null -> {
+        val banco = conta?.apelido ?: instrumento.apelido
+        "$banco · ${tipoDoInstrumento(instrumento)}"
     }
-
-    val banco = conta?.apelido ?: instrumento.apelido
-
-    return "$banco · ${tipoDoInstrumento(instrumento)}"
+    conta != null -> "${conta.apelido} · Conta"
+    else -> "Conta não identificada"
 }
 
 internal fun rotuloDoInstrumento(contasPorId: Map<String, Conta>, instrumento: Instrumento): String {
@@ -117,8 +116,18 @@ internal fun categoriasDoTipo(categorias: List<Categoria>, tipo: TipoLancamento)
         .map { OpcaoDaRevisao(it.publicId, it.nome) }
 }
 
+internal fun contasParaTransferencia(base: BaseDaRevisao, lancamento: Lancamento): List<OpcaoDaRevisao> {
+    val contaOrigem = lancamento.contaPublicId ?: lancamento.instrumentoPublicId
+        ?.let { publicId -> base.instrumentos.firstOrNull { it.publicId == publicId } }
+        ?.contaPublicId
+
+    return base.contas
+        .filter { it.excluidoEm == null && !it.arquivada && it.publicId != contaOrigem }
+        .map { OpcaoDaRevisao(it.publicId, it.apelido) }
+}
+
 internal fun instrumentosParaTransferencia(base: BaseDaRevisao, lancamento: Lancamento): List<OpcaoDaRevisao> {
-    val contaOrigem = lancamento.instrumentoPublicId
+    val contaOrigem = lancamento.contaPublicId ?: lancamento.instrumentoPublicId
         ?.let { publicId -> base.instrumentos.firstOrNull { it.publicId == publicId } }
         ?.contaPublicId
     val contasPorId = base.contas.associateBy { it.publicId }

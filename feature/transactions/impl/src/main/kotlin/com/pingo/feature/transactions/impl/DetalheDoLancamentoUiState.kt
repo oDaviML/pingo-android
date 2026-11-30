@@ -8,6 +8,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 enum class PainelDoDetalhe {
+    CONTA,
+    CONTA_RECEITA,
     INSTRUMENTO,
     DESTINO,
     CATEGORIA,
@@ -56,10 +58,15 @@ data class DetalheDoLancamentoUiState(
     val carregando: Boolean = true,
     val naoEncontrado: Boolean = false,
     val ehTransferencia: Boolean = false,
+    val ehEstornoCartao: Boolean = false,
     val tipo: TipoDoLancamentoManual = TipoDoLancamentoManual.DESPESA,
     val valorCentavos: Long = 0,
+    val conta: OpcaoDeConta? = null,
     val instrumento: OpcaoDeInstrumento? = null,
+    val formaPagamento: OpcaoFormaPagamento? = null,
+    val opcaoReceitaSelecionada: OpcaoReceita? = null,
     val destino: OpcaoDeInstrumento? = null,
+    val destinoConta: OpcaoDeConta? = null,
     val categoria: OpcaoDeCategoria? = null,
     val dataHora: Instant = Instant.EPOCH,
     val hoje: LocalDate = LocalDate.MIN,
@@ -70,8 +77,12 @@ data class DetalheDoLancamentoUiState(
     val parcelamento: ParcelamentoDetalheUi? = null,
     val podeEditarParcelamento: Boolean = true,
     val parcelamentoAlterado: Boolean = false,
+    val contas: List<OpcaoDeConta> = emptyList(),
+    val formasPagamento: List<OpcaoFormaPagamento> = emptyList(),
+    val opcoesReceita: List<OpcaoReceita> = emptyList(),
     val instrumentos: List<OpcaoDeInstrumento> = emptyList(),
     val destinosDaTransferencia: List<OpcaoDeInstrumento> = emptyList(),
+    val destinosContaDaTransferencia: List<OpcaoDeConta> = emptyList(),
     val categorias: List<OpcaoDeCategoria> = emptyList(),
     val origem: OrigemDoLancamentoUi? = null,
     val par: ParDaTransferenciaUi? = null,
@@ -89,21 +100,24 @@ data class DetalheDoLancamentoUiState(
     val mensagem: MensagemDoDetalhe? = null,
 ) {
     val semInstrumentos: Boolean
-        get() = !carregando && instrumentos.isEmpty()
+        get() = !carregando && contas.isEmpty() && instrumentos.isEmpty()
+
+    val semContas: Boolean
+        get() = !carregando && contas.isEmpty()
 
     val podeParcelar: Boolean
         get() = !carregando &&
             !ehTransferencia &&
             podeEditarParcelamento &&
             tipo == TipoDoLancamentoManual.DESPESA &&
-            instrumento?.ehCredito == true
+            (formaPagamento?.ehCredito ?: (instrumento?.ehCredito == true))
 
     val exibirCampoParcelamento: Boolean
         get() = !carregando &&
             !ehTransferencia &&
             podeEditarParcelamento &&
             tipo == TipoDoLancamentoManual.DESPESA &&
-            (instrumento == null || instrumento.ehCredito)
+            (instrumento?.ehCredito == true || (instrumento == null && conta == null))
 
     val parcelamentoConfigurado: Boolean
         get() = podeParcelar && totalParcelas > 1

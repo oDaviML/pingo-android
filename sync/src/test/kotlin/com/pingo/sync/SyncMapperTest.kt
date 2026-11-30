@@ -572,6 +572,33 @@ class SyncMapperTest {
         assertEquals(TEXTO_BRUTO, lancLegado.textoBruto)
     }
 
+    @Test
+    fun `lancamento preserva contaPublicId no push e usa fallback no snapshot legado`() {
+        val entidade = lancamentoEntity(textoBruto = null).copy(
+            contaPublicId = "conta-nubank",
+            instrumentoPublicId = null,
+        )
+        val change = entidade.toChangeDto()
+        assertEquals("conta-nubank", change.contaPublicId)
+        assertNull(change.instrumentoPublicId)
+
+        val inst = Instant.parse("2026-11-10T12:00:00Z")
+        val restaurado = LancamentoSnapshotDto(
+            publicId = "lancamento-2",
+            contaPublicId = null,
+            instrumentoPublicId = "inst-1",
+            valor = 50.0,
+            dataHora = inst.toString(),
+            tipo = "Despesa",
+            status = "Confirmado",
+            origem = "Manual",
+            confianca = 1.0,
+            criadoEm = inst.toString(),
+            atualizadoEm = inst.toString(),
+        ).toEntity(fallbackContaPublicId = "conta-fallback")
+        assertEquals("conta-fallback", restaurado.contaPublicId)
+    }
+
     private companion object {
         const val TEXTO_BRUTO = "Olá! Compra aprovada de R$ 37,90 em CLARO *31987905690 no dia 10/11 às 00:55"
     }

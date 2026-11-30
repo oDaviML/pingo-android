@@ -884,244 +884,402 @@
 {"command":"component.addProperty","params":{"id":{"$step":867},"name":"Title","type":"text","default":"Spotify","layer":{"$step":873}}}
 {"command":"component.addProperty","params":{"id":{"$step":867},"name":"Detail","type":"text","default":"Próxima cobrança ≈ 12/11 · Nubank","layer":{"$step":876}}}
 {"command":"component.addProperty","params":{"id":{"$step":867},"name":"Amount","type":"text","default":"R$ 21,90","layer":{"$step":879}}}
-{"command":"frame.create","params":{"name":"Tone=Recognized","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
-{"command":"variable.bind","params":{"ids":[{"$step":886}],"field":"fill","variable":"color/incomeContainer"}}
-{"command":"text.create","params":{"parent":{"$step":886},"text":"184"}}
-{"command":"style.apply","params":{"ids":[{"$step":888}],"style":"Display"}}
-{"command":"variable.bind","params":{"ids":[{"$step":888}],"field":"fill","variable":"color/income"}}
-{"command":"text.create","params":{"parent":{"$step":886},"text":"Reconhecidas"}}
-{"command":"style.apply","params":{"ids":[{"$step":891}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":891}],"field":"fill","variable":"color/income"}}
+{"command":"frame.create","params":{"name":"Type=Expense, Mode=Auto","props":{"layout":"horizontal","gap":12,"padding":[12,16,12,16],"crossAlign":"center","sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":412}}
+{"command":"variable.bind","params":{"ids":[{"$step":886}],"field":"fill","variable":"color/surface"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":886}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":888}],"properties":{"Category":"Moradia"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":886}}}
+{"command":"node.set","params":{"ids":[{"$step":890}],"sizingH":"fill"}}
+{"command":"frame.create","params":{"name":"TitleRow","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":890}}}
+{"command":"text.create","params":{"parent":{"$step":892},"text":"Aluguel"}}
+{"command":"style.apply","params":{"ids":[{"$step":893}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":893}],"field":"fill","variable":"color/onBackground"}}
+{"command":"frame.create","params":{"name":"ModeBadge","props":{"layout":"horizontal","padding":[2,8,2,8],"cornerRadius":6,"sizingH":"hug","sizingV":"hug"},"parent":{"$step":892}}}
+{"command":"variable.bind","params":{"ids":[{"$step":896}],"field":"fill","variable":"color/primaryContainer"}}
+{"command":"text.create","params":{"parent":{"$step":896},"text":"Automática"}}
+{"command":"style.apply","params":{"ids":[{"$step":898}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":898}],"field":"fill","variable":"color/onPrimaryContainer"}}
+{"command":"text.create","params":{"parent":{"$step":890},"text":"Dia 10 · Nubank · próx. 10/11","props":{"sizingH":"fill","textAutoResize":"height"}}}
+{"command":"style.apply","params":{"ids":[{"$step":901}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":901}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":886},"text":"- R$ 1.800,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":904}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":904}],"field":"fill","variable":"color/expense"}}
 {"command":"component.create","params":{"ids":[{"$step":886}]}}
-{"command":"component.addProperty","params":{"id":{"$step":886},"name":"Value","type":"text","default":"184","layer":{"$step":888}}}
-{"command":"component.addProperty","params":{"id":{"$step":886},"name":"Label","type":"text","default":"Reconhecidas","layer":{"$step":891}}}
-{"command":"frame.create","params":{"name":"Tone=Review","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
-{"command":"variable.bind","params":{"ids":[{"$step":897}],"field":"fill","variable":"color/warningContainer"}}
-{"command":"text.create","params":{"parent":{"$step":897},"text":"12"}}
-{"command":"style.apply","params":{"ids":[{"$step":899}],"style":"Display"}}
-{"command":"variable.bind","params":{"ids":[{"$step":899}],"field":"fill","variable":"color/onWarningContainer"}}
-{"command":"text.create","params":{"parent":{"$step":897},"text":"Para revisão"}}
-{"command":"style.apply","params":{"ids":[{"$step":902}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":902}],"field":"fill","variable":"color/onWarningContainer"}}
-{"command":"component.create","params":{"ids":[{"$step":897}]}}
-{"command":"component.addProperty","params":{"id":{"$step":897},"name":"Value","type":"text","default":"12","layer":{"$step":899}}}
-{"command":"component.addProperty","params":{"id":{"$step":897},"name":"Label","type":"text","default":"Para revisão","layer":{"$step":902}}}
-{"command":"frame.create","params":{"name":"Tone=Ignored","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
-{"command":"variable.bind","params":{"ids":[{"$step":908}],"field":"fill","variable":"color/surfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":908},"text":"37"}}
-{"command":"style.apply","params":{"ids":[{"$step":910}],"style":"Display"}}
-{"command":"variable.bind","params":{"ids":[{"$step":910}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":908},"text":"Ignoradas"}}
-{"command":"style.apply","params":{"ids":[{"$step":913}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":913}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"component.create","params":{"ids":[{"$step":908}]}}
-{"command":"component.addProperty","params":{"id":{"$step":908},"name":"Value","type":"text","default":"37","layer":{"$step":910}}}
-{"command":"component.addProperty","params":{"id":{"$step":908},"name":"Label","type":"text","default":"Ignoradas","layer":{"$step":913}}}
-{"command":"frame.create","params":{"name":"Tone=Unknown","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
-{"command":"variable.bind","params":{"ids":[{"$step":919}],"field":"fill","variable":"color/expenseContainer"}}
-{"command":"text.create","params":{"parent":{"$step":919},"text":"3"}}
-{"command":"style.apply","params":{"ids":[{"$step":921}],"style":"Display"}}
-{"command":"variable.bind","params":{"ids":[{"$step":921}],"field":"fill","variable":"color/expense"}}
-{"command":"text.create","params":{"parent":{"$step":919},"text":"Não entendidas"}}
+{"command":"component.addProperty","params":{"id":{"$step":886},"name":"Title","type":"text","default":"Aluguel","layer":{"$step":893}}}
+{"command":"component.addProperty","params":{"id":{"$step":886},"name":"Detail","type":"text","default":"Dia 10 · Nubank · próx. 10/11","layer":{"$step":901}}}
+{"command":"component.addProperty","params":{"id":{"$step":886},"name":"Amount","type":"text","default":"- R$ 1.800,00","layer":{"$step":904}}}
+{"command":"component.addProperty","params":{"id":{"$step":886},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":888}}}
+{"command":"frame.create","params":{"name":"Type=Expense, Mode=Reminder","props":{"layout":"horizontal","gap":12,"padding":[12,16,12,16],"crossAlign":"center","sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":412}}
+{"command":"variable.bind","params":{"ids":[{"$step":912}],"field":"fill","variable":"color/surface"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":912}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":914}],"properties":{"Category":"Moradia"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":912}}}
+{"command":"node.set","params":{"ids":[{"$step":916}],"sizingH":"fill"}}
+{"command":"frame.create","params":{"name":"TitleRow","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":916}}}
+{"command":"text.create","params":{"parent":{"$step":918},"text":"Aluguel"}}
+{"command":"style.apply","params":{"ids":[{"$step":919}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":919}],"field":"fill","variable":"color/onBackground"}}
+{"command":"frame.create","params":{"name":"ModeBadge","props":{"layout":"horizontal","padding":[2,8,2,8],"cornerRadius":6,"sizingH":"hug","sizingV":"hug"},"parent":{"$step":918}}}
+{"command":"variable.bind","params":{"ids":[{"$step":922}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":922},"text":"Lembrete"}}
 {"command":"style.apply","params":{"ids":[{"$step":924}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":924}],"field":"fill","variable":"color/expense"}}
-{"command":"component.create","params":{"ids":[{"$step":919}]}}
-{"command":"component.addProperty","params":{"id":{"$step":919},"name":"Value","type":"text","default":"3","layer":{"$step":921}}}
-{"command":"component.addProperty","params":{"id":{"$step":919},"name":"Label","type":"text","default":"Não entendidas","layer":{"$step":924}}}
-{"command":"component.combineVariants","params":{"ids":[{"$step":886},{"$step":897},{"$step":908},{"$step":919}]}}
-{"command":"node.set","params":{"ids":[{"$step":930}],"name":"StatTile","layout":"horizontal","wrap":true,"gap":24,"crossGap":24,"padding":24,"sizingH":"hug","sizingV":"hug","cornerRadius":16,"stroke":"#B794F6","strokeWeight":1,"dashes":[6,4]}}
+{"command":"variable.bind","params":{"ids":[{"$step":924}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":916},"text":"Dia 10 · Nubank · próx. 10/11","props":{"sizingH":"fill","textAutoResize":"height"}}}
+{"command":"style.apply","params":{"ids":[{"$step":927}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":927}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":912},"text":"- R$ 1.800,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":930}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":930}],"field":"fill","variable":"color/expense"}}
+{"command":"component.create","params":{"ids":[{"$step":912}]}}
+{"command":"component.addProperty","params":{"id":{"$step":912},"name":"Title","type":"text","default":"Aluguel","layer":{"$step":919}}}
+{"command":"component.addProperty","params":{"id":{"$step":912},"name":"Detail","type":"text","default":"Dia 10 · Nubank · próx. 10/11","layer":{"$step":927}}}
+{"command":"component.addProperty","params":{"id":{"$step":912},"name":"Amount","type":"text","default":"- R$ 1.800,00","layer":{"$step":930}}}
+{"command":"component.addProperty","params":{"id":{"$step":912},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":914}}}
+{"command":"frame.create","params":{"name":"Type=Income, Mode=Auto","props":{"layout":"horizontal","gap":12,"padding":[12,16,12,16],"crossAlign":"center","sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":412}}
+{"command":"variable.bind","params":{"ids":[{"$step":938}],"field":"fill","variable":"color/surface"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":938}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":940}],"properties":{"Category":"Receita"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":938}}}
+{"command":"node.set","params":{"ids":[{"$step":942}],"sizingH":"fill"}}
+{"command":"frame.create","params":{"name":"TitleRow","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":942}}}
+{"command":"text.create","params":{"parent":{"$step":944},"text":"Salário"}}
+{"command":"style.apply","params":{"ids":[{"$step":945}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":945}],"field":"fill","variable":"color/onBackground"}}
+{"command":"frame.create","params":{"name":"ModeBadge","props":{"layout":"horizontal","padding":[2,8,2,8],"cornerRadius":6,"sizingH":"hug","sizingV":"hug"},"parent":{"$step":944}}}
+{"command":"variable.bind","params":{"ids":[{"$step":948}],"field":"fill","variable":"color/primaryContainer"}}
+{"command":"text.create","params":{"parent":{"$step":948},"text":"Automática"}}
+{"command":"style.apply","params":{"ids":[{"$step":950}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":950}],"field":"fill","variable":"color/onPrimaryContainer"}}
+{"command":"text.create","params":{"parent":{"$step":942},"text":"5º dia útil · Inter · próx. 07/11","props":{"sizingH":"fill","textAutoResize":"height"}}}
+{"command":"style.apply","params":{"ids":[{"$step":953}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":953}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":938},"text":"+ R$ 5.200,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":956}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":956}],"field":"fill","variable":"color/income"}}
+{"command":"component.create","params":{"ids":[{"$step":938}]}}
+{"command":"component.addProperty","params":{"id":{"$step":938},"name":"Title","type":"text","default":"Salário","layer":{"$step":945}}}
+{"command":"component.addProperty","params":{"id":{"$step":938},"name":"Detail","type":"text","default":"5º dia útil · Inter · próx. 07/11","layer":{"$step":953}}}
+{"command":"component.addProperty","params":{"id":{"$step":938},"name":"Amount","type":"text","default":"+ R$ 5.200,00","layer":{"$step":956}}}
+{"command":"component.addProperty","params":{"id":{"$step":938},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":940}}}
+{"command":"frame.create","params":{"name":"Type=Income, Mode=Reminder","props":{"layout":"horizontal","gap":12,"padding":[12,16,12,16],"crossAlign":"center","sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":412}}
+{"command":"variable.bind","params":{"ids":[{"$step":964}],"field":"fill","variable":"color/surface"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":964}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":966}],"properties":{"Category":"Receita"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":964}}}
+{"command":"node.set","params":{"ids":[{"$step":968}],"sizingH":"fill"}}
+{"command":"frame.create","params":{"name":"TitleRow","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":968}}}
+{"command":"text.create","params":{"parent":{"$step":970},"text":"Salário"}}
+{"command":"style.apply","params":{"ids":[{"$step":971}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":971}],"field":"fill","variable":"color/onBackground"}}
+{"command":"frame.create","params":{"name":"ModeBadge","props":{"layout":"horizontal","padding":[2,8,2,8],"cornerRadius":6,"sizingH":"hug","sizingV":"hug"},"parent":{"$step":970}}}
+{"command":"variable.bind","params":{"ids":[{"$step":974}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":974},"text":"Lembrete"}}
+{"command":"style.apply","params":{"ids":[{"$step":976}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":976}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":968},"text":"5º dia útil · Inter · próx. 07/11","props":{"sizingH":"fill","textAutoResize":"height"}}}
+{"command":"style.apply","params":{"ids":[{"$step":979}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":979}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":964},"text":"+ R$ 5.200,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":982}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":982}],"field":"fill","variable":"color/income"}}
+{"command":"component.create","params":{"ids":[{"$step":964}]}}
+{"command":"component.addProperty","params":{"id":{"$step":964},"name":"Title","type":"text","default":"Salário","layer":{"$step":971}}}
+{"command":"component.addProperty","params":{"id":{"$step":964},"name":"Detail","type":"text","default":"5º dia útil · Inter · próx. 07/11","layer":{"$step":979}}}
+{"command":"component.addProperty","params":{"id":{"$step":964},"name":"Amount","type":"text","default":"+ R$ 5.200,00","layer":{"$step":982}}}
+{"command":"component.addProperty","params":{"id":{"$step":964},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":966}}}
+{"command":"frame.create","params":{"name":"Type=Benefit, Mode=Auto","props":{"layout":"horizontal","gap":12,"padding":[12,16,12,16],"crossAlign":"center","sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":412}}
+{"command":"variable.bind","params":{"ids":[{"$step":990}],"field":"fill","variable":"color/surface"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":990}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":992}],"properties":{"Category":"Assinaturas"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":990}}}
+{"command":"node.set","params":{"ids":[{"$step":994}],"sizingH":"fill"}}
+{"command":"frame.create","params":{"name":"TitleRow","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":994}}}
+{"command":"text.create","params":{"parent":{"$step":996},"text":"Recarga VR"}}
+{"command":"style.apply","params":{"ids":[{"$step":997}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":997}],"field":"fill","variable":"color/onBackground"}}
+{"command":"frame.create","params":{"name":"ModeBadge","props":{"layout":"horizontal","padding":[2,8,2,8],"cornerRadius":6,"sizingH":"hug","sizingV":"hug"},"parent":{"$step":996}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1000}],"field":"fill","variable":"color/primaryContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1000},"text":"Automática"}}
+{"command":"style.apply","params":{"ids":[{"$step":1002}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1002}],"field":"fill","variable":"color/onPrimaryContainer"}}
+{"command":"text.create","params":{"parent":{"$step":994},"text":"1º dia útil · Caju VR · próx. 03/11","props":{"sizingH":"fill","textAutoResize":"height"}}}
+{"command":"style.apply","params":{"ids":[{"$step":1005}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1005}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":990},"text":"+ R$ 800,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":1008}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1008}],"field":"fill","variable":"color/income"}}
+{"command":"component.create","params":{"ids":[{"$step":990}]}}
+{"command":"component.addProperty","params":{"id":{"$step":990},"name":"Title","type":"text","default":"Recarga VR","layer":{"$step":997}}}
+{"command":"component.addProperty","params":{"id":{"$step":990},"name":"Detail","type":"text","default":"1º dia útil · Caju VR · próx. 03/11","layer":{"$step":1005}}}
+{"command":"component.addProperty","params":{"id":{"$step":990},"name":"Amount","type":"text","default":"+ R$ 800,00","layer":{"$step":1008}}}
+{"command":"component.addProperty","params":{"id":{"$step":990},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":992}}}
+{"command":"frame.create","params":{"name":"Type=Benefit, Mode=Reminder","props":{"layout":"horizontal","gap":12,"padding":[12,16,12,16],"crossAlign":"center","sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":412}}
+{"command":"variable.bind","params":{"ids":[{"$step":1016}],"field":"fill","variable":"color/surface"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":1016}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1018}],"properties":{"Category":"Assinaturas"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1016}}}
+{"command":"node.set","params":{"ids":[{"$step":1020}],"sizingH":"fill"}}
+{"command":"frame.create","params":{"name":"TitleRow","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1020}}}
+{"command":"text.create","params":{"parent":{"$step":1022},"text":"Recarga VR"}}
+{"command":"style.apply","params":{"ids":[{"$step":1023}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1023}],"field":"fill","variable":"color/onBackground"}}
+{"command":"frame.create","params":{"name":"ModeBadge","props":{"layout":"horizontal","padding":[2,8,2,8],"cornerRadius":6,"sizingH":"hug","sizingV":"hug"},"parent":{"$step":1022}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1026}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1026},"text":"Lembrete"}}
+{"command":"style.apply","params":{"ids":[{"$step":1028}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1028}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1020},"text":"1º dia útil · Caju VR · próx. 03/11","props":{"sizingH":"fill","textAutoResize":"height"}}}
+{"command":"style.apply","params":{"ids":[{"$step":1031}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1031}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":1016},"text":"+ R$ 800,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":1034}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1034}],"field":"fill","variable":"color/income"}}
+{"command":"component.create","params":{"ids":[{"$step":1016}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1016},"name":"Title","type":"text","default":"Recarga VR","layer":{"$step":1023}}}
+{"command":"component.addProperty","params":{"id":{"$step":1016},"name":"Detail","type":"text","default":"1º dia útil · Caju VR · próx. 03/11","layer":{"$step":1031}}}
+{"command":"component.addProperty","params":{"id":{"$step":1016},"name":"Amount","type":"text","default":"+ R$ 800,00","layer":{"$step":1034}}}
+{"command":"component.addProperty","params":{"id":{"$step":1016},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":1018}}}
+{"command":"component.combineVariants","params":{"ids":[{"$step":886},{"$step":912},{"$step":938},{"$step":964},{"$step":990},{"$step":1016}]}}
+{"command":"node.set","params":{"ids":[{"$step":1042}],"name":"RecurrenceRow","layout":"horizontal","wrap":true,"gap":24,"crossGap":24,"padding":24,"sizingH":"fixed","width":1340,"sizingV":"hug","cornerRadius":16,"stroke":"#B794F6","strokeWeight":1,"dashes":[6,4]}}
+{"command":"frame.create","params":{"name":"Tone=Recognized","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
+{"command":"variable.bind","params":{"ids":[{"$step":1044}],"field":"fill","variable":"color/incomeContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1044},"text":"184"}}
+{"command":"style.apply","params":{"ids":[{"$step":1046}],"style":"Display"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1046}],"field":"fill","variable":"color/income"}}
+{"command":"text.create","params":{"parent":{"$step":1044},"text":"Reconhecidas"}}
+{"command":"style.apply","params":{"ids":[{"$step":1049}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1049}],"field":"fill","variable":"color/income"}}
+{"command":"component.create","params":{"ids":[{"$step":1044}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1044},"name":"Value","type":"text","default":"184","layer":{"$step":1046}}}
+{"command":"component.addProperty","params":{"id":{"$step":1044},"name":"Label","type":"text","default":"Reconhecidas","layer":{"$step":1049}}}
+{"command":"frame.create","params":{"name":"Tone=Review","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
+{"command":"variable.bind","params":{"ids":[{"$step":1055}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1055},"text":"12"}}
+{"command":"style.apply","params":{"ids":[{"$step":1057}],"style":"Display"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1057}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1055},"text":"Para revisão"}}
+{"command":"style.apply","params":{"ids":[{"$step":1060}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1060}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"component.create","params":{"ids":[{"$step":1055}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1055},"name":"Value","type":"text","default":"12","layer":{"$step":1057}}}
+{"command":"component.addProperty","params":{"id":{"$step":1055},"name":"Label","type":"text","default":"Para revisão","layer":{"$step":1060}}}
+{"command":"frame.create","params":{"name":"Tone=Ignored","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
+{"command":"variable.bind","params":{"ids":[{"$step":1066}],"field":"fill","variable":"color/surfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":1066},"text":"37"}}
+{"command":"style.apply","params":{"ids":[{"$step":1068}],"style":"Display"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1068}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":1066},"text":"Ignoradas"}}
+{"command":"style.apply","params":{"ids":[{"$step":1071}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1071}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"component.create","params":{"ids":[{"$step":1066}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1066},"name":"Value","type":"text","default":"37","layer":{"$step":1068}}}
+{"command":"component.addProperty","params":{"id":{"$step":1066},"name":"Label","type":"text","default":"Ignoradas","layer":{"$step":1071}}}
+{"command":"frame.create","params":{"name":"Tone=Unknown","props":{"layout":"vertical","gap":2,"padding":16,"cornerRadius":16,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":588},"width":176}}
+{"command":"variable.bind","params":{"ids":[{"$step":1077}],"field":"fill","variable":"color/expenseContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1077},"text":"3"}}
+{"command":"style.apply","params":{"ids":[{"$step":1079}],"style":"Display"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1079}],"field":"fill","variable":"color/expense"}}
+{"command":"text.create","params":{"parent":{"$step":1077},"text":"Não entendidas"}}
+{"command":"style.apply","params":{"ids":[{"$step":1082}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1082}],"field":"fill","variable":"color/expense"}}
+{"command":"component.create","params":{"ids":[{"$step":1077}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1077},"name":"Value","type":"text","default":"3","layer":{"$step":1079}}}
+{"command":"component.addProperty","params":{"id":{"$step":1077},"name":"Label","type":"text","default":"Não entendidas","layer":{"$step":1082}}}
+{"command":"component.combineVariants","params":{"ids":[{"$step":1044},{"$step":1055},{"$step":1066},{"$step":1077}]}}
+{"command":"node.set","params":{"ids":[{"$step":1088}],"name":"StatTile","layout":"horizontal","wrap":true,"gap":24,"crossGap":24,"padding":24,"sizingH":"hug","sizingV":"hug","cornerRadius":16,"stroke":"#B794F6","strokeWeight":1,"dashes":[6,4]}}
 {"command":"frame.create","params":{"name":"Group/ReviewCard","props":{"layout":"vertical","gap":16,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1}}}
-{"command":"text.create","params":{"parent":{"$step":932},"text":"ReviewCard"}}
-{"command":"style.apply","params":{"ids":[{"$step":933}],"style":"Overline"}}
-{"command":"variable.bind","params":{"ids":[{"$step":933}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"node.set","params":{"ids":[{"$step":933}],"textCase":"upper","letterSpacing":"8%"}}
-{"command":"frame.create","params":{"name":"Reason=LowConfidence","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":932},"width":380}}
-{"command":"variable.bind","params":{"ids":[{"$step":937}],"field":"fill","variable":"color/surface"}}
-{"command":"variable.bind","params":{"ids":[{"$step":937}],"field":"stroke","variable":"color/outlineVariant"}}
-{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":937}}}
-{"command":"variable.bind","params":{"ids":[{"$step":940}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"text.create","params":{"parent":{"$step":1090},"text":"ReviewCard"}}
+{"command":"style.apply","params":{"ids":[{"$step":1091}],"style":"Overline"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1091}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"node.set","params":{"ids":[{"$step":1091}],"textCase":"upper","letterSpacing":"8%"}}
+{"command":"frame.create","params":{"name":"Reason=LowConfidence","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":1090},"width":380}}
+{"command":"variable.bind","params":{"ids":[{"$step":1095}],"field":"fill","variable":"color/surface"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1095}],"field":"stroke","variable":"color/outlineVariant"}}
+{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":1095}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1098}],"field":"fill","variable":"color/warningContainer"}}
 {"command":"file.import","params":{"path":".build/icons/onwarning/sparkles.svg","x":0,"y":0}}
-{"command":"node.reparent","params":{"ids":[{"$step":942}],"parent":{"$step":940}}}
-{"command":"node.set","params":{"ids":[{"$step":942}],"name":"Icon"}}
-{"command":"text.create","params":{"parent":{"$step":940},"text":"Baixa confiança · 62%"}}
-{"command":"style.apply","params":{"ids":[{"$step":945}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":945}],"field":"fill","variable":"color/onWarningContainer"}}
-{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":937}}}
-{"command":"node.set","params":{"ids":[{"$step":948}],"sizingH":"fill"}}
-{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":948}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":950}],"properties":{"Category":"Alimentação"}}}
-{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":948}}}
-{"command":"node.set","params":{"ids":[{"$step":952}],"sizingH":"fill"}}
-{"command":"text.create","params":{"parent":{"$step":952},"text":"Padaria do Zé"}}
-{"command":"style.apply","params":{"ids":[{"$step":954}],"style":"Body Strong"}}
-{"command":"variable.bind","params":{"ids":[{"$step":954}],"field":"fill","variable":"color/onBackground"}}
-{"command":"text.create","params":{"parent":{"$step":952},"text":"Nubank · hoje, 14:32"}}
-{"command":"style.apply","params":{"ids":[{"$step":957}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":957}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":948},"text":"- R$ 42,90"}}
-{"command":"style.apply","params":{"ids":[{"$step":960}],"style":"Amount"}}
-{"command":"variable.bind","params":{"ids":[{"$step":960}],"field":"fill","variable":"color/expense"}}
-{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":937}}}
-{"command":"variable.bind","params":{"ids":[{"$step":963}],"field":"fill","variable":"color/surfaceVariant"}}
-{"command":"variable.bind","params":{"ids":[{"$step":963}],"field":"stroke","variable":"color/secondary"}}
-{"command":"node.set","params":{"ids":[{"$step":963}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
-{"command":"text.create","params":{"parent":{"$step":963},"text":"“Compra aprovada R$ 42,90 PADARIA DO ZE”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
-{"command":"style.apply","params":{"ids":[{"$step":967}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":967}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":937}}}
-{"command":"node.set","params":{"ids":[{"$step":970}],"sizingH":"fill","mainAlign":"max"}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":970}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":972}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":970}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":974}],"properties":{"Type":"Outline","Size":"Small","Label":"Trocar categoria","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":970}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":976}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
-{"command":"component.create","params":{"ids":[{"$step":937}]}}
-{"command":"component.addProperty","params":{"id":{"$step":937},"name":"Reason label","type":"text","default":"Baixa confiança · 62%","layer":{"$step":945}}}
-{"command":"component.addProperty","params":{"id":{"$step":937},"name":"Title","type":"text","default":"Padaria do Zé","layer":{"$step":954}}}
-{"command":"component.addProperty","params":{"id":{"$step":937},"name":"Amount","type":"text","default":"- R$ 42,90","layer":{"$step":960}}}
-{"command":"component.addProperty","params":{"id":{"$step":937},"name":"Excerpt","type":"text","default":"“Compra aprovada R$ 42,90 PADARIA DO ZE”","layer":{"$step":967}}}
-{"command":"component.addProperty","params":{"id":{"$step":937},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":950}}}
-{"command":"frame.create","params":{"name":"Reason=Duplicate","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":932},"width":380}}
-{"command":"variable.bind","params":{"ids":[{"$step":984}],"field":"fill","variable":"color/surface"}}
-{"command":"variable.bind","params":{"ids":[{"$step":984}],"field":"stroke","variable":"color/outlineVariant"}}
-{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":984}}}
-{"command":"variable.bind","params":{"ids":[{"$step":987}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"node.reparent","params":{"ids":[{"$step":1100}],"parent":{"$step":1098}}}
+{"command":"node.set","params":{"ids":[{"$step":1100}],"name":"Icon"}}
+{"command":"text.create","params":{"parent":{"$step":1098},"text":"Baixa confiança · 62%"}}
+{"command":"style.apply","params":{"ids":[{"$step":1103}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1103}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1095}}}
+{"command":"node.set","params":{"ids":[{"$step":1106}],"sizingH":"fill"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":1106}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1108}],"properties":{"Category":"Alimentação"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1106}}}
+{"command":"node.set","params":{"ids":[{"$step":1110}],"sizingH":"fill"}}
+{"command":"text.create","params":{"parent":{"$step":1110},"text":"Padaria do Zé"}}
+{"command":"style.apply","params":{"ids":[{"$step":1112}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1112}],"field":"fill","variable":"color/onBackground"}}
+{"command":"text.create","params":{"parent":{"$step":1110},"text":"Nubank · hoje, 14:32"}}
+{"command":"style.apply","params":{"ids":[{"$step":1115}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1115}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":1106},"text":"- R$ 42,90"}}
+{"command":"style.apply","params":{"ids":[{"$step":1118}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1118}],"field":"fill","variable":"color/expense"}}
+{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":1095}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1121}],"field":"fill","variable":"color/surfaceVariant"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1121}],"field":"stroke","variable":"color/secondary"}}
+{"command":"node.set","params":{"ids":[{"$step":1121}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
+{"command":"text.create","params":{"parent":{"$step":1121},"text":"“Compra aprovada R$ 42,90 PADARIA DO ZE”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
+{"command":"style.apply","params":{"ids":[{"$step":1125}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1125}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1095}}}
+{"command":"node.set","params":{"ids":[{"$step":1128}],"sizingH":"fill","mainAlign":"max"}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1128}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1130}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1128}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1132}],"properties":{"Type":"Outline","Size":"Small","Label":"Trocar categoria","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1128}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1134}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
+{"command":"component.create","params":{"ids":[{"$step":1095}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1095},"name":"Reason label","type":"text","default":"Baixa confiança · 62%","layer":{"$step":1103}}}
+{"command":"component.addProperty","params":{"id":{"$step":1095},"name":"Title","type":"text","default":"Padaria do Zé","layer":{"$step":1112}}}
+{"command":"component.addProperty","params":{"id":{"$step":1095},"name":"Amount","type":"text","default":"- R$ 42,90","layer":{"$step":1118}}}
+{"command":"component.addProperty","params":{"id":{"$step":1095},"name":"Excerpt","type":"text","default":"“Compra aprovada R$ 42,90 PADARIA DO ZE”","layer":{"$step":1125}}}
+{"command":"component.addProperty","params":{"id":{"$step":1095},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":1108}}}
+{"command":"frame.create","params":{"name":"Reason=Duplicate","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":1090},"width":380}}
+{"command":"variable.bind","params":{"ids":[{"$step":1142}],"field":"fill","variable":"color/surface"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1142}],"field":"stroke","variable":"color/outlineVariant"}}
+{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":1142}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1145}],"field":"fill","variable":"color/warningContainer"}}
 {"command":"file.import","params":{"path":".build/icons/onwarning/sparkles.svg","x":0,"y":0}}
-{"command":"node.reparent","params":{"ids":[{"$step":989}],"parent":{"$step":987}}}
-{"command":"node.set","params":{"ids":[{"$step":989}],"name":"Icon"}}
-{"command":"text.create","params":{"parent":{"$step":987},"text":"Possível duplicata"}}
-{"command":"style.apply","params":{"ids":[{"$step":992}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":992}],"field":"fill","variable":"color/onWarningContainer"}}
-{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":984}}}
-{"command":"node.set","params":{"ids":[{"$step":995}],"sizingH":"fill"}}
-{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":995}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":997}],"properties":{"Category":"Mercado"}}}
-{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":995}}}
-{"command":"node.set","params":{"ids":[{"$step":999}],"sizingH":"fill"}}
-{"command":"text.create","params":{"parent":{"$step":999},"text":"Mercado do Bairro"}}
-{"command":"style.apply","params":{"ids":[{"$step":1001}],"style":"Body Strong"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1001}],"field":"fill","variable":"color/onBackground"}}
-{"command":"text.create","params":{"parent":{"$step":999},"text":"Nubank · hoje, 14:32"}}
-{"command":"style.apply","params":{"ids":[{"$step":1004}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1004}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":995},"text":"- R$ 80,00"}}
-{"command":"style.apply","params":{"ids":[{"$step":1007}],"style":"Amount"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1007}],"field":"fill","variable":"color/expense"}}
-{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":984}}}
-{"command":"variable.bind","params":{"ids":[{"$step":1010}],"field":"fill","variable":"color/surfaceVariant"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1010}],"field":"stroke","variable":"color/secondary"}}
-{"command":"node.set","params":{"ids":[{"$step":1010}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
-{"command":"text.create","params":{"parent":{"$step":1010},"text":"“Pix enviado R$ 80,00 para Mercado do Bairro”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
-{"command":"style.apply","params":{"ids":[{"$step":1014}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1014}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":984}}}
-{"command":"node.set","params":{"ids":[{"$step":1017}],"sizingH":"fill","mainAlign":"max"}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1017}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1019}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1017}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1021}],"properties":{"Type":"Outline","Size":"Small","Label":"Trocar categoria","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1017}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1023}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
-{"command":"component.create","params":{"ids":[{"$step":984}]}}
-{"command":"component.addProperty","params":{"id":{"$step":984},"name":"Reason label","type":"text","default":"Possível duplicata","layer":{"$step":992}}}
-{"command":"component.addProperty","params":{"id":{"$step":984},"name":"Title","type":"text","default":"Mercado do Bairro","layer":{"$step":1001}}}
-{"command":"component.addProperty","params":{"id":{"$step":984},"name":"Amount","type":"text","default":"- R$ 80,00","layer":{"$step":1007}}}
-{"command":"component.addProperty","params":{"id":{"$step":984},"name":"Excerpt","type":"text","default":"“Pix enviado R$ 80,00 para Mercado do Bairro”","layer":{"$step":1014}}}
-{"command":"component.addProperty","params":{"id":{"$step":984},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":997}}}
-{"command":"frame.create","params":{"name":"Reason=Transfer","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":932},"width":380}}
-{"command":"variable.bind","params":{"ids":[{"$step":1031}],"field":"fill","variable":"color/surface"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1031}],"field":"stroke","variable":"color/outlineVariant"}}
-{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":1031}}}
-{"command":"variable.bind","params":{"ids":[{"$step":1034}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"node.reparent","params":{"ids":[{"$step":1147}],"parent":{"$step":1145}}}
+{"command":"node.set","params":{"ids":[{"$step":1147}],"name":"Icon"}}
+{"command":"text.create","params":{"parent":{"$step":1145},"text":"Possível duplicata"}}
+{"command":"style.apply","params":{"ids":[{"$step":1150}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1150}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1142}}}
+{"command":"node.set","params":{"ids":[{"$step":1153}],"sizingH":"fill"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":1153}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1155}],"properties":{"Category":"Mercado"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1153}}}
+{"command":"node.set","params":{"ids":[{"$step":1157}],"sizingH":"fill"}}
+{"command":"text.create","params":{"parent":{"$step":1157},"text":"Mercado do Bairro"}}
+{"command":"style.apply","params":{"ids":[{"$step":1159}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1159}],"field":"fill","variable":"color/onBackground"}}
+{"command":"text.create","params":{"parent":{"$step":1157},"text":"Nubank · hoje, 14:32"}}
+{"command":"style.apply","params":{"ids":[{"$step":1162}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1162}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":1153},"text":"- R$ 80,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":1165}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1165}],"field":"fill","variable":"color/expense"}}
+{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":1142}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1168}],"field":"fill","variable":"color/surfaceVariant"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1168}],"field":"stroke","variable":"color/secondary"}}
+{"command":"node.set","params":{"ids":[{"$step":1168}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
+{"command":"text.create","params":{"parent":{"$step":1168},"text":"“Pix enviado R$ 80,00 para Mercado do Bairro”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
+{"command":"style.apply","params":{"ids":[{"$step":1172}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1172}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1142}}}
+{"command":"node.set","params":{"ids":[{"$step":1175}],"sizingH":"fill","mainAlign":"max"}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1175}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1177}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1175}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1179}],"properties":{"Type":"Outline","Size":"Small","Label":"Trocar categoria","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1175}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1181}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
+{"command":"component.create","params":{"ids":[{"$step":1142}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1142},"name":"Reason label","type":"text","default":"Possível duplicata","layer":{"$step":1150}}}
+{"command":"component.addProperty","params":{"id":{"$step":1142},"name":"Title","type":"text","default":"Mercado do Bairro","layer":{"$step":1159}}}
+{"command":"component.addProperty","params":{"id":{"$step":1142},"name":"Amount","type":"text","default":"- R$ 80,00","layer":{"$step":1165}}}
+{"command":"component.addProperty","params":{"id":{"$step":1142},"name":"Excerpt","type":"text","default":"“Pix enviado R$ 80,00 para Mercado do Bairro”","layer":{"$step":1172}}}
+{"command":"component.addProperty","params":{"id":{"$step":1142},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":1155}}}
+{"command":"frame.create","params":{"name":"Reason=Transfer","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":1090},"width":380}}
+{"command":"variable.bind","params":{"ids":[{"$step":1189}],"field":"fill","variable":"color/surface"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1189}],"field":"stroke","variable":"color/outlineVariant"}}
+{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":1189}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1192}],"field":"fill","variable":"color/warningContainer"}}
 {"command":"file.import","params":{"path":".build/icons/onwarning/sparkles.svg","x":0,"y":0}}
-{"command":"node.reparent","params":{"ids":[{"$step":1036}],"parent":{"$step":1034}}}
-{"command":"node.set","params":{"ids":[{"$step":1036}],"name":"Icon"}}
-{"command":"text.create","params":{"parent":{"$step":1034},"text":"Transferência ambígua"}}
-{"command":"style.apply","params":{"ids":[{"$step":1039}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1039}],"field":"fill","variable":"color/onWarningContainer"}}
-{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1031}}}
-{"command":"node.set","params":{"ids":[{"$step":1042}],"sizingH":"fill"}}
-{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":1042}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1044}],"properties":{"Category":"Transferência"}}}
-{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1042}}}
-{"command":"node.set","params":{"ids":[{"$step":1046}],"sizingH":"fill"}}
-{"command":"text.create","params":{"parent":{"$step":1046},"text":"Pix de Lucas M."}}
-{"command":"style.apply","params":{"ids":[{"$step":1048}],"style":"Body Strong"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1048}],"field":"fill","variable":"color/onBackground"}}
-{"command":"text.create","params":{"parent":{"$step":1046},"text":"Nubank · hoje, 14:32"}}
-{"command":"style.apply","params":{"ids":[{"$step":1051}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1051}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":1042},"text":"+ R$ 500,00"}}
-{"command":"style.apply","params":{"ids":[{"$step":1054}],"style":"Amount"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1054}],"field":"fill","variable":"color/income"}}
-{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":1031}}}
-{"command":"variable.bind","params":{"ids":[{"$step":1057}],"field":"fill","variable":"color/surfaceVariant"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1057}],"field":"stroke","variable":"color/secondary"}}
-{"command":"node.set","params":{"ids":[{"$step":1057}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
-{"command":"text.create","params":{"parent":{"$step":1057},"text":"“Você recebeu R$ 500,00 de Lucas M.”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
-{"command":"style.apply","params":{"ids":[{"$step":1061}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1061}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1031}}}
-{"command":"node.set","params":{"ids":[{"$step":1064}],"sizingH":"fill","mainAlign":"max"}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1064}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1066}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1064}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1068}],"properties":{"Type":"Outline","Size":"Small","Label":"É transferência","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1064}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1070}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
-{"command":"component.create","params":{"ids":[{"$step":1031}]}}
-{"command":"component.addProperty","params":{"id":{"$step":1031},"name":"Reason label","type":"text","default":"Transferência ambígua","layer":{"$step":1039}}}
-{"command":"component.addProperty","params":{"id":{"$step":1031},"name":"Title","type":"text","default":"Pix de Lucas M.","layer":{"$step":1048}}}
-{"command":"component.addProperty","params":{"id":{"$step":1031},"name":"Amount","type":"text","default":"+ R$ 500,00","layer":{"$step":1054}}}
-{"command":"component.addProperty","params":{"id":{"$step":1031},"name":"Excerpt","type":"text","default":"“Você recebeu R$ 500,00 de Lucas M.”","layer":{"$step":1061}}}
-{"command":"component.addProperty","params":{"id":{"$step":1031},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":1044}}}
-{"command":"frame.create","params":{"name":"Reason=NewMerchant","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":932},"width":380}}
-{"command":"variable.bind","params":{"ids":[{"$step":1078}],"field":"fill","variable":"color/surface"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1078}],"field":"stroke","variable":"color/outlineVariant"}}
-{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":1078}}}
-{"command":"variable.bind","params":{"ids":[{"$step":1081}],"field":"fill","variable":"color/warningContainer"}}
+{"command":"node.reparent","params":{"ids":[{"$step":1194}],"parent":{"$step":1192}}}
+{"command":"node.set","params":{"ids":[{"$step":1194}],"name":"Icon"}}
+{"command":"text.create","params":{"parent":{"$step":1192},"text":"Transferência ambígua"}}
+{"command":"style.apply","params":{"ids":[{"$step":1197}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1197}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1189}}}
+{"command":"node.set","params":{"ids":[{"$step":1200}],"sizingH":"fill"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":1200}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1202}],"properties":{"Category":"Transferência"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1200}}}
+{"command":"node.set","params":{"ids":[{"$step":1204}],"sizingH":"fill"}}
+{"command":"text.create","params":{"parent":{"$step":1204},"text":"Pix de Lucas M."}}
+{"command":"style.apply","params":{"ids":[{"$step":1206}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1206}],"field":"fill","variable":"color/onBackground"}}
+{"command":"text.create","params":{"parent":{"$step":1204},"text":"Nubank · hoje, 14:32"}}
+{"command":"style.apply","params":{"ids":[{"$step":1209}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1209}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":1200},"text":"+ R$ 500,00"}}
+{"command":"style.apply","params":{"ids":[{"$step":1212}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1212}],"field":"fill","variable":"color/income"}}
+{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":1189}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1215}],"field":"fill","variable":"color/surfaceVariant"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1215}],"field":"stroke","variable":"color/secondary"}}
+{"command":"node.set","params":{"ids":[{"$step":1215}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
+{"command":"text.create","params":{"parent":{"$step":1215},"text":"“Você recebeu R$ 500,00 de Lucas M.”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
+{"command":"style.apply","params":{"ids":[{"$step":1219}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1219}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1189}}}
+{"command":"node.set","params":{"ids":[{"$step":1222}],"sizingH":"fill","mainAlign":"max"}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1222}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1224}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1222}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1226}],"properties":{"Type":"Outline","Size":"Small","Label":"É transferência","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1222}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1228}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
+{"command":"component.create","params":{"ids":[{"$step":1189}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1189},"name":"Reason label","type":"text","default":"Transferência ambígua","layer":{"$step":1197}}}
+{"command":"component.addProperty","params":{"id":{"$step":1189},"name":"Title","type":"text","default":"Pix de Lucas M.","layer":{"$step":1206}}}
+{"command":"component.addProperty","params":{"id":{"$step":1189},"name":"Amount","type":"text","default":"+ R$ 500,00","layer":{"$step":1212}}}
+{"command":"component.addProperty","params":{"id":{"$step":1189},"name":"Excerpt","type":"text","default":"“Você recebeu R$ 500,00 de Lucas M.”","layer":{"$step":1219}}}
+{"command":"component.addProperty","params":{"id":{"$step":1189},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":1202}}}
+{"command":"frame.create","params":{"name":"Reason=NewMerchant","props":{"layout":"vertical","gap":14,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":1090},"width":380}}
+{"command":"variable.bind","params":{"ids":[{"$step":1236}],"field":"fill","variable":"color/surface"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1236}],"field":"stroke","variable":"color/outlineVariant"}}
+{"command":"frame.create","params":{"name":"Reason","props":{"layout":"horizontal","gap":6,"padding":[4,10,4,8],"cornerRadius":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":1236}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1239}],"field":"fill","variable":"color/warningContainer"}}
 {"command":"file.import","params":{"path":".build/icons/onwarning/sparkles.svg","x":0,"y":0}}
-{"command":"node.reparent","params":{"ids":[{"$step":1083}],"parent":{"$step":1081}}}
-{"command":"node.set","params":{"ids":[{"$step":1083}],"name":"Icon"}}
-{"command":"text.create","params":{"parent":{"$step":1081},"text":"Estabelecimento novo"}}
-{"command":"style.apply","params":{"ids":[{"$step":1086}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1086}],"field":"fill","variable":"color/onWarningContainer"}}
-{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1078}}}
-{"command":"node.set","params":{"ids":[{"$step":1089}],"sizingH":"fill"}}
-{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":1089}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1091}],"properties":{"Category":"Outros"}}}
-{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1089}}}
-{"command":"node.set","params":{"ids":[{"$step":1093}],"sizingH":"fill"}}
-{"command":"text.create","params":{"parent":{"$step":1093},"text":"ZPT*LOJA2231"}}
-{"command":"style.apply","params":{"ids":[{"$step":1095}],"style":"Body Strong"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1095}],"field":"fill","variable":"color/onBackground"}}
-{"command":"text.create","params":{"parent":{"$step":1093},"text":"Nubank · hoje, 14:32"}}
-{"command":"style.apply","params":{"ids":[{"$step":1098}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1098}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":1089},"text":"- R$ 19,90"}}
-{"command":"style.apply","params":{"ids":[{"$step":1101}],"style":"Amount"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1101}],"field":"fill","variable":"color/expense"}}
-{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":1078}}}
-{"command":"variable.bind","params":{"ids":[{"$step":1104}],"field":"fill","variable":"color/surfaceVariant"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1104}],"field":"stroke","variable":"color/secondary"}}
-{"command":"node.set","params":{"ids":[{"$step":1104}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
-{"command":"text.create","params":{"parent":{"$step":1104},"text":"“Compra no débito R$ 19,90 ZPT*LOJA2231”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
-{"command":"style.apply","params":{"ids":[{"$step":1108}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":1108}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1078}}}
-{"command":"node.set","params":{"ids":[{"$step":1111}],"sizingH":"fill","mainAlign":"max"}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1111}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1113}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1111}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1115}],"properties":{"Type":"Outline","Size":"Small","Label":"Trocar categoria","Icon":false}}}
-{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1111}}}
-{"command":"instance.setProperties","params":{"ids":[{"$step":1117}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
-{"command":"component.create","params":{"ids":[{"$step":1078}]}}
-{"command":"component.addProperty","params":{"id":{"$step":1078},"name":"Reason label","type":"text","default":"Estabelecimento novo","layer":{"$step":1086}}}
-{"command":"component.addProperty","params":{"id":{"$step":1078},"name":"Title","type":"text","default":"ZPT*LOJA2231","layer":{"$step":1095}}}
-{"command":"component.addProperty","params":{"id":{"$step":1078},"name":"Amount","type":"text","default":"- R$ 19,90","layer":{"$step":1101}}}
-{"command":"component.addProperty","params":{"id":{"$step":1078},"name":"Excerpt","type":"text","default":"“Compra no débito R$ 19,90 ZPT*LOJA2231”","layer":{"$step":1108}}}
-{"command":"component.addProperty","params":{"id":{"$step":1078},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":1091}}}
-{"command":"component.combineVariants","params":{"ids":[{"$step":937},{"$step":984},{"$step":1031},{"$step":1078}]}}
-{"command":"node.set","params":{"ids":[{"$step":1125}],"name":"ReviewCard","layout":"horizontal","wrap":true,"gap":24,"crossGap":24,"padding":24,"sizingH":"fixed","width":1340,"sizingV":"hug","cornerRadius":16,"stroke":"#B794F6","strokeWeight":1,"dashes":[6,4]}}
+{"command":"node.reparent","params":{"ids":[{"$step":1241}],"parent":{"$step":1239}}}
+{"command":"node.set","params":{"ids":[{"$step":1241}],"name":"Icon"}}
+{"command":"text.create","params":{"parent":{"$step":1239},"text":"Estabelecimento novo"}}
+{"command":"style.apply","params":{"ids":[{"$step":1244}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1244}],"field":"fill","variable":"color/onWarningContainer"}}
+{"command":"frame.create","params":{"name":"Summary","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1236}}}
+{"command":"node.set","params":{"ids":[{"$step":1247}],"sizingH":"fill"}}
+{"command":"instance.create","params":{"component":{"$step":128},"parent":{"$step":1247}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1249}],"properties":{"Category":"Outros"}}}
+{"command":"frame.create","params":{"name":"Text","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1247}}}
+{"command":"node.set","params":{"ids":[{"$step":1251}],"sizingH":"fill"}}
+{"command":"text.create","params":{"parent":{"$step":1251},"text":"ZPT*LOJA2231"}}
+{"command":"style.apply","params":{"ids":[{"$step":1253}],"style":"Body Strong"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1253}],"field":"fill","variable":"color/onBackground"}}
+{"command":"text.create","params":{"parent":{"$step":1251},"text":"Nubank · hoje, 14:32"}}
+{"command":"style.apply","params":{"ids":[{"$step":1256}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1256}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":1247},"text":"- R$ 19,90"}}
+{"command":"style.apply","params":{"ids":[{"$step":1259}],"style":"Amount"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1259}],"field":"fill","variable":"color/expense"}}
+{"command":"frame.create","params":{"name":"Excerpt","props":{"layout":"horizontal","gap":8,"padding":12,"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":1236}}}
+{"command":"variable.bind","params":{"ids":[{"$step":1262}],"field":"fill","variable":"color/surfaceVariant"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1262}],"field":"stroke","variable":"color/secondary"}}
+{"command":"node.set","params":{"ids":[{"$step":1262}],"strokeLeftWeight":3,"strokeAlign":"inside"}}
+{"command":"text.create","params":{"parent":{"$step":1262},"text":"“Compra no débito R$ 19,90 ZPT*LOJA2231”","props":{"sizingH":"fill","textAutoResize":"height","fontStyle":"Italic"}}}
+{"command":"style.apply","params":{"ids":[{"$step":1266}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":1266}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Actions","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":1236}}}
+{"command":"node.set","params":{"ids":[{"$step":1269}],"sizingH":"fill","mainAlign":"max"}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1269}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1271}],"properties":{"Type":"Text","Size":"Small","Label":"Descartar","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1269}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1273}],"properties":{"Type":"Outline","Size":"Small","Label":"Trocar categoria","Icon":false}}}
+{"command":"instance.create","params":{"component":{"@ref":"Button"},"parent":{"$step":1269}}}
+{"command":"instance.setProperties","params":{"ids":[{"$step":1275}],"properties":{"Type":"Primary","Size":"Small","Label":"Confirmar","Icon":false}}}
+{"command":"component.create","params":{"ids":[{"$step":1236}]}}
+{"command":"component.addProperty","params":{"id":{"$step":1236},"name":"Reason label","type":"text","default":"Estabelecimento novo","layer":{"$step":1244}}}
+{"command":"component.addProperty","params":{"id":{"$step":1236},"name":"Title","type":"text","default":"ZPT*LOJA2231","layer":{"$step":1253}}}
+{"command":"component.addProperty","params":{"id":{"$step":1236},"name":"Amount","type":"text","default":"- R$ 19,90","layer":{"$step":1259}}}
+{"command":"component.addProperty","params":{"id":{"$step":1236},"name":"Excerpt","type":"text","default":"“Compra no débito R$ 19,90 ZPT*LOJA2231”","layer":{"$step":1266}}}
+{"command":"component.addProperty","params":{"id":{"$step":1236},"name":"Category","type":"instanceSwap","default":{"$step":128},"layer":{"$step":1249}}}
+{"command":"component.combineVariants","params":{"ids":[{"$step":1095},{"$step":1142},{"$step":1189},{"$step":1236}]}}
+{"command":"node.set","params":{"ids":[{"$step":1283}],"name":"ReviewCard","layout":"horizontal","wrap":true,"gap":24,"crossGap":24,"padding":24,"sizingH":"fixed","width":1340,"sizingV":"hug","cornerRadius":16,"stroke":"#B794F6","strokeWeight":1,"dashes":[6,4]}}

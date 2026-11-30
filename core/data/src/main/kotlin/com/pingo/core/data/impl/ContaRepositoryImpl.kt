@@ -136,6 +136,7 @@ class ContaRepositoryImpl @Inject constructor(
             beneficio = beneficio,
             saldoCentavos = saldoCentavos,
             diaRecarga = diaRecarga,
+            regraDiaRecarga = regraDiaRecarga,
             valorRecargaCentavos = valorRecargaCentavos,
             limiteCreditoCentavos = atual?.limiteCreditoCentavos,
             criadoEm = atual?.criadoEm ?: agora,

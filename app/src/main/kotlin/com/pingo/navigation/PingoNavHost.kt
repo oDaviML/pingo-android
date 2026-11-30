@@ -35,6 +35,10 @@ import com.pingo.feature.home.api.HomeRoute
 import com.pingo.feature.home.impl.HomeScreen
 import com.pingo.feature.onboarding.api.OnboardingContasRoute
 import com.pingo.feature.onboarding.api.OnboardingRoute
+import com.pingo.feature.recurrences.api.RecurrencesRoute
+import com.pingo.feature.recurrences.impl.RecorrenciaDetalheScreen
+import com.pingo.feature.recurrences.impl.RecorrenciaFormScreen
+import com.pingo.feature.recurrences.impl.RecurrencesScreen
 import com.pingo.feature.reports.api.ReportsRoute
 import com.pingo.feature.reports.impl.ReportsScreen
 import com.pingo.feature.review.api.ReviewRoute
@@ -101,6 +105,7 @@ private fun NavegacaoComBarraInferior(navController: NavHostController, destinoI
             telasDeLancamento(navController = navController, reducedMotion = reducedMotion)
             telasDeCadastroDeConta(navController = navController)
             telasDeApoio(navController = navController)
+            telasDeRecorrencias(navController = navController)
         }
         if (abaSelecionada != null) {
             PingoBottomBar(
@@ -160,6 +165,7 @@ private fun NavGraphBuilder.telasDeAba(navController: NavHostController, reduced
             onOpenNovo = { navController.navigate(TransactionsRoute.NOVO_ROUTE) },
             mostrarBarraInferior = false,
             onAbrirFaturas = { instrumentoId -> navController.navigate(AccountsRoute.faturas(instrumentoId)) },
+            onAbrirRecorrencias = { navController.navigate(RecurrencesRoute.ROUTE) },
         )
     }
     abaRelatorios(navController = navController, reducedMotion = reducedMotion)
@@ -175,6 +181,8 @@ private fun NavGraphBuilder.abaInicio(navController: NavHostController, reducedM
             onSelecionarAba = { aba -> navController.abrirAba(aba) },
             mostrarBarraInferior = false,
             onAbrirFaturas = { instrumentoId -> navController.navigate(AccountsRoute.faturas(instrumentoId)) },
+            onAbrirRecorrencias = { navController.navigate(RecurrencesRoute.ROUTE) },
+            onAbrirRecorrencia = { id -> navController.navigate(RecurrencesRoute.detalhe(id)) },
         )
     }
 }
@@ -269,6 +277,42 @@ private fun NavGraphBuilder.telasDeApoio(navController: NavHostController) {
     }
     composable(SettingsRoute.CATEGORIAS_E_REGRAS_ROUTE) {
         CategoriasERegrasScreen(onBack = { navController.popBackStack() })
+    }
+}
+
+private fun NavGraphBuilder.telasDeRecorrencias(navController: NavHostController) {
+    composable(RecurrencesRoute.ROUTE) {
+        RecurrencesScreen(
+            onVoltar = { navController.popBackStack() },
+            onNovaRecorrencia = { navController.navigate(RecurrencesRoute.NOVA_ROUTE) },
+            onAbrirDetalhe = { id -> navController.navigate(RecurrencesRoute.detalhe(id)) },
+            onAbrirConta = { contaId -> navController.navigate(AccountsRoute.editar(contaId)) },
+        )
+    }
+    composable(RecurrencesRoute.NOVA_ROUTE) {
+        RecorrenciaFormScreen(
+            onVoltar = { navController.popBackStack() },
+            onNovaConta = { navController.navigate(AccountsRoute.NOVA_ROUTE) },
+        )
+    }
+    composable(
+        route = RecurrencesRoute.EDITAR_ROUTE,
+        arguments = listOf(navArgument(RecurrencesRoute.ARG_RECORRENCIA_ID) { type = NavType.StringType }),
+    ) {
+        RecorrenciaFormScreen(
+            onVoltar = { navController.popBackStack() },
+            onNovaConta = { navController.navigate(AccountsRoute.NOVA_ROUTE) },
+        )
+    }
+    composable(
+        route = RecurrencesRoute.DETALHE_ROUTE,
+        arguments = listOf(navArgument(RecurrencesRoute.ARG_RECORRENCIA_ID) { type = NavType.StringType }),
+    ) {
+        RecorrenciaDetalheScreen(
+            onVoltar = { navController.popBackStack() },
+            onEditar = { id -> navController.navigate(RecurrencesRoute.editar(id)) },
+            onAbrirLancamento = { id -> navController.navigate(TransactionsRoute.detalhe(id)) },
+        )
     }
 }
 

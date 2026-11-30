@@ -5,6 +5,7 @@ import com.pingo.core.model.InstituicaoFinanceira
 import com.pingo.core.model.TAMANHO_ULTIMOS_DIGITOS
 import com.pingo.core.model.TipoConta
 import com.pingo.core.model.TipoInstrumento
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 
 sealed interface EventoDoFormularioDeConta {
     data class AlterarInstituicao(val instituicao: InstituicaoFinanceira) : EventoDoFormularioDeConta
@@ -31,6 +32,8 @@ sealed interface EventoDoFormularioDeConta {
 
     data class AlterarDiaRecarga(val chave: String, val dia: String) : EventoDoFormularioDeConta
 
+    data class AlterarRegraDiaRecarga(val chave: String, val regra: RegraDiaRecorrencia) : EventoDoFormularioDeConta
+
     data class AlterarValorRecarga(val chave: String, val valor: String) : EventoDoFormularioDeConta
 }
 
@@ -40,29 +43,34 @@ fun ContaFormulario.aplicar(evento: EventoDoFormularioDeConta): ContaFormulario 
     is EventoDoFormularioDeConta.AlterarTipoConta -> copy(tipoConta = evento.tipo)
     is EventoDoFormularioDeConta.AdicionarInstrumento -> adicionarInstrumento(evento.tipo)
     is EventoDoFormularioDeConta.RemoverInstrumento -> removerInstrumento(evento.chave)
+    else -> aplicarAlteracaoDeInstrumento(evento)
+}
+
+private fun ContaFormulario.aplicarAlteracaoDeInstrumento(evento: EventoDoFormularioDeConta): ContaFormulario = when (evento) {
     is EventoDoFormularioDeConta.AlterarApelidoInstrumento ->
         alterarInstrumento(evento.chave) { it.copy(apelido = evento.apelido) }
-
     is EventoDoFormularioDeConta.AlterarUltimosDigitos ->
         alterarInstrumento(evento.chave) { it.copy(ultimosDigitos = normalizarDigitos(evento.digitos)) }
-
     is EventoDoFormularioDeConta.AlterarFechamento ->
         alterarInstrumento(evento.chave) { it.copy(fechamentoDia = normalizarDia(evento.dia)) }
-
     is EventoDoFormularioDeConta.AlterarVencimento ->
         alterarInstrumento(evento.chave) { it.copy(vencimentoDia = normalizarDia(evento.dia)) }
-
     is EventoDoFormularioDeConta.AlterarBeneficio ->
         alterarInstrumento(evento.chave) { it.copy(beneficio = evento.beneficio) }
-
     is EventoDoFormularioDeConta.AlterarSaldoInicial ->
         alterarInstrumento(evento.chave) { it.copy(saldoInicial = normalizarValor(evento.saldo)) }
-
     is EventoDoFormularioDeConta.AlterarDiaRecarga ->
         alterarInstrumento(evento.chave) { it.copy(diaRecarga = normalizarDia(evento.dia)) }
-
+    is EventoDoFormularioDeConta.AlterarRegraDiaRecarga ->
+        alterarInstrumento(evento.chave) {
+            it.copy(
+                regraDiaRecarga = evento.regra,
+                diaRecarga = if (evento.regra == RegraDiaRecorrencia.ULTIMO_DIA_UTIL) "" else it.diaRecarga,
+            )
+        }
     is EventoDoFormularioDeConta.AlterarValorRecarga ->
         alterarInstrumento(evento.chave) { it.copy(valorRecarga = normalizarValor(evento.valor)) }
+    else -> this
 }
 
 private fun ContaFormulario.trocarInstituicao(nova: InstituicaoFinanceira): ContaFormulario {
@@ -94,6 +102,7 @@ private fun ContaFormulario.instrumentosPadraoIntocados(): Boolean = instrumento
         instrumento.beneficio == null &&
         instrumento.saldoInicial.isBlank() &&
         instrumento.diaRecarga.isBlank() &&
+        instrumento.regraDiaRecarga == RegraDiaRecorrencia.DIA_FIXO &&
         instrumento.valorRecarga.isBlank()
 }
 

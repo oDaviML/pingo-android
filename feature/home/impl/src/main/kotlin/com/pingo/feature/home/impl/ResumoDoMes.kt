@@ -65,12 +65,13 @@ internal fun ultimosLancamentos(
     .take(ULTIMOS_LANCAMENTOS)
     .map { lancamento ->
         val instrumento = lancamento.instrumentoPublicId?.let(instrumentosPorId::get)
+        val contaId = lancamento.contaPublicId ?: instrumento?.contaPublicId
 
         LancamentoDaInicio(
             lancamento = lancamento,
             categoria = lancamento.categoriaPublicId?.let(categoriasPorId::get),
             instrumento = instrumento,
-            conta = instrumento?.let { contasPorId[it.contaPublicId] },
+            conta = contaId?.let(contasPorId::get),
         )
     }
 

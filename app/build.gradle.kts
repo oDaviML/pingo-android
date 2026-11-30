@@ -72,6 +72,8 @@ dependencies {
     implementation(project(":feature:capturestatus:impl"))
     implementation(project(":feature:settings:api"))
     implementation(project(":feature:settings:impl"))
+    implementation(project(":feature:recurrences:api"))
+    implementation(project(":feature:recurrences:impl"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)

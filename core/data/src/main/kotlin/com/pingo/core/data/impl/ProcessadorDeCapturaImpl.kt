@@ -10,13 +10,14 @@ import com.pingo.core.data.TransacaoLocal
 import com.pingo.core.data.captura.CapturaParaProcessar
 import com.pingo.core.data.captura.ConfiancaDaLeitura
 import com.pingo.core.data.captura.ProcessadorDeCaptura
-import com.pingo.core.data.captura.ResolucaoDeInstrumento
+import com.pingo.core.data.captura.ResolucaoDeVinculo
 import com.pingo.core.data.captura.ResultadoProcessamento
 import com.pingo.core.data.categoria.CategoriaAprendida
 import com.pingo.core.data.categoria.CategorizadorAutomatico
 import com.pingo.core.data.reconciliacao.ReconciliadorVoucherCaptura
 import com.pingo.core.data.reconciliacao.ResolucaoCapturaCaju
 import com.pingo.core.model.Categoria
+import com.pingo.core.model.Conta
 import com.pingo.core.model.EstabelecimentoNormalizado
 import com.pingo.core.model.InstituicaoFinanceira
 import com.pingo.core.model.Instrumento
@@ -128,6 +129,12 @@ class ProcessadorDeCapturaImpl @Inject constructor(
             instrumentoRepository.ativosDaInstituicao(instituicao)
         }
 
+    private suspend fun contasElegiveis(instituicao: InstituicaoFinanceira): List<Conta> = if (instituicao == InstituicaoFinanceira.OUTRA) {
+        emptyList()
+    } else {
+        contexto.contaRepository.ativasDaInstituicao(instituicao)
+    }
+
     private suspend fun gravar(captura: CapturaParaProcessar, hash: String, dataHora: Instant): ResultadoProcessamento {
         if (lancamentoRepository.buscarPorHash(hash) != null) {
             return ResultadoProcessamento.Duplicada
@@ -137,12 +144,21 @@ class ProcessadorDeCapturaImpl @Inject constructor(
         val resolucaoCaju = resolverSeCaju(captura, depositoCaju, dataHora)
         val resolucaoPadrao = resolverPadraoSeNecessario(captura, resolucaoCaju)
         val instrumentoResolvido = resolucaoCaju?.instrumento ?: resolucaoPadrao?.instrumento
-        val motivoInstrumento = if (resolucaoCaju != null) resolucaoCaju.motivo else resolucaoPadrao?.motivo
+        val contaPublicIdResolvida = instrumentoResolvido?.contaPublicId ?: resolucaoPadrao?.contaPublicId
+        val motivoVinculo = if (resolucaoCaju != null) resolucaoCaju.motivo else resolucaoPadrao?.motivo
         val agora = clock.instant()
-        val candidatos = instrumentoResolvido?.let { candidatosDeTransferencia(captura, it, dataHora) }.orEmpty()
+        val candidatos = contaPublicIdResolvida?.let { candidatosDeTransferencia(captura, it, dataHora) }.orEmpty()
         val base = criarLancamento(
-            captura, resolucaoCaju, depositoCaju, instrumentoResolvido,
-            motivoInstrumento, candidatos, dataHora, hash, agora,
+            captura,
+            resolucaoCaju,
+            depositoCaju,
+            contaPublicIdResolvida,
+            instrumentoResolvido,
+            motivoVinculo,
+            candidatos,
+            dataHora,
+            hash,
+            agora,
         )
         val lancamentoSalvo = persistirCaptura(
             base,
@@ -160,13 +176,15 @@ class ProcessadorDeCapturaImpl @Inject constructor(
     private suspend fun resolverPadraoSeNecessario(
         captura: CapturaParaProcessar,
         resolucaoCaju: ResolucaoCapturaCaju?,
-    ): ResolucaoDeInstrumento? {
+    ): ResolucaoDeVinculo? {
         if (resolucaoCaju != null) return null
         val transacao = captura.transacao
-        return ResolucaoDeInstrumento.de(
+        return ResolucaoDeVinculo.de(
             digitos = transacao.digitos,
+            contas = contasElegiveis(captura.instituicao),
             instrumentos = instrumentosElegiveis(captura.instituicao),
             tipoEsperado = transacao.tipoInstrumento?.paraTipoInstrumento(),
+            suportaContasDiretas = contexto.suportaContasDiretas,
         )
     }
 
@@ -192,6 +210,9 @@ class ProcessadorDeCapturaImpl @Inject constructor(
         salvar(base, candidatoPar)
         if (resolucaoCaju != null) {
             reconciliadorVoucher.confirmarEfeitoAposGravar(base, resolucaoCaju, agora)
+        }
+        if (base.status == StatusLancamento.CONFIRMADO) {
+            contexto.reconciliadorRecorrencia.reconciliarAposCaptura(base, agora)
         }
         return base
     }
@@ -228,6 +249,7 @@ class ProcessadorDeCapturaImpl @Inject constructor(
 
     private fun montarParcelaFilha(primeira: Lancamento, parcela: ParcelaPlanejada, agora: Instant): Lancamento = Lancamento(
         publicId = UUID.randomUUID().toString(),
+        contaPublicId = primeira.contaPublicId,
         instrumentoPublicId = primeira.instrumentoPublicId,
         categoriaPublicId = primeira.categoriaPublicId,
         compraPaiPublicId = primeira.publicId,
@@ -254,19 +276,21 @@ class ProcessadorDeCapturaImpl @Inject constructor(
         captura: CapturaParaProcessar,
         resolucaoCaju: ResolucaoCapturaCaju?,
         depositoCaju: Boolean,
+        contaPublicId: String?,
         instrumentoResolvido: Instrumento?,
-        motivoInstrumento: MotivoPendencia?,
+        motivoVinculo: MotivoPendencia?,
         candidatos: List<Lancamento>,
         dataHora: Instant,
         hash: String,
         agora: Instant,
     ): Lancamento {
         val categoria = resolverCategoria(captura.transacao, depositoCaju)
-        val motivo = motivoDe(captura.transacao, motivoInstrumento, categoria, depositoCaju)
+        val motivo = motivoDe(captura.transacao, motivoVinculo, categoria, depositoCaju)
             ?: if (candidatos.size > 1) MotivoPendencia.TRANSFERENCIA_AMBIGUA else null
         return lancamentoDe(
             DadosDoLancamento(
                 captura,
+                contaPublicId,
                 instrumentoResolvido,
                 resolucaoCaju,
                 depositoCaju,
@@ -308,6 +332,7 @@ class ProcessadorDeCapturaImpl @Inject constructor(
             ?: if (dados.depositoCaju) ESTABELECIMENTO_DEPOSITO_CAJU else null
         return Lancamento(
             publicId = UUID.randomUUID().toString(),
+            contaPublicId = dados.contaPublicId ?: dados.instrumento?.contaPublicId,
             instrumentoPublicId = dados.instrumento?.publicId,
             categoriaPublicId = dados.categoria?.publicId,
             transferenciaId = dados.par?.let { UUID.randomUUID().toString() },
@@ -337,6 +362,7 @@ class ProcessadorDeCapturaImpl @Inject constructor(
 
     private data class DadosDoLancamento(
         val captura: CapturaParaProcessar,
+        val contaPublicId: String?,
         val instrumento: Instrumento?,
         val resolucaoCaju: ResolucaoCapturaCaju?,
         val depositoCaju: Boolean,
@@ -401,7 +427,7 @@ class ProcessadorDeCapturaImpl @Inject constructor(
 
     private suspend fun candidatosDeTransferencia(
         captura: CapturaParaProcessar,
-        instrumento: Instrumento,
+        contaPublicId: String,
         dataHora: Instant,
     ): List<Lancamento> {
         if (captura.transacao.moeda != MOEDA_NACIONAL || captura.transacao.totalParcelas > 1) {
@@ -413,10 +439,11 @@ class ProcessadorDeCapturaImpl @Inject constructor(
             valorCentavos = captura.transacao.valorCentavos,
             inicio = dataHora.minus(JANELA_DE_TRANSFERENCIA),
             fim = dataHora.plus(JANELA_DE_TRANSFERENCIA),
-            contaPublicId = instrumento.contaPublicId,
+            contaPublicId = contaPublicId,
             origem = OrigemLancamento.NOTIFICACAO,
         ).filter { candidato ->
-            candidato.instrumentoPublicId?.let { id -> instrumentoRepository.buscarAtivo(id) } != null
+            (candidato.instrumentoPublicId == null && candidato.contaPublicId != null) ||
+                candidato.instrumentoPublicId?.let { id -> instrumentoRepository.buscarAtivo(id) } != null
         }
     }
 

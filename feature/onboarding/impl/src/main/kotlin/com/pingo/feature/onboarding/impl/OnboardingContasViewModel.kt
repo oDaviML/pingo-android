@@ -8,6 +8,7 @@ import com.pingo.core.data.InstrumentoRepository
 import com.pingo.core.datastore.UserPreferencesDataSource
 import com.pingo.core.model.InstituicaoFinanceira
 import com.pingo.core.model.NovaConta
+import com.pingo.core.model.TipoConta
 import com.pingo.core.ui.contas.ContaFormulario
 import com.pingo.core.ui.contas.aplicar
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -210,6 +211,6 @@ class OnboardingContasViewModel @Inject constructor(
             .first()
             .filter { !it.arquivado && it.excluidoEm == null }
 
-        conta?.takeIf { instrumentos.isNotEmpty() }?.let { ContaFormulario.de(it, instrumentos) }
+        conta?.takeIf { it.tipo == TipoConta.CORRENTE || instrumentos.isNotEmpty() }?.let { ContaFormulario.de(it, instrumentos) }
     }.getOrNull()
 }

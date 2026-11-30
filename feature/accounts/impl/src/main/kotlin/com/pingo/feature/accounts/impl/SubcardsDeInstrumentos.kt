@@ -1,13 +1,18 @@
 package com.pingo.feature.accounts.impl
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import com.pingo.core.designsystem.component.PingoElevationLevel
+import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.finance.PingoDebitCard
 import com.pingo.core.designsystem.component.finance.PingoDebitCardUi
 import com.pingo.core.designsystem.component.finance.PingoInvoiceCard
@@ -18,6 +23,7 @@ import com.pingo.core.designsystem.component.finance.PingoVoucherCardUi
 import com.pingo.core.designsystem.component.pingoElevation
 import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
+import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.Conta
 import com.pingo.core.model.StatusFatura
 import com.pingo.core.model.fatura.EstadoFaturaCartao
@@ -31,12 +37,14 @@ import com.pingo.feature.accounts.impl.FormatacaoFinanceiraContas.formatarResumo
 import com.pingo.feature.accounts.impl.FormatacaoFinanceiraContas.paraDesignSystem
 import java.time.LocalDate
 
+@Suppress("LongParameterList")
 @Composable
 internal fun SubcardsDaConta(
     conta: Conta,
     indicadores: List<IndicadorDeInstrumento>,
     hoje: LocalDate,
     onAbrirFaturas: (String) -> Unit,
+    onAbrirRecorrencias: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
     Column(
@@ -59,6 +67,7 @@ internal fun SubcardsDaConta(
                 is IndicadorDeInstrumento.Voucher -> SubcardVoucher(
                     conta = conta,
                     indicador = indicador,
+                    onAbrirRecorrencias = onAbrirRecorrencias,
                     onEvent = onEvent,
                 )
             }
@@ -130,7 +139,32 @@ private fun SubcardDebito(conta: Conta, indicador: IndicadorDeInstrumento.Debito
 }
 
 @Composable
-private fun SubcardVoucher(conta: Conta, indicador: IndicadorDeInstrumento.Voucher, onEvent: (AccountsEvent) -> Unit) {
+private fun SubcardVoucher(
+    conta: Conta,
+    indicador: IndicadorDeInstrumento.Voucher,
+    onAbrirRecorrencias: () -> Unit,
+    onEvent: (AccountsEvent) -> Unit,
+) {
+    val instrumento = indicador.instrumento
+    Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs)) {
+        CartaoVoucher(conta = conta, indicador = indicador, onEvent = onEvent)
+        if (instrumento.valorRecargaCentavos != null) {
+            PingoText(
+                text = "Ver em Recorrências",
+                style = PingoTheme.typography.labelSmall,
+                color = PingoTheme.colors.brand,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(PingoRadius.sm))
+                    .clickable(role = Role.Button, onClick = onAbrirRecorrencias)
+                    .padding(horizontal = PingoSpacing.xs, vertical = PingoSpacing.xs)
+                    .testTag("voucher-recorrencias-${instrumento.publicId}"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CartaoVoucher(conta: Conta, indicador: IndicadorDeInstrumento.Voucher, onEvent: (AccountsEvent) -> Unit) {
     val instrumento = indicador.instrumento
     val titulo = instrumento.rotuloNaListaDeContas()
     val shape = RoundedCornerShape(PingoRadius.xl)

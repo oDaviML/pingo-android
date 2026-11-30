@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.pingo.core.data.manual.CampoDeLancamentoManual
 import com.pingo.core.designsystem.component.PingoButton
 import com.pingo.core.designsystem.component.PingoButtonSize
+import com.pingo.core.designsystem.component.PingoChoiceChip
 import com.pingo.core.designsystem.component.PingoIconButton
 import com.pingo.core.designsystem.component.PingoIconButtonStyle
 import com.pingo.core.designsystem.component.PingoText
@@ -128,18 +129,11 @@ private fun ColunaDeCampos(state: NovoLancamentoUiState, onEvent: (NovoLancament
 
 @Composable
 private fun CamposDeDespesaOuReceita(state: NovoLancamentoUiState, onEvent: (NovoLancamentoEvent) -> Unit) {
-    CampoDeSelecao(
-        campo = CampoSelecionavel(
-            rotulo = "Instrumento",
-            texto = state.instrumento?.rotulo ?: "Escolha um instrumento",
-            preenchido = state.instrumento != null,
-            icone = PingoIcons.CreditCard,
-            testTag = "campo-instrumento",
-            erro = state.semInstrumentos || CampoDeLancamentoManual.INSTRUMENTO in state.erros,
-            mensagem = RotulosDoNovoLancamento.mensagemDoInstrumento(state),
-        ),
-        onClick = { onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.INSTRUMENTO)) },
-    )
+    if (state.tipo == TipoDoLancamentoManual.RECEITA) {
+        CampoContaReceitaNovo(state = state, onEvent = onEvent)
+    } else {
+        CampoContaDespesaNovo(state = state, onEvent = onEvent)
+    }
     if (state.podeParcelar) {
         CampoDeParcelamento(state = state, onEvent = onEvent)
     }
@@ -154,6 +148,72 @@ private fun CamposDeDespesaOuReceita(state: NovoLancamentoUiState, onEvent: (Nov
         ),
         onClick = { onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.CATEGORIA)) },
     )
+}
+
+@Composable
+private fun CampoContaReceitaNovo(state: NovoLancamentoUiState, onEvent: (NovoLancamentoEvent) -> Unit) {
+    CampoDeSelecao(
+        campo = CampoSelecionavel(
+            rotulo = "Conta ou benefício",
+            texto = state.opcaoReceitaSelecionada?.rotulo ?: "Escolha onde entrou",
+            preenchido = state.opcaoReceitaSelecionada != null,
+            icone = PingoIcons.Landmark,
+            testTag = "campo-conta-receita",
+            erro = state.semContas ||
+                CampoDeLancamentoManual.CONTA in state.erros ||
+                CampoDeLancamentoManual.INSTRUMENTO in state.erros,
+            mensagem = RotulosDoNovoLancamento.mensagemDaConta(state),
+        ),
+        onClick = { onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.CONTA_RECEITA)) },
+    )
+}
+
+@Composable
+private fun CampoContaDespesaNovo(state: NovoLancamentoUiState, onEvent: (NovoLancamentoEvent) -> Unit) {
+    CampoDeSelecao(
+        campo = CampoSelecionavel(
+            rotulo = "Conta",
+            texto = state.conta?.rotulo ?: state.instrumento?.rotulo ?: "Escolha uma conta",
+            preenchido = state.conta != null || state.instrumento != null,
+            icone = PingoIcons.Landmark,
+            testTag = "campo-conta",
+            erro = state.semContas || CampoDeLancamentoManual.CONTA in state.erros,
+            mensagem = RotulosDoNovoLancamento.mensagemDaConta(state),
+        ),
+        onClick = { onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.CONTA)) },
+    )
+    if (state.formasPagamento.isNotEmpty()) {
+        FormasDePagamentoChips(state = state, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun FormasDePagamentoChips(state: NovoLancamentoUiState, onEvent: (NovoLancamentoEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs)) {
+        PingoText(
+            text = "Forma de pagamento",
+            style = PingoTheme.typography.bodySmall,
+            color = if (CampoDeLancamentoManual.INSTRUMENTO in state.erros) {
+                PingoTheme.colors.expense
+            } else {
+                PingoTheme.colors.onSurfaceVariant
+            },
+        )
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
+        ) {
+            state.formasPagamento.forEach { opcao ->
+                val selecionada = state.formaPagamento?.instrumentoPublicId == opcao.instrumentoPublicId
+                PingoChoiceChip(
+                    text = opcao.rotulo,
+                    selected = selecionada,
+                    onClick = { onEvent(NovoLancamentoEvent.SelecionarFormaPagamento(opcao.instrumentoPublicId)) },
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -177,20 +237,20 @@ private fun CamposDeTransferencia(state: NovoLancamentoUiState, onEvent: (NovoLa
     CampoDeSelecao(
         campo = CampoSelecionavel(
             rotulo = "Origem",
-            texto = state.instrumento?.rotulo ?: "Escolha a conta de origem",
-            preenchido = state.instrumento != null,
+            texto = state.conta?.rotulo ?: state.instrumento?.rotulo ?: "Escolha a conta de origem",
+            preenchido = state.conta != null || state.instrumento != null,
             icone = PingoIcons.Landmark,
             testTag = "campo-origem",
             erro = CampoDeLancamentoManual.ORIGEM in state.erros,
             mensagem = RotulosDoNovoLancamento.mensagemDaOrigem(state),
         ),
-        onClick = { onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.INSTRUMENTO)) },
+        onClick = { onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.CONTA)) },
     )
     CampoDeSelecao(
         campo = CampoSelecionavel(
             rotulo = "Destino",
-            texto = state.destino?.rotulo ?: "Escolha a conta de destino",
-            preenchido = state.destino != null,
+            texto = state.destinoConta?.rotulo ?: state.destino?.rotulo ?: "Escolha a conta de destino",
+            preenchido = state.destinoConta != null || state.destino != null,
             icone = PingoIcons.Landmark,
             testTag = "campo-destino",
             erro = CampoDeLancamentoManual.DESTINO in state.erros,

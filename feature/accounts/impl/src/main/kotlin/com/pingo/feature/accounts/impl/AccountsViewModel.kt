@@ -7,6 +7,7 @@ import com.pingo.core.data.InstrumentoRepository
 import com.pingo.core.data.fatura.CompletarDatasDoCartaoUseCase
 import com.pingo.core.data.fatura.ResultadoCompletarDatasCartao
 import com.pingo.core.data.projecao.ContasFinanceiroProjection
+import com.pingo.core.data.projecao.RecorrenciasProjection
 import com.pingo.core.data.voucher.AjustarSaldoVoucherUseCase
 import com.pingo.core.data.voucher.MaterializarRecargasVencidasUseCase
 import com.pingo.core.data.voucher.ResultadoAjusteVoucher
@@ -15,6 +16,10 @@ import com.pingo.core.model.fatura.CalendarioDeFatura
 import com.pingo.core.model.fatura.FaturasDoCartao
 import com.pingo.core.model.organizacao.ContaComIndicadores
 import com.pingo.core.model.organizacao.ResumoContasFinanceiro
+import com.pingo.core.model.recorrencia.CentralRecorrencias
+import com.pingo.core.model.recorrencia.DetalheRecorrenciaCompleto
+import com.pingo.core.model.recorrencia.ProximaRecorrenciaInicio
+import com.pingo.core.model.recorrencia.ResumoCentralRecorrencias
 import com.pingo.core.model.voucher.DetalheVoucher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,10 +45,12 @@ class AccountsViewModel internal constructor(
     private val ajustarSaldo: (suspend (String, ValorAjusteSaldoVoucher, String?) -> ResultadoAjusteVoucher)?,
     private val materializarRecargas: (suspend () -> Int)?,
     private val clock: Clock,
+    private val recorrenciasProjection: RecorrenciasProjection = RecorrenciasProjectionVaziaContas,
 ) : ViewModel() {
     @Inject
     constructor(
         contasFinanceiroProjection: ContasFinanceiroProjection,
+        recorrenciasProjection: RecorrenciasProjection,
         completarDatasDoCartaoUseCase: CompletarDatasDoCartaoUseCase,
         ajustarSaldoVoucherUseCase: AjustarSaldoVoucherUseCase,
         materializarRecargasVencidasUseCase: MaterializarRecargasVencidasUseCase,
@@ -54,6 +61,7 @@ class AccountsViewModel internal constructor(
         ajustarSaldo = { id, entrada, observacao -> ajustarSaldoVoucherUseCase(id, entrada, observacao) },
         materializarRecargas = { materializarRecargasVencidasUseCase() },
         clock = clock,
+        recorrenciasProjection = recorrenciasProjection,
     )
 
     constructor(
@@ -65,6 +73,7 @@ class AccountsViewModel internal constructor(
         ajustarSaldo = null,
         materializarRecargas = null,
         clock = Clock.systemDefaultZone(),
+        recorrenciasProjection = RecorrenciasProjectionVaziaContas,
     )
 
     private val tentativa = MutableStateFlow(0)
@@ -119,12 +128,17 @@ class AccountsViewModel internal constructor(
             tentativa
                 .flatMapLatest {
                     mutableUiState.update { it.copy(carregando = true, falha = false, hoje = hojeAtual()) }
-                    contasFinanceiroProjection.observeContas()
-                        .catch {
-                            mutableUiState.update { it.copy(carregando = false, falha = true) }
-                        }
+                    val centralVazia = CentralRecorrencias(ResumoCentralRecorrencias(), emptyList(), emptyList())
+                    combine(
+                        contasFinanceiroProjection.observeContas(),
+                        recorrenciasProjection.observeCentralRecorrencias().catch { emit(centralVazia) },
+                    ) { resumo, central ->
+                        resumo to central
+                    }.catch {
+                        mutableUiState.update { it.copy(carregando = false, falha = true) }
+                    }
                 }
-                .collect { resumo ->
+                .collect { (resumo, central) ->
                     mutableUiState.update {
                         it.copy(
                             carregando = false,
@@ -132,6 +146,8 @@ class AccountsViewModel internal constructor(
                             grupos = agruparContasFinanceiro(resumo.contasAtivas),
                             arquivadas = contasArquivadasFinanceiro(resumo.contasArquivadas),
                             hoje = hojeAtual(),
+                            recorrenciasAtivasCount = central.resumo.ativasCount,
+                            recorrenciasPendentesCount = central.pendentes.size,
                         )
                     }
                 }
@@ -260,4 +276,13 @@ private class ProjecaoFallbackDeContas(
     override fun observeFaturasDoCartao(instrumentoPublicId: String): Flow<FaturasDoCartao?> = flowOf(null)
 
     override fun observeDetalheVoucher(instrumentoPublicId: String): Flow<DetalheVoucher?> = flowOf(null)
+}
+
+private object RecorrenciasProjectionVaziaContas : RecorrenciasProjection {
+    override fun observeCentralRecorrencias(): Flow<CentralRecorrencias> =
+        flowOf(CentralRecorrencias(ResumoCentralRecorrencias(), emptyList(), emptyList()))
+
+    override fun observeDetalheRecorrencia(publicId: String): Flow<DetalheRecorrenciaCompleto?> = flowOf(null)
+
+    override fun observeProximasInicio(limite: Int): Flow<List<ProximaRecorrenciaInicio>> = flowOf(emptyList())
 }

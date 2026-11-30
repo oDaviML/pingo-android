@@ -14,6 +14,7 @@ import com.pingo.core.data.detalhe.MarcarTransferencia
 import com.pingo.core.data.detalhe.ResultadoDaEdicao
 import com.pingo.core.data.detalhe.ResultadoDaTransferencia
 import com.pingo.core.model.Lancamento
+import com.pingo.core.model.TipoConta
 import com.pingo.core.model.TipoInstrumento
 import com.pingo.core.model.TipoLancamento
 import com.pingo.core.model.fatura.GeradorDeParcelas
@@ -31,7 +32,7 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "TooManyFunctions")
 @HiltViewModel
 class DetalheDoLancamentoViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -144,6 +145,21 @@ class DetalheDoLancamentoViewModel @Inject constructor(
             true
         }
 
+        is DetalheDoLancamentoEvent.SelecionarConta -> {
+            selecionarConta(evento.publicId)
+            true
+        }
+
+        is DetalheDoLancamentoEvent.SelecionarFormaPagamento -> {
+            selecionarFormaPagamento(evento.instrumentoPublicId)
+            true
+        }
+
+        is DetalheDoLancamentoEvent.SelecionarContaReceita -> {
+            selecionarContaReceita(evento.opcaoId)
+            true
+        }
+
         is DetalheDoLancamentoEvent.SelecionarInstrumento -> {
             selecionarInstrumento(evento.publicId)
             true
@@ -250,38 +266,21 @@ class DetalheDoLancamentoViewModel @Inject constructor(
     private fun aplicarBase(base: BaseDoDetalhe) {
         dados.value = base
         val registro = base.lancamentos.firstOrNull { it.publicId == publicId }
-
         when {
             !inicializado && registro != null -> {
                 inicializado = true
                 registroAtual = registro
-                controle.value = ControleDoDetalhe(
-                    tipo = registro.tipo,
-                    valorCentavos = registro.valorCentavos,
-                    instrumentoPublicId = registro.instrumentoPublicId,
-                    destinoPublicId = irmaoDe(registro, base.lancamentos)?.instrumentoPublicId,
-                    categoriaPublicId = registro.categoriaPublicId,
-                    dataHora = registro.dataHora,
-                    estabelecimento = registro.estabelecimento.orEmpty(),
-                    totalParcelas = registro.totalParcelas.coerceIn(GeradorDeParcelas.MIN_PARCELAS, GeradorDeParcelas.MAX_PARCELAS),
-                    modoParcelamento = if (registro.totalParcelas > 1) ModoParcelamento.VALOR_PARCELA else ModoParcelamento.VALOR_TOTAL,
-                    recalcularParcelas = false,
-                )
+                controle.value = construirControleInicialDetalhe(registro, base)
             }
-
             !inicializado && base.carregado -> {
                 inicializado = true
                 controle.update { it.copy(naoEncontrado = true) }
             }
-
             registro != null -> registroAtual = registro
-
             !controle.value.excluido && !controle.value.excluindo && !controle.value.salvo ->
                 controle.update { it.copy(naoEncontrado = true) }
-
             else -> Unit
         }
-
         recompor()
     }
 
@@ -289,7 +288,14 @@ class DetalheDoLancamentoViewModel @Inject constructor(
         val base = dados.value
         val atual = controle.value
         val registro = registroAtual
-        val opcoes = opcoesDoDetalhe(base, atual.instrumentoPublicId, atual.destinoPublicId, atual.categoriaPublicId, atual.tipo)
+        val opcoes = opcoesDoDetalhe(
+            base = base,
+            contaPublicId = atual.contaPublicId,
+            instrumentoPublicId = atual.instrumentoPublicId,
+            destinoPublicId = atual.destinoPublicId,
+            categoriaPublicId = atual.categoriaPublicId,
+            tipo = atual.tipo,
+        )
 
         mutableUiState.value = construirUiStateDoDetalhe(
             base = base,
@@ -353,9 +359,15 @@ class DetalheDoLancamentoViewModel @Inject constructor(
 
         val novo = tipoDoLancamento(tipo)
         val categoria = atual.categoriaPublicId?.let { publicId -> dados.value.categorias.firstOrNull { it.publicId == publicId } }
+        val instAtual = atual.instrumentoPublicId?.let { id -> dados.value.instrumentos.firstOrNull { it.publicId == id } }
+        val estorno = registroAtual?.estornoDePublicId != null
+        val limparInstrumento = novo == TipoLancamento.RECEITA && !estorno && instAtual?.tipo != TipoInstrumento.VOUCHER
+        val novoInstId = if (limparInstrumento) null else atual.instrumentoPublicId
         controle.update {
             it.copy(
                 tipo = novo,
+                contaPublicId = atual.contaPublicId ?: instAtual?.contaPublicId,
+                instrumentoPublicId = novoInstId,
                 categoriaPublicId = categoria?.takeIf { candidata -> compativel(candidata, novo) }?.publicId,
                 aplicarCategoriaATodos = it.aplicarCategoriaATodos && categoria != null && compativel(categoria, novo),
                 totalParcelas = if (novo == TipoLancamento.DESPESA) it.totalParcelas else 1,
@@ -365,11 +377,63 @@ class DetalheDoLancamentoViewModel @Inject constructor(
         }
     }
 
-    private fun selecionarInstrumento(publicId: String) {
-        val ehCredito = dados.value.instrumentos.firstOrNull { it.publicId == publicId }?.tipo == TipoInstrumento.CREDITO
+    private fun selecionarConta(publicId: String) {
+        val conta = dados.value.contas.firstOrNull { it.publicId == publicId }
+        val ativos = instrumentosAtivos(dados.value, dados.value.contas.associateBy { it.publicId })
+        val instDaConta = ativos.filter { it.contaPublicId == publicId }
+        val novoInst = if (conta?.tipo == TipoConta.BENEFICIO) instDaConta.firstOrNull()?.publicId else null
         val eraParcelado = (registroAtual?.totalParcelas ?: 1) > 1
         controle.update {
             it.copy(
+                contaPublicId = publicId,
+                instrumentoPublicId = novoInst,
+                totalParcelas = 1,
+                modoParcelamento = ModoParcelamento.VALOR_TOTAL,
+                recalcularParcelas = it.recalcularParcelas || eraParcelado,
+                painel = null,
+                erros = emptySet(),
+            )
+        }
+    }
+
+    private fun selecionarFormaPagamento(instrumentoPublicId: String?) {
+        val instrumento = instrumentoPublicId?.let { id -> dados.value.instrumentos.firstOrNull { it.publicId == id } }
+        val ehCredito = instrumento?.tipo == TipoInstrumento.CREDITO
+        val eraParcelado = (registroAtual?.totalParcelas ?: 1) > 1
+        controle.update {
+            it.copy(
+                contaPublicId = instrumento?.contaPublicId ?: it.contaPublicId,
+                instrumentoPublicId = instrumentoPublicId,
+                totalParcelas = if (ehCredito) it.totalParcelas else 1,
+                modoParcelamento = if (ehCredito) it.modoParcelamento else ModoParcelamento.VALOR_TOTAL,
+                recalcularParcelas = it.recalcularParcelas || (eraParcelado && instrumentoPublicId != it.instrumentoPublicId),
+                erros = emptySet(),
+            )
+        }
+    }
+
+    private fun selecionarContaReceita(opcaoId: String) {
+        val base = dados.value
+        val contasAtivas = base.contas.filter { it.excluidoEm == null && !it.arquivada }
+        val ativos = instrumentosAtivos(base, contasAtivas.associateBy { it.publicId })
+        val escolhida = opcoesDeReceitaPara(contasAtivas, ativos).firstOrNull { it.publicId == opcaoId } ?: return
+        controle.update {
+            it.copy(
+                contaPublicId = escolhida.contaPublicId,
+                instrumentoPublicId = escolhida.instrumentoPublicId,
+                painel = null,
+                erros = emptySet(),
+            )
+        }
+    }
+
+    private fun selecionarInstrumento(publicId: String) {
+        val inst = dados.value.instrumentos.firstOrNull { it.publicId == publicId }
+        val ehCredito = inst?.tipo == TipoInstrumento.CREDITO
+        val eraParcelado = (registroAtual?.totalParcelas ?: 1) > 1
+        controle.update {
+            it.copy(
+                contaPublicId = inst?.contaPublicId ?: it.contaPublicId,
                 instrumentoPublicId = publicId,
                 totalParcelas = if (ehCredito) it.totalParcelas else 1,
                 modoParcelamento = if (ehCredito) it.modoParcelamento else ModoParcelamento.VALOR_TOTAL,
@@ -403,9 +467,11 @@ class DetalheDoLancamentoViewModel @Inject constructor(
 
     private fun solicitarTransferencia() {
         val state = mutableUiState.value
+        val temOrigem = state.conta != null || state.instrumento != null
+        val temDestinos = state.destinosContaDaTransferencia.isNotEmpty() || state.destinosDaTransferencia.isNotEmpty()
         when {
-            state.instrumento == null -> controle.update { it.copy(mensagem = MensagemDoDetalhe.INSTRUMENTO_PARA_TRANSFERENCIA) }
-            state.destinosDaTransferencia.isEmpty() -> controle.update { it.copy(mensagem = MensagemDoDetalhe.DESTINO_OBRIGATORIO) }
+            !temOrigem -> controle.update { it.copy(mensagem = MensagemDoDetalhe.INSTRUMENTO_PARA_TRANSFERENCIA) }
+            !temDestinos -> controle.update { it.copy(mensagem = MensagemDoDetalhe.DESTINO_OBRIGATORIO) }
             else -> controle.update { it.copy(painel = PainelDoDetalhe.MARCAR_TRANSFERENCIA, mensagem = null) }
         }
     }
@@ -504,8 +570,17 @@ class DetalheDoLancamentoViewModel @Inject constructor(
             it.copy(
                 tipo = registro.tipo,
                 valorCentavos = registro.valorCentavos,
+                contaPublicId = registro.contaPublicId ?: registro.instrumentoPublicId?.let { id ->
+                    dados.value.instrumentos.firstOrNull { inst -> inst.publicId == id }?.contaPublicId
+                },
                 instrumentoPublicId = registro.instrumentoPublicId,
-                destinoPublicId = par?.instrumentoPublicId,
+                destinoPublicId = par?.let { parceiro ->
+                    parceiro.contaPublicId
+                        ?: parceiro.instrumentoPublicId?.let { id ->
+                            dados.value.instrumentos.firstOrNull { inst -> inst.publicId == id }?.contaPublicId
+                        }
+                        ?: parceiro.instrumentoPublicId
+                },
                 categoriaPublicId = registro.categoriaPublicId,
                 dataHora = registro.dataHora,
                 estabelecimento = registro.estabelecimento.orEmpty(),
@@ -521,17 +596,23 @@ class DetalheDoLancamentoViewModel @Inject constructor(
 
     private fun edicaoDe(atual: ControleDoDetalhe): EdicaoDoLancamento {
         val transferencia = atual.tipo == TipoLancamento.TRANSFERENCIA
-        val ehCredito = dados.value.instrumentos.firstOrNull { it.publicId == atual.instrumentoPublicId }?.tipo == TipoInstrumento.CREDITO
+        val instrumento = dados.value.instrumentos.firstOrNull { it.publicId == atual.instrumentoPublicId }
+        val contaPublicId = atual.contaPublicId ?: instrumento?.contaPublicId
+        val ehCredito = instrumento?.tipo == TipoInstrumento.CREDITO
         val podeParcelar = !transferencia &&
             atual.tipo == TipoLancamento.DESPESA &&
             ehCredito &&
             podeEditarParcelamentoDe(registroAtual, dados.value.lancamentos)
+        val destinoContaExiste = atual.destinoPublicId != null &&
+            dados.value.contas.any { it.publicId == atual.destinoPublicId }
+        val instEfetivo = if (transferencia && contaPublicId != null && destinoContaExiste) null else atual.instrumentoPublicId
 
         return EdicaoDoLancamento(
             publicId = publicId,
             tipo = atual.tipo,
             valorCentavos = atual.valorCentavos,
-            instrumentoPublicId = atual.instrumentoPublicId,
+            contaPublicId = contaPublicId,
+            instrumentoPublicId = instEfetivo,
             destinoPublicId = atual.destinoPublicId.takeIf { transferencia },
             categoriaPublicId = atual.categoriaPublicId.takeUnless { transferencia },
             dataHora = atual.dataHora,
@@ -543,82 +624,134 @@ class DetalheDoLancamentoViewModel @Inject constructor(
         )
     }
 
-    private data class ControleDoDetalhe(
-        val tipo: TipoLancamento = TipoLancamento.DESPESA,
-        val valorCentavos: Long = 0,
-        val instrumentoPublicId: String? = null,
-        val destinoPublicId: String? = null,
-        val categoriaPublicId: String? = null,
-        val dataHora: Instant = Instant.EPOCH,
-        val estabelecimento: String = "",
-        val aplicarCategoriaATodos: Boolean = false,
-        val totalParcelas: Int = 1,
-        val modoParcelamento: ModoParcelamento = ModoParcelamento.VALOR_TOTAL,
-        val recalcularParcelas: Boolean = false,
-        val painel: PainelDoDetalhe? = null,
-        val calendarioVisivel: Boolean = false,
-        val tecladoVisivel: Boolean = false,
-        val erros: Set<CampoDoDetalhe> = emptySet(),
-        val salvando: Boolean = false,
-        val salvo: Boolean = false,
-        val dialogoDeExclusao: Boolean = false,
-        val dialogoDeExclusaoParcelas: Boolean = false,
-        val excluindo: Boolean = false,
-        val excluido: Boolean = false,
-        val ocupado: Boolean = false,
-        val naoEncontrado: Boolean = false,
-        val mensagem: MensagemDoDetalhe? = null,
-    )
-
     private companion object {
         const val VALOR_MAXIMO_CENTAVOS = 999_999_999_999L
-
-        private fun construirUiStateDoDetalhe(
-            base: BaseDoDetalhe,
-            atual: ControleDoDetalhe,
-            registro: Lancamento?,
-            opcoes: OpcoesDoDetalhe,
-            hoje: LocalDate,
-        ): DetalheDoLancamentoUiState = DetalheDoLancamentoUiState(
-            carregando = !base.carregado,
-            naoEncontrado = atual.naoEncontrado,
-            ehTransferencia = registro?.transferenciaId != null || atual.tipo == TipoLancamento.TRANSFERENCIA,
-            tipo = tipoDaTela(atual.tipo),
-            valorCentavos = atual.valorCentavos,
-            instrumento = opcoes.instrumento,
-            destino = opcoes.destino,
-            categoria = opcoes.categoria,
-            dataHora = atual.dataHora,
-            hoje = hoje,
-            estabelecimento = atual.estabelecimento,
-            aplicarCategoriaATodos = atual.aplicarCategoriaATodos,
-            totalParcelas = atual.totalParcelas,
-            modoParcelamento = atual.modoParcelamento,
-            parcelamento = parcelamentoDe(registro),
-            podeEditarParcelamento = podeEditarParcelamentoDe(registro, base.lancamentos),
-            parcelamentoAlterado = atual.recalcularParcelas ||
-                (registro != null && atual.totalParcelas != registro.totalParcelas) ||
-                (registro != null && registro.totalParcelas > 1 && atual.valorCentavos != registro.valorCentavos),
-            instrumentos = opcoes.instrumentos,
-            destinosDaTransferencia = opcoes.destinos,
-            categorias = opcoes.categorias,
-            origem = registro?.let(::origemDe),
-            par = parDe(registro, base),
-            painel = atual.painel,
-            calendarioVisivel = atual.calendarioVisivel,
-            tecladoVisivel = atual.tecladoVisivel,
-            erros = atual.erros,
-            salvando = atual.salvando,
-            salvo = atual.salvo,
-            dialogoDeExclusao = atual.dialogoDeExclusao,
-            dialogoDeExclusaoParcelas = atual.dialogoDeExclusaoParcelas,
-            excluindo = atual.excluindo,
-            excluido = atual.excluido,
-            ocupado = atual.ocupado,
-            mensagem = atual.mensagem,
-        )
     }
 }
+
+private data class ControleDoDetalhe(
+    val tipo: TipoLancamento = TipoLancamento.DESPESA,
+    val valorCentavos: Long = 0,
+    val contaPublicId: String? = null,
+    val instrumentoPublicId: String? = null,
+    val destinoPublicId: String? = null,
+    val categoriaPublicId: String? = null,
+    val dataHora: Instant = Instant.EPOCH,
+    val estabelecimento: String = "",
+    val aplicarCategoriaATodos: Boolean = false,
+    val totalParcelas: Int = 1,
+    val modoParcelamento: ModoParcelamento = ModoParcelamento.VALOR_TOTAL,
+    val recalcularParcelas: Boolean = false,
+    val painel: PainelDoDetalhe? = null,
+    val calendarioVisivel: Boolean = false,
+    val tecladoVisivel: Boolean = false,
+    val erros: Set<CampoDoDetalhe> = emptySet(),
+    val salvando: Boolean = false,
+    val salvo: Boolean = false,
+    val dialogoDeExclusao: Boolean = false,
+    val dialogoDeExclusaoParcelas: Boolean = false,
+    val excluindo: Boolean = false,
+    val excluido: Boolean = false,
+    val ocupado: Boolean = false,
+    val naoEncontrado: Boolean = false,
+    val mensagem: MensagemDoDetalhe? = null,
+)
+
+private fun construirControleInicialDetalhe(registro: Lancamento, base: BaseDoDetalhe): ControleDoDetalhe {
+    val contaDoRegistro = registro.contaPublicId ?: registro.instrumentoPublicId?.let { id ->
+        base.instrumentos.firstOrNull { it.publicId == id }?.contaPublicId
+    }
+    val irmao = irmaoDe(registro, base.lancamentos)
+    val destinoDoIrmao = irmao?.let { parceiro ->
+        parceiro.contaPublicId
+            ?: parceiro.instrumentoPublicId?.let { id -> base.instrumentos.firstOrNull { it.publicId == id }?.contaPublicId }
+            ?: parceiro.instrumentoPublicId
+    }
+    val instDeOrigem = if (registro.tipo == TipoLancamento.TRANSFERENCIA && contaDoRegistro != null && irmao?.instrumentoPublicId == null) {
+        null
+    } else {
+        registro.instrumentoPublicId
+    }
+    return ControleDoDetalhe(
+        tipo = registro.tipo,
+        valorCentavos = registro.valorCentavos,
+        contaPublicId = contaDoRegistro,
+        instrumentoPublicId = instDeOrigem,
+        destinoPublicId = destinoDoIrmao,
+        categoriaPublicId = registro.categoriaPublicId,
+        dataHora = registro.dataHora,
+        estabelecimento = registro.estabelecimento.orEmpty(),
+        totalParcelas = registro.totalParcelas.coerceIn(GeradorDeParcelas.MIN_PARCELAS, GeradorDeParcelas.MAX_PARCELAS),
+        modoParcelamento = if (registro.totalParcelas > 1) ModoParcelamento.VALOR_PARCELA else ModoParcelamento.VALOR_TOTAL,
+        recalcularParcelas = false,
+    )
+}
+
+private fun construirUiStateDoDetalhe(
+    base: BaseDoDetalhe,
+    atual: ControleDoDetalhe,
+    registro: Lancamento?,
+    opcoes: OpcoesDoDetalhe,
+    hoje: LocalDate,
+): DetalheDoLancamentoUiState = construirUiStateVinculos(base, atual, registro, opcoes, hoje).copy(
+    dataHora = atual.dataHora,
+    hoje = hoje,
+    estabelecimento = atual.estabelecimento,
+    aplicarCategoriaATodos = atual.aplicarCategoriaATodos,
+    totalParcelas = atual.totalParcelas,
+    modoParcelamento = atual.modoParcelamento,
+    parcelamento = parcelamentoDe(registro),
+    podeEditarParcelamento = podeEditarParcelamentoDe(registro, base.lancamentos),
+    parcelamentoAlterado = parcelamentoAlterado(registro, atual),
+    origem = registro?.let(::origemDe),
+    par = parDe(registro, base),
+    painel = atual.painel,
+    calendarioVisivel = atual.calendarioVisivel,
+    tecladoVisivel = atual.tecladoVisivel,
+    erros = atual.erros,
+    salvando = atual.salvando,
+    salvo = atual.salvo,
+    dialogoDeExclusao = atual.dialogoDeExclusao,
+    dialogoDeExclusaoParcelas = atual.dialogoDeExclusaoParcelas,
+    excluindo = atual.excluindo,
+    excluido = atual.excluido,
+    ocupado = atual.ocupado,
+    mensagem = atual.mensagem,
+)
+
+private fun construirUiStateVinculos(
+    base: BaseDoDetalhe,
+    atual: ControleDoDetalhe,
+    registro: Lancamento?,
+    opcoes: OpcoesDoDetalhe,
+    hoje: LocalDate,
+): DetalheDoLancamentoUiState = DetalheDoLancamentoUiState(
+    carregando = !base.carregado,
+    naoEncontrado = atual.naoEncontrado,
+    ehTransferencia = registro?.transferenciaId != null || atual.tipo == TipoLancamento.TRANSFERENCIA,
+    ehEstornoCartao = registro?.estornoDePublicId != null,
+    tipo = tipoDaTela(atual.tipo),
+    valorCentavos = atual.valorCentavos,
+    conta = opcoes.conta,
+    instrumento = opcoes.instrumento,
+    formaPagamento = opcoes.formaPagamento,
+    opcaoReceitaSelecionada = opcoes.opcaoReceitaSelecionada,
+    destino = opcoes.destino,
+    destinoConta = opcoes.destinoConta,
+    categoria = opcoes.categoria,
+    hoje = hoje,
+    contas = opcoes.contas,
+    formasPagamento = opcoes.formasPagamento,
+    opcoesReceita = opcoes.opcoesReceita,
+    instrumentos = opcoes.instrumentos,
+    destinosDaTransferencia = opcoes.destinos,
+    destinosContaDaTransferencia = opcoes.destinosConta,
+    categorias = opcoes.categorias,
+)
+
+private fun parcelamentoAlterado(registro: Lancamento?, atual: ControleDoDetalhe): Boolean = atual.recalcularParcelas ||
+    (registro != null && atual.totalParcelas != registro.totalParcelas) ||
+    (registro != null && registro.totalParcelas > 1 && atual.valorCentavos != registro.valorCentavos)
 
 private fun parcelamentoDe(registro: Lancamento?): ParcelamentoDetalheUi? = registro?.takeIf { it.totalParcelas > 1 }?.let { item ->
     ParcelamentoDetalheUi(

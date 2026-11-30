@@ -253,7 +253,7 @@ class NovoLancamentoViewModelTest {
     }
 
     @Test
-    fun `salvar sem instrumento escolhido mostra erro no instrumento`() = runTest {
+    fun `salvar sem conta escolhida mostra erro na conta`() = runTest {
         val cenario = criarViewModel(instrumentos = listOf(instrumentoNubank, instrumentoInter))
         advanceUntilIdle()
 
@@ -262,12 +262,12 @@ class NovoLancamentoViewModelTest {
         cenario.viewModel.onEvent(NovoLancamentoEvent.Salvar)
         advanceUntilIdle()
 
-        assertEquals(setOf(CampoDeLancamentoManual.INSTRUMENTO), cenario.viewModel.uiState.value.erros)
+        assertEquals(setOf(CampoDeLancamentoManual.CONTA), cenario.viewModel.uiState.value.erros)
         assertTrue(cenario.lancamentos.observeLancamentos().first().isEmpty())
     }
 
     @Test
-    fun `sem instrumentos salvamento fica bloqueado mesmo com valor valido`() = runTest {
+    fun `sem contas salvamento fica bloqueado mesmo com valor valido`() = runTest {
         val cenario = criarViewModel(instrumentos = emptyList(), contas = emptyList())
         advanceUntilIdle()
 
@@ -276,8 +276,8 @@ class NovoLancamentoViewModelTest {
         cenario.viewModel.onEvent(NovoLancamentoEvent.Salvar)
         advanceUntilIdle()
 
-        assertEquals(setOf(CampoDeLancamentoManual.INSTRUMENTO), cenario.viewModel.uiState.value.erros)
-        assertTrue(cenario.viewModel.uiState.value.semInstrumentos)
+        assertEquals(setOf(CampoDeLancamentoManual.CONTA), cenario.viewModel.uiState.value.erros)
+        assertTrue(cenario.viewModel.uiState.value.semContas)
         assertTrue(cenario.lancamentos.observeLancamentos().first().isEmpty())
         assertTrue(cenario.instrumentos.observeInstrumentos().first().isEmpty())
     }
@@ -289,9 +289,9 @@ class NovoLancamentoViewModelTest {
 
         cenario.viewModel.onEvent(NovoLancamentoEvent.TipoSelecionado(TipoDoLancamentoManual.TRANSFERENCIA))
         advanceUntilIdle()
-        val origem = cenario.viewModel.uiState.value.instrumento
+        val origem = cenario.viewModel.uiState.value.conta
         cenario.viewModel.onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.DESTINO))
-        cenario.viewModel.onEvent(NovoLancamentoEvent.SelecionarInstrumento(origem!!.publicId))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.SelecionarConta(origem!!.publicId))
         cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(5))
         cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(0))
         cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(0))
@@ -312,7 +312,7 @@ class NovoLancamentoViewModelTest {
         cenario.viewModel.onEvent(NovoLancamentoEvent.TipoSelecionado(TipoDoLancamentoManual.TRANSFERENCIA))
         advanceUntilIdle()
         cenario.viewModel.onEvent(NovoLancamentoEvent.AbrirPainel(PainelDoNovoLancamento.DESTINO))
-        cenario.viewModel.onEvent(NovoLancamentoEvent.SelecionarInstrumento(instrumentoInter.publicId))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.SelecionarConta(contaInter.publicId))
         cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(5))
         cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(0))
         cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(0))
@@ -325,9 +325,10 @@ class NovoLancamentoViewModelTest {
         assertEquals(2, par.size)
         assertEquals(1, par.map { it.transferenciaId }.distinct().size)
         assertEquals(
-            setOf(instrumentoNubank.publicId, instrumentoInter.publicId),
-            par.map { it.instrumentoPublicId }.toSet(),
+            setOf(contaNubank.publicId, contaInter.publicId),
+            par.map { it.contaPublicId }.toSet(),
         )
+        assertTrue(par.all { it.instrumentoPublicId == null })
         par.forEach { lancamento ->
             assertEquals(TipoLancamento.TRANSFERENCIA, lancamento.tipo)
             assertEquals(50000, lancamento.valorCentavos)
@@ -473,6 +474,42 @@ class NovoLancamentoViewModelTest {
         assertTrue(estado.categoriaSugerida)
     }
 
+    @Test
+    fun `despesa em conta via pix ou boleto salva sem instrumento e receita omite cartoes`() = runTest {
+        val voucher = Instrumento(
+            publicId = "inst-vr",
+            contaPublicId = contaInter.publicId,
+            tipo = TipoInstrumento.VOUCHER,
+            apelido = "VR",
+            beneficio = com.pingo.core.model.BeneficioVoucher.VR,
+            criadoEm = agora,
+            atualizadoEm = agora,
+        )
+        val cenario = criarViewModel(instrumentos = listOf(instrumentoNubank, instrumentoInter, voucher))
+        advanceUntilIdle()
+
+        cenario.viewModel.onEvent(NovoLancamentoEvent.SelecionarConta(contaNubank.publicId))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.SelecionarFormaPagamento(null))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(2))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(5))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(0))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.DigitoPressionado(0))
+        cenario.viewModel.onEvent(NovoLancamentoEvent.Salvar)
+        advanceUntilIdle()
+
+        val pixSalvo = cenario.lancamentos.observeLancamentos().first().single()
+        assertEquals(contaNubank.publicId, pixSalvo.contaPublicId)
+        assertNull(pixSalvo.instrumentoPublicId)
+
+        val receitaCenario = criarViewModel(instrumentos = listOf(instrumentoNubank, instrumentoInter, voucher))
+        advanceUntilIdle()
+        receitaCenario.viewModel.onEvent(NovoLancamentoEvent.TipoSelecionado(TipoDoLancamentoManual.RECEITA))
+        val opcoesReceita = receitaCenario.viewModel.uiState.value.opcoesReceita
+        assertTrue(opcoesReceita.none { it.instrumentoPublicId == instrumentoNubank.publicId })
+        assertTrue(opcoesReceita.any { it.contaPublicId == contaNubank.publicId && it.instrumentoPublicId == null })
+        assertTrue(opcoesReceita.any { it.instrumentoPublicId == voucher.publicId })
+    }
+
     private fun criarViewModel(
         contas: List<Conta> = listOf(contaNubank, contaInter),
         instrumentos: List<Instrumento> = listOf(instrumentoNubank, instrumentoInter),
@@ -481,16 +518,27 @@ class NovoLancamentoViewModelTest {
         regras: List<RegraCategoria> = emptyList(),
     ): Cenario {
         val repositorioLancamentos = FakeLancamentoRepository(lancamentos)
+        val repositorioContas = FakeContaRepository(contas)
         val repositorioInstrumentos = FakeInstrumentoRepository(instrumentos)
         val transacao = FakeTransacaoLocal()
         val viewModel = NovoLancamentoViewModel(
-            contaRepository = FakeContaRepository(contas),
+            contaRepository = repositorioContas,
             instrumentoRepository = repositorioInstrumentos,
             categoriaRepository = FakeCategoriaRepository(categorias),
             regraCategoriaRepository = FakeRegraCategoriaRepository(regras),
             registrarLancamentoManual = RegistrarLancamentoManual(
                 lancamentoRepository = repositorioLancamentos,
+                contaRepository = repositorioContas,
                 instrumentoRepository = repositorioInstrumentos,
+                configuracaoCartaoRepository = object : com.pingo.core.data.ConfiguracaoCartaoRepository {
+                    override fun observePorInstrumento(instrumentoPublicId: String) =
+                        kotlinx.coroutines.flow.emptyFlow<List<com.pingo.core.model.fatura.VigenciaDeCartao>>()
+                    override suspend fun listarPorInstrumento(instrumentoPublicId: String) =
+                        emptyList<com.pingo.core.model.fatura.VigenciaDeCartao>()
+                    override suspend fun listarAtivas() = emptyList<com.pingo.core.model.fatura.VigenciaDeCartao>()
+                },
+                categoriaRepository = FakeCategoriaRepository(categorias),
+                confirmadorDeAssinatura = com.pingo.core.data.assinatura.ConfirmadorDeAssinatura.NoOp,
                 transacaoLocal = transacao,
                 clock = clock,
             ),

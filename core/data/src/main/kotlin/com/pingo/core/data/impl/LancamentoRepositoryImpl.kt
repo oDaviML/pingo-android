@@ -5,6 +5,7 @@ import com.pingo.core.data.TransacaoLocal
 import com.pingo.core.data.mapper.toEntity
 import com.pingo.core.data.mapper.toModel
 import com.pingo.core.data.reconciliacao.ReconciliadorFinanceiro
+import com.pingo.core.database.dao.InstrumentoDao
 import com.pingo.core.database.dao.LancamentoDao
 import com.pingo.core.model.Lancamento
 import com.pingo.core.model.OrigemLancamento
@@ -15,11 +16,35 @@ import kotlinx.coroutines.flow.map
 import java.time.Instant
 import javax.inject.Inject
 
-class LancamentoRepositoryImpl @Inject constructor(
+class LancamentoRepositoryImpl private constructor(
     private val lancamentoDao: LancamentoDao,
-    private val transacaoLocal: TransacaoLocal = TransacaoLocal.Direta,
-    private val reconciliador: ReconciliadorFinanceiro = ReconciliadorFinanceiro.NoOp,
+    private val transacaoLocal: TransacaoLocal,
+    private val reconciliador: ReconciliadorFinanceiro,
+    private val resolverContaDoInstrumento: suspend (String) -> String?,
 ) : LancamentoRepository {
+    @Inject
+    constructor(
+        lancamentoDao: LancamentoDao,
+        instrumentoDao: InstrumentoDao,
+        transacaoLocal: TransacaoLocal,
+        reconciliador: ReconciliadorFinanceiro,
+    ) : this(
+        lancamentoDao = lancamentoDao,
+        transacaoLocal = transacaoLocal,
+        reconciliador = reconciliador,
+        resolverContaDoInstrumento = { instrumentoPublicId -> instrumentoDao.buscar(instrumentoPublicId)?.contaPublicId },
+    )
+
+    constructor(
+        lancamentoDao: LancamentoDao,
+        transacaoLocal: TransacaoLocal = TransacaoLocal.Direta,
+        reconciliador: ReconciliadorFinanceiro = ReconciliadorFinanceiro.NoOp,
+    ) : this(
+        lancamentoDao = lancamentoDao,
+        transacaoLocal = transacaoLocal,
+        reconciliador = reconciliador,
+        resolverContaDoInstrumento = { null },
+    )
     override fun observeLancamentos(): Flow<List<Lancamento>> =
         lancamentoDao.observeAtivos().map { lancamentos -> lancamentos.map { it.toModel() } }
 
@@ -32,6 +57,9 @@ class LancamentoRepositoryImpl @Inject constructor(
 
     override suspend fun ultimoInstrumentoUsado(instrumentos: List<String>): String? = lancamentoDao.ultimoInstrumentoUsado(instrumentos)
 
+    override suspend fun ultimaContaUsada(contas: List<String>): String? =
+        if (contas.isEmpty()) null else lancamentoDao.ultimaContaUsada(contas)
+
     override suspend fun capturadosSemelhantes(
         instrumentoPublicId: String,
         valorCentavos: Long,
@@ -39,6 +67,15 @@ class LancamentoRepositoryImpl @Inject constructor(
         fim: Instant,
     ): List<Lancamento> = lancamentoDao
         .capturadosSemelhantes(instrumentoPublicId, valorCentavos, inicio, fim, OrigemLancamento.NOTIFICACAO)
+        .map { it.toModel() }
+
+    override suspend fun capturadosSemelhantesNaConta(
+        contaPublicId: String,
+        valorCentavos: Long,
+        inicio: Instant,
+        fim: Instant,
+    ): List<Lancamento> = lancamentoDao
+        .capturadosSemelhantesNaConta(contaPublicId, valorCentavos, inicio, fim, OrigemLancamento.NOTIFICACAO)
         .map { it.toModel() }
 
     override suspend fun candidatosDeTransferencia(
@@ -108,13 +145,18 @@ class LancamentoRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun enriquecerNormalizacao(lancamento: Lancamento): Lancamento {
+    private suspend fun enriquecerNormalizacao(lancamento: Lancamento): Lancamento {
+        val contaResolvida = lancamento.contaPublicId
+            ?: lancamento.instrumentoPublicId?.let { resolverContaDoInstrumento(it) }
         val normalizado = lancamento.estabelecimentoNormalizado
             ?: NormalizadorDeAssinatura.normalizar(lancamento.estabelecimento)?.take(LIMITE_ESTABELECIMENTO_NORMALIZADO)
-        return if (normalizado == lancamento.estabelecimentoNormalizado) {
+        return if (normalizado == lancamento.estabelecimentoNormalizado && contaResolvida == lancamento.contaPublicId) {
             lancamento
         } else {
-            lancamento.copy(estabelecimentoNormalizado = normalizado)
+            lancamento.copy(
+                contaPublicId = contaResolvida,
+                estabelecimentoNormalizado = normalizado,
+            )
         }
     }
 

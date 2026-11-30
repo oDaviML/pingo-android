@@ -362,23 +362,23 @@ class DetalheDoLancamentoViewModelTest {
         advanceUntilIdle()
 
         assertEquals(PainelDoDetalhe.MARCAR_TRANSFERENCIA, cenario.viewModel.uiState.value.painel)
-        assertEquals(listOf(instrumentoInter.publicId), cenario.viewModel.uiState.value.destinosDaTransferencia.map { it.publicId })
+        assertEquals(listOf(contaInter.publicId), cenario.viewModel.uiState.value.destinosContaDaTransferencia.map { it.publicId })
 
-        cenario.viewModel.onEvent(DetalheDoLancamentoEvent.SelecionarDestino(instrumentoInter.publicId))
+        cenario.viewModel.onEvent(DetalheDoLancamentoEvent.SelecionarDestino(contaInter.publicId))
         advanceUntilIdle()
 
         val estado = cenario.viewModel.uiState.value
         assertTrue(estado.ehTransferencia)
         assertEquals(TipoDoLancamentoManual.TRANSFERENCIA, estado.tipo)
-        assertEquals(instrumentoInter.publicId, estado.destino?.publicId)
+        assertEquals(contaInter.publicId, estado.destinoConta?.publicId)
         assertNotNull(estado.par)
 
         val comVinculo = cenario.lancamentos.observeLancamentos().first().filter { it.transferenciaId != null }
         assertEquals(2, comVinculo.size)
         assertEquals(1, comVinculo.mapNotNull { it.transferenciaId }.distinct().size)
         assertEquals(
-            setOf(instrumentoNubank.publicId, instrumentoInter.publicId),
-            comVinculo.mapNotNull { it.instrumentoPublicId }.toSet(),
+            setOf(contaNubank.publicId, contaInter.publicId),
+            comVinculo.mapNotNull { it.contaPublicId ?: it.instrumentoPublicId }.toSet(),
         )
     }
 
@@ -592,6 +592,7 @@ class DetalheDoLancamentoViewModelTest {
         lancamentos: List<Lancamento> = emptyList(),
     ): Cenario {
         val repositorioLancamentos = FakeLancamentoRepository(lancamentos)
+        val repositorioContas = FakeContaRepository(contas)
         val repositorioInstrumentos = FakeInstrumentoRepository(instrumentos)
         val repositorioCategorias = FakeCategoriaRepository(categorias)
         val repositorioRegras = FakeRegraCategoriaRepository()
@@ -602,19 +603,29 @@ class DetalheDoLancamentoViewModelTest {
         val viewModel = DetalheDoLancamentoViewModel(
             savedStateHandle = SavedStateHandle(mapOf(TransactionsRoute.ARG_PUBLIC_ID to publicId)),
             lancamentoRepository = repositorioLancamentos,
-            contaRepository = FakeContaRepository(contas),
+            contaRepository = repositorioContas,
             instrumentoRepository = repositorioInstrumentos,
             categoriaRepository = repositorioCategorias,
             editarLancamento = EditarLancamento(
                 lancamentoRepository = repositorioLancamentos,
+                contaRepository = repositorioContas,
                 instrumentoRepository = repositorioInstrumentos,
                 categoriaRepository = repositorioCategorias,
                 categoriaAprendida = aprendida,
+                confirmadorDeAssinatura = com.pingo.core.data.assinatura.ConfirmadorDeAssinatura.NoOp,
+                configuracaoCartaoRepository = object : com.pingo.core.data.ConfiguracaoCartaoRepository {
+                    override fun observePorInstrumento(instrumentoPublicId: String) =
+                        kotlinx.coroutines.flow.emptyFlow<List<com.pingo.core.model.fatura.VigenciaDeCartao>>()
+                    override suspend fun listarPorInstrumento(instrumentoPublicId: String) =
+                        emptyList<com.pingo.core.model.fatura.VigenciaDeCartao>()
+                    override suspend fun listarAtivas() = emptyList<com.pingo.core.model.fatura.VigenciaDeCartao>()
+                },
                 transacaoLocal = transacao,
                 clock = clock,
             ),
             marcarTransferencia = MarcarTransferencia(
                 lancamentoRepository = repositorioLancamentos,
+                contaRepository = repositorioContas,
                 instrumentoRepository = repositorioInstrumentos,
                 transacaoLocal = transacao,
                 clock = clock,

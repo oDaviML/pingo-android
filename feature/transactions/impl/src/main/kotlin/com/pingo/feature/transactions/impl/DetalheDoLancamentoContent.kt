@@ -37,6 +37,7 @@ import com.pingo.core.designsystem.component.PingoButtonType
 import com.pingo.core.designsystem.component.PingoCard
 import com.pingo.core.designsystem.component.PingoCategoryTone
 import com.pingo.core.designsystem.component.PingoCheckbox
+import com.pingo.core.designsystem.component.PingoChoiceChip
 import com.pingo.core.designsystem.component.PingoElevationLevel
 import com.pingo.core.designsystem.component.PingoIcon
 import com.pingo.core.designsystem.component.PingoIconButton
@@ -234,43 +235,15 @@ private fun BlocoDeValor(state: DetalheDoLancamentoUiState, onEvent: (DetalheDoL
 
 @Composable
 private fun CamposDoLancamento(state: DetalheDoLancamentoUiState, onEvent: (DetalheDoLancamentoEvent) -> Unit) {
-    CampoDeSelecao(
-        campo = CampoSelecionavel(
-            rotulo = "Instrumento",
-            texto = state.instrumento?.rotulo ?: "Escolha um instrumento",
-            preenchido = state.instrumento != null,
-            icone = PingoIcons.CreditCard,
-            testTag = "campo-instrumento-detalhe",
-            erro = CampoDoDetalhe.INSTRUMENTO in state.erros || state.semInstrumentos,
-            mensagem = RotulosDoDetalhe.mensagemDoCampo(CampoDoDetalhe.INSTRUMENTO, state)
-                ?.takeIf { CampoDoDetalhe.INSTRUMENTO in state.erros || state.semInstrumentos },
-        ),
-        onClick = { onEvent(DetalheDoLancamentoEvent.AbrirPainel(PainelDoDetalhe.INSTRUMENTO)) },
-    )
+    if (state.tipo == TipoDoLancamentoManual.RECEITA && !state.ehEstornoCartao) {
+        CampoContaReceitaDetalhe(state = state, onEvent = onEvent)
+    } else {
+        CampoContaDespesaDetalhe(state = state, onEvent = onEvent)
+    }
     if (state.exibirCampoParcelamento) {
         CampoParcelamentoDoDetalhe(state = state, onEvent = onEvent)
     }
-    CampoDeSelecao(
-        campo = CampoSelecionavel(
-            rotulo = "Categoria",
-            texto = state.categoria?.nome ?: "Escolher categoria",
-            preenchido = state.categoria != null,
-            icone = PingoIcons.Tag,
-            testTag = "campo-categoria-detalhe",
-            erro = CampoDoDetalhe.CATEGORIA in state.erros,
-            mensagem = RotulosDoDetalhe.mensagemDoCampo(CampoDoDetalhe.CATEGORIA, state)
-                ?.takeIf { CampoDoDetalhe.CATEGORIA in state.erros },
-        ),
-        onClick = { onEvent(DetalheDoLancamentoEvent.AbrirPainel(PainelDoDetalhe.CATEGORIA)) },
-    )
-    if (state.categoria != null) {
-        PingoCheckbox(
-            checked = state.aplicarCategoriaATodos,
-            onCheckedChange = { aplicar -> onEvent(DetalheDoLancamentoEvent.AplicarATodosAlterado(aplicar)) },
-            label = "Aplicar a todos deste estabelecimento",
-            modifier = Modifier.testTag("aplicar-a-todos-detalhe"),
-        )
-    }
+    CampoCategoriaDetalhe(state = state, onEvent = onEvent)
 }
 
 @Composable
@@ -295,21 +268,24 @@ private fun CamposDaTransferencia(state: DetalheDoLancamentoUiState, onEvent: (D
     CampoDeSelecao(
         campo = CampoSelecionavel(
             rotulo = "Origem",
-            texto = state.instrumento?.rotulo ?: "Escolha a conta de origem",
-            preenchido = state.instrumento != null,
+            texto = state.conta?.rotulo ?: state.instrumento?.rotulo ?: "Escolha a conta de origem",
+            preenchido = state.conta != null || state.instrumento != null,
             icone = PingoIcons.Landmark,
             testTag = "campo-instrumento-detalhe",
-            erro = CampoDoDetalhe.INSTRUMENTO in state.erros,
-            mensagem = RotulosDoDetalhe.mensagemDoCampo(CampoDoDetalhe.INSTRUMENTO, state)
-                ?.takeIf { CampoDoDetalhe.INSTRUMENTO in state.erros },
+            erro = CampoDoDetalhe.CONTA in state.erros || CampoDoDetalhe.INSTRUMENTO in state.erros,
+            mensagem = when {
+                CampoDoDetalhe.CONTA in state.erros -> RotulosDoDetalhe.mensagemDoCampo(CampoDoDetalhe.CONTA, state)
+                CampoDoDetalhe.INSTRUMENTO in state.erros -> RotulosDoDetalhe.mensagemDoCampo(CampoDoDetalhe.INSTRUMENTO, state)
+                else -> null
+            },
         ),
-        onClick = { onEvent(DetalheDoLancamentoEvent.AbrirPainel(PainelDoDetalhe.INSTRUMENTO)) },
+        onClick = { onEvent(DetalheDoLancamentoEvent.AbrirPainel(PainelDoDetalhe.CONTA)) },
     )
     CampoDeSelecao(
         campo = CampoSelecionavel(
             rotulo = "Destino",
-            texto = state.destino?.rotulo ?: "Escolha a conta de destino",
-            preenchido = state.destino != null,
+            texto = state.destinoConta?.rotulo ?: state.destino?.rotulo ?: "Escolha a conta de destino",
+            preenchido = state.destinoConta != null || state.destino != null,
             icone = PingoIcons.Landmark,
             testTag = "campo-destino-detalhe",
             erro = CampoDoDetalhe.DESTINO in state.erros,

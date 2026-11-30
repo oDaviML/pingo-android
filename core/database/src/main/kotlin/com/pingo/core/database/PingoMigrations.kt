@@ -56,6 +56,26 @@ object PingoMigrations {
         }
     }
 
+    val MIGRACAO_6_7: Migration = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE lancamentos ADD COLUMN contaPublicId TEXT " +
+                    "REFERENCES contas(publicId) ON UPDATE NO ACTION ON DELETE NO ACTION",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_lancamentos_contaPublicId` ON `lancamentos` (`contaPublicId`)")
+            db.execSQL(
+                "UPDATE `lancamentos` SET `contaPublicId` = " +
+                    "(SELECT `contaPublicId` FROM `instrumentos` WHERE `instrumentos`.`publicId` = `lancamentos`.`instrumentoPublicId`) " +
+                    "WHERE `instrumentoPublicId` IS NOT NULL AND `contaPublicId` IS NULL",
+            )
+            db.execSQL("ALTER TABLE instrumentos ADD COLUMN regraDiaRecarga TEXT")
+            db.execSQL(CREATE_RECORRENCIAS_V7)
+            INDICES_RECORRENCIAS_V7.forEach(db::execSQL)
+            db.execSQL(CREATE_OCORRENCIAS_RECORRENCIA_V7)
+            INDICES_OCORRENCIAS_RECORRENCIA_V7.forEach(db::execSQL)
+        }
+    }
+
     private const val CREATE_LANCAMENTOS_V3 = """
         CREATE TABLE IF NOT EXISTS `lancamentos_novo` (
             `publicId` TEXT NOT NULL,
@@ -216,5 +236,70 @@ object PingoMigrations {
         "CREATE INDEX IF NOT EXISTS `index_lancamentos_excluidoEm_status_tipo_dataHora` " +
             "ON `lancamentos` (`excluidoEm`, `status`, `tipo`, `dataHora`)",
         "CREATE INDEX IF NOT EXISTS `index_lancamentos_estabelecimentoNormalizado` ON `lancamentos` (`estabelecimentoNormalizado`)",
+    )
+
+    private const val CREATE_RECORRENCIAS_V7 = """
+        CREATE TABLE IF NOT EXISTS `recorrencias` (
+            `publicId` TEXT NOT NULL,
+            `descricao` TEXT NOT NULL,
+            `descricaoNormalizada` TEXT NOT NULL,
+            `tipo` TEXT NOT NULL,
+            `valorPrevistoCentavos` INTEGER NOT NULL,
+            `contaPublicId` TEXT NOT NULL,
+            `instrumentoPublicId` TEXT,
+            `categoriaPublicId` TEXT,
+            `regraDia` TEXT NOT NULL,
+            `diaReferencia` INTEGER,
+            `modo` TEXT NOT NULL,
+            `ativa` INTEGER NOT NULL,
+            `dataInicio` INTEGER NOT NULL,
+            `dataFim` INTEGER,
+            `criadoEm` INTEGER NOT NULL,
+            `atualizadoEm` INTEGER NOT NULL,
+            `excluidoEm` INTEGER,
+            PRIMARY KEY(`publicId`),
+            FOREIGN KEY(`contaPublicId`) REFERENCES `contas`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION,
+            FOREIGN KEY(`instrumentoPublicId`) REFERENCES `instrumentos`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION,
+            FOREIGN KEY(`categoriaPublicId`) REFERENCES `categorias`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION
+        )
+    """
+
+    private val INDICES_RECORRENCIAS_V7 = listOf(
+        "CREATE INDEX IF NOT EXISTS `index_recorrencias_contaPublicId` ON `recorrencias` (`contaPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_recorrencias_instrumentoPublicId` ON `recorrencias` (`instrumentoPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_recorrencias_categoriaPublicId` ON `recorrencias` (`categoriaPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_recorrencias_ativa` ON `recorrencias` (`ativa`)",
+        "CREATE INDEX IF NOT EXISTS `index_recorrencias_atualizadoEm` ON `recorrencias` (`atualizadoEm`)",
+        "CREATE INDEX IF NOT EXISTS `index_recorrencias_excluidoEm` ON `recorrencias` (`excluidoEm`)",
+    )
+
+    private const val CREATE_OCORRENCIAS_RECORRENCIA_V7 = """
+        CREATE TABLE IF NOT EXISTS `ocorrencias_recorrencia` (
+            `publicId` TEXT NOT NULL,
+            `recorrenciaPublicId` TEXT NOT NULL,
+            `competenciaMes` INTEGER NOT NULL,
+            `dataPrevista` INTEGER NOT NULL,
+            `valorPrevistoCentavos` INTEGER NOT NULL,
+            `status` TEXT NOT NULL,
+            `lancamentoPublicId` TEXT,
+            `criadoEm` INTEGER NOT NULL,
+            `atualizadoEm` INTEGER NOT NULL,
+            `excluidoEm` INTEGER,
+            PRIMARY KEY(`publicId`),
+            FOREIGN KEY(`recorrenciaPublicId`) REFERENCES `recorrencias`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION,
+            FOREIGN KEY(`lancamentoPublicId`) REFERENCES `lancamentos`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION
+        )
+    """
+
+    private val INDICES_OCORRENCIAS_RECORRENCIA_V7 = listOf(
+        "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_recorrenciaPublicId` " +
+            "ON `ocorrencias_recorrencia` (`recorrenciaPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_lancamentoPublicId` " +
+            "ON `ocorrencias_recorrencia` (`lancamentoPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_recorrenciaPublicId_competenciaMes` " +
+            "ON `ocorrencias_recorrencia` (`recorrenciaPublicId`, `competenciaMes`)",
+        "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_status` ON `ocorrencias_recorrencia` (`status`)",
+        "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_atualizadoEm` ON `ocorrencias_recorrencia` (`atualizadoEm`)",
+        "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_excluidoEm` ON `ocorrencias_recorrencia` (`excluidoEm`)",
     )
 }

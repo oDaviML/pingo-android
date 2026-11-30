@@ -68,13 +68,13 @@ class RegistrarLancamentoManualTest {
     }
 
     @Test
-    fun `despesa sem instrumento bloqueia o salvamento`() = runBlocking {
+    fun `despesa sem conta nem instrumento bloqueia o salvamento`() = runBlocking {
         val ambiente = AmbienteManual()
         ambiente.instrumentos.criar()
 
         val resultado = ambiente.registrar.registrar(entrada(valorCentavos = 1000, instrumentoPublicId = null))
 
-        assertEquals(ResultadoLancamentoManual.Invalido(setOf(CampoDeLancamentoManual.INSTRUMENTO)), resultado)
+        assertEquals(ResultadoLancamentoManual.Invalido(setOf(CampoDeLancamentoManual.CONTA)), resultado)
         assertTrue(ambiente.lancamentos.todos().isEmpty())
     }
 
@@ -106,7 +106,7 @@ class RegistrarLancamentoManualTest {
 
         val resultado = ambiente.registrar.registrar(entrada(valorCentavos = 1000, instrumentoPublicId = null))
 
-        assertEquals(ResultadoLancamentoManual.Invalido(setOf(CampoDeLancamentoManual.INSTRUMENTO)), resultado)
+        assertEquals(ResultadoLancamentoManual.Invalido(setOf(CampoDeLancamentoManual.CONTA)), resultado)
         assertTrue(ambiente.instrumentos.todos().isEmpty())
         assertTrue(ambiente.lancamentos.todos().isEmpty())
     }

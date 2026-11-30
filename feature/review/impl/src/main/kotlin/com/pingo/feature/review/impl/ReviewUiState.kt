@@ -20,6 +20,8 @@ enum class MotivoDaRevisao {
     ESTABELECIMENTO_NOVO,
     INSTRUMENTO_AMBIGUO,
     INSTRUMENTO_NAO_ENCONTRADO,
+    CONTA_AMBIGUA,
+    CONTA_NAO_ENCONTRADA,
     MOEDA_ESTRANGEIRA,
     DADOS_INCOMPLETOS,
     BENEFICIO_AMBIGUO,
@@ -183,6 +185,8 @@ internal fun motivoDe(motivo: String?): MotivoDaRevisao = when (motivo) {
     MotivoPendencia.CATEGORIA_DESCONHECIDA.name -> MotivoDaRevisao.ESTABELECIMENTO_NOVO
     MotivoPendencia.INSTRUMENTO_AMBIGUO.name -> MotivoDaRevisao.INSTRUMENTO_AMBIGUO
     MotivoPendencia.INSTRUMENTO_NAO_ENCONTRADO.name -> MotivoDaRevisao.INSTRUMENTO_NAO_ENCONTRADO
+    MotivoPendencia.CONTA_AMBIGUA.name -> MotivoDaRevisao.CONTA_AMBIGUA
+    MotivoPendencia.CONTA_NAO_ENCONTRADA.name -> MotivoDaRevisao.CONTA_NAO_ENCONTRADA
     MotivoPendencia.MOEDA_ESTRANGEIRA.name -> MotivoDaRevisao.MOEDA_ESTRANGEIRA
     MotivoPendencia.CAMPOS_INCOMPLETOS.name -> MotivoDaRevisao.DADOS_INCOMPLETOS
     MotivoPendencia.BENEFICIO_AMBIGUO.name -> MotivoDaRevisao.BENEFICIO_AMBIGUO

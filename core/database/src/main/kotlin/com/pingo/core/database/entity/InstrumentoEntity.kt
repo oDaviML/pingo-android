@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.pingo.core.model.BeneficioVoucher
 import com.pingo.core.model.TipoInstrumento
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 import java.time.Instant
 
 @Entity(
@@ -38,4 +39,5 @@ data class InstrumentoEntity(
     val criadoEm: Instant,
     val atualizadoEm: Instant,
     val excluidoEm: Instant?,
+    val regraDiaRecarga: RegraDiaRecorrencia? = null,
 )

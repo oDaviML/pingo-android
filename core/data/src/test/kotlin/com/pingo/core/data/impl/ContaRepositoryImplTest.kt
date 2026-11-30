@@ -73,12 +73,29 @@ class ContaRepositoryImplTest {
     }
 
     @Test
-    fun `criar recusa conta sem instrumentos e nao grava nada`() {
+    fun `criar recusa conta beneficio sem instrumentos e nao grava nada`() {
         assertThrows(IllegalArgumentException::class.java) {
-            runBlocking { repositorio.criarComInstrumentos(listOf(novaConta(instrumentos = emptyList())), INSTANTE_DA_CRIACAO) }
+            runBlocking {
+                repositorio.criarComInstrumentos(
+                    listOf(novaConta(tipo = TipoConta.BENEFICIO, instrumentos = emptyList())),
+                    INSTANTE_DA_CRIACAO,
+                )
+            }
         }
 
         assertTrue(contaDao.gravadas().isEmpty())
+        assertTrue(instrumentoDao.gravados().isEmpty())
+    }
+
+    @Test
+    fun `criar aceita conta corrente sem instrumentos`() = runBlocking {
+        val salvas = repositorio.criarComInstrumentos(
+            listOf(novaConta(tipo = TipoConta.CORRENTE, instrumentos = emptyList())),
+            INSTANTE_DA_CRIACAO,
+        )
+
+        assertEquals(1, salvas.size)
+        assertEquals(1, contaDao.gravadas().size)
         assertTrue(instrumentoDao.gravados().isEmpty())
     }
 
@@ -442,8 +459,9 @@ class ContaRepositoryImplTest {
     private fun novaConta(
         instituicao: InstituicaoFinanceira = InstituicaoFinanceira.NUBANK,
         apelido: String = "Nubank",
+        tipo: TipoConta = TipoConta.CORRENTE,
         instrumentos: List<NovoInstrumento> = listOf(
             NovoInstrumento(TipoInstrumento.CREDITO, "Cartão de crédito", "1234", fechamentoDia = 5, vencimentoDia = 12),
         ),
-    ) = NovaConta(instituicao = instituicao, apelido = apelido, tipo = TipoConta.CORRENTE, instrumentos = instrumentos)
+    ) = NovaConta(instituicao = instituicao, apelido = apelido, tipo = tipo, instrumentos = instrumentos)
 }

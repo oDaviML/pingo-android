@@ -64,10 +64,17 @@ internal object RotulosDoDetalhe {
 
     fun mensagemDoCampo(campo: CampoDoDetalhe, state: DetalheDoLancamentoUiState): String? = when (campo) {
         CampoDoDetalhe.VALOR -> "O valor precisa ser maior que zero"
+        CampoDoDetalhe.CONTA -> mensagemDaConta(state)
         CampoDoDetalhe.INSTRUMENTO -> mensagemDoInstrumento(state)
         CampoDoDetalhe.DESTINO -> "Escolha uma conta de destino diferente da origem"
         CampoDoDetalhe.CATEGORIA -> "Escolha uma categoria para este lançamento"
         CampoDoDetalhe.PARCELAS -> "Parcelamento disponível apenas em despesa no crédito"
+    }
+
+    private fun mensagemDaConta(state: DetalheDoLancamentoUiState): String = when {
+        state.semContas -> "Nenhuma conta cadastrada. Cadastre um banco para editar."
+        state.ehTransferencia -> "Escolha a conta de origem"
+        else -> "Escolha a conta deste lançamento"
     }
 
     private fun mensagemDoInstrumento(state: DetalheDoLancamentoUiState): String = when {

@@ -16,6 +16,12 @@ sealed interface NovoLancamentoEvent {
 
     data object FecharPainel : NovoLancamentoEvent
 
+    data class SelecionarConta(val publicId: String) : NovoLancamentoEvent
+
+    data class SelecionarFormaPagamento(val instrumentoPublicId: String?) : NovoLancamentoEvent
+
+    data class SelecionarContaReceita(val opcaoId: String) : NovoLancamentoEvent
+
     data class SelecionarInstrumento(val publicId: String) : NovoLancamentoEvent
 
     data class SelecionarCategoria(val publicId: String) : NovoLancamentoEvent

@@ -17,7 +17,12 @@ interface LancamentoRepository {
 
     suspend fun ultimoInstrumentoUsado(instrumentos: List<String>): String?
 
+    suspend fun ultimaContaUsada(contas: List<String>): String? = null
+
     suspend fun capturadosSemelhantes(instrumentoPublicId: String, valorCentavos: Long, inicio: Instant, fim: Instant): List<Lancamento>
+
+    suspend fun capturadosSemelhantesNaConta(contaPublicId: String, valorCentavos: Long, inicio: Instant, fim: Instant): List<Lancamento> =
+        emptyList()
 
     suspend fun candidatosDeTransferencia(
         tipo: TipoLancamento,

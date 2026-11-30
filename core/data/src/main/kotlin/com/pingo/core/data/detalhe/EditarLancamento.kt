@@ -1,7 +1,9 @@
 package com.pingo.core.data.detalhe
 
+import com.pingo.core.data.CadastroSalvo
 import com.pingo.core.data.CategoriaRepository
 import com.pingo.core.data.ConfiguracaoCartaoRepository
+import com.pingo.core.data.ContaRepository
 import com.pingo.core.data.InstrumentoRepository
 import com.pingo.core.data.LancamentoRepository
 import com.pingo.core.data.TransacaoLocal
@@ -9,9 +11,12 @@ import com.pingo.core.data.assinatura.ConfirmadorDeAssinatura
 import com.pingo.core.data.captura.ConfiancaDaLeitura
 import com.pingo.core.data.categoria.CategoriaAprendida
 import com.pingo.core.model.Categoria
+import com.pingo.core.model.Conta
+import com.pingo.core.model.ContaEditada
 import com.pingo.core.model.Instrumento
 import com.pingo.core.model.Lancamento
 import com.pingo.core.model.MotivoPendencia
+import com.pingo.core.model.NovaConta
 import com.pingo.core.model.OrigemLancamento
 import com.pingo.core.model.StatusLancamento
 import com.pingo.core.model.TipoCategoria
@@ -27,6 +32,7 @@ import com.pingo.core.model.fatura.VigenciaDeCartao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import java.time.Clock
 import java.time.Instant
 import java.util.UUID
@@ -35,6 +41,7 @@ import javax.inject.Inject
 @Suppress("LongParameterList", "TooManyFunctions")
 class EditarLancamento @Inject constructor(
     private val lancamentoRepository: LancamentoRepository,
+    private val contaRepository: ContaRepository,
     private val instrumentoRepository: InstrumentoRepository,
     private val categoriaRepository: CategoriaRepository,
     private val categoriaAprendida: CategoriaAprendida,
@@ -49,10 +56,32 @@ class EditarLancamento @Inject constructor(
         categoriaRepository: CategoriaRepository,
         categoriaAprendida: CategoriaAprendida,
         confirmadorDeAssinatura: ConfirmadorDeAssinatura,
+        configuracaoCartaoRepository: ConfiguracaoCartaoRepository,
         transacaoLocal: TransacaoLocal,
         clock: Clock,
     ) : this(
         lancamentoRepository = lancamentoRepository,
+        contaRepository = SemContasEdicao,
+        instrumentoRepository = instrumentoRepository,
+        categoriaRepository = categoriaRepository,
+        categoriaAprendida = categoriaAprendida,
+        confirmadorDeAssinatura = confirmadorDeAssinatura,
+        configuracaoCartaoRepository = configuracaoCartaoRepository,
+        transacaoLocal = transacaoLocal,
+        clock = clock,
+    )
+
+    constructor(
+        lancamentoRepository: LancamentoRepository,
+        instrumentoRepository: InstrumentoRepository,
+        categoriaRepository: CategoriaRepository,
+        categoriaAprendida: CategoriaAprendida,
+        confirmadorDeAssinatura: ConfirmadorDeAssinatura,
+        transacaoLocal: TransacaoLocal,
+        clock: Clock,
+    ) : this(
+        lancamentoRepository = lancamentoRepository,
+        contaRepository = SemContasEdicao,
         instrumentoRepository = instrumentoRepository,
         categoriaRepository = categoriaRepository,
         categoriaAprendida = categoriaAprendida,
@@ -71,6 +100,7 @@ class EditarLancamento @Inject constructor(
         clock: Clock,
     ) : this(
         lancamentoRepository = lancamentoRepository,
+        contaRepository = SemContasEdicao,
         instrumentoRepository = instrumentoRepository,
         categoriaRepository = categoriaRepository,
         categoriaAprendida = categoriaAprendida,
@@ -86,35 +116,83 @@ class EditarLancamento @Inject constructor(
     private suspend fun editarNaTransacao(edicao: EdicaoDoLancamento): ResultadoDaEdicao {
         val original = lancamentoRepository.buscar(edicao.publicId)?.takeIf { it.excluidoEm == null }
             ?: return ResultadoDaEdicao.NaoEncontrado
-        val instrumento = resolverInstrumento(edicao.instrumentoPublicId)
-        val destino = resolverInstrumento(edicao.destinoPublicId)
-        val instrumentoAtivo = edicao.instrumentoPublicId?.let { instrumentoRepository.buscarAtivo(it) }
-        val destinoAtivo = edicao.destinoPublicId?.let { instrumentoRepository.buscarAtivo(it) }
-        val categoria = resolverCategoria(edicao.categoriaPublicId)
-        val destinoOriginal = destinoOriginalDe(original, edicao.destinoPublicId)
-        val grupoAtivo = carregarGrupoParcelado(original)
-        val paiGrupo = grupoAtivo.firstOrNull { it.parcelaNumero == 1 && it.compraPaiPublicId == null }
-        val invalidos = validar(
-            ValidacaoDaEdicao(
-                edicao = edicao,
-                original = original,
-                instrumento = instrumento,
-                instrumentoAtivo = instrumentoAtivo,
-                destino = destino,
-                destinoAtivo = destinoAtivo,
-                destinoOriginal = destinoOriginal,
-                categoria = categoria,
-                paiGrupo = paiGrupo,
-            ),
-        )
+        val dadosValidacao = carregarDadosValidacao(edicao, original)
+        val invalidos = ValidadorEdicaoLancamento.validar(dadosValidacao)
+        return despachoEdicao(edicao, original, dadosValidacao, invalidos)
+    }
 
+    private suspend fun carregarDadosValidacao(edicao: EdicaoDoLancamento, original: Lancamento): ValidacaoDaEdicao {
+        val instrumento = resolverInstrumento(edicao.instrumentoPublicId)
+        val contaIdSolicitada = edicao.contaPublicId ?: instrumento?.contaPublicId
+        val alvos = carregarAlvosDestino(edicao)
+        val paiGrupo = carregarGrupoParcelado(original).firstOrNull { it.parcelaNumero == 1 && it.compraPaiPublicId == null }
+        return ValidacaoDaEdicao(
+            edicao = edicao,
+            original = original,
+            conta = resolverConta(edicao.contaPublicId) ?: instrumento?.contaPublicId?.let { resolverConta(it) },
+            contaAtiva = contaIdSolicitada?.let { contaRepository.buscarAtiva(it) },
+            instrumento = instrumento,
+            instrumentoAtivo = edicao.instrumentoPublicId?.let { instrumentoRepository.buscarAtivo(it) },
+            destino = alvos.destino,
+            destinoAtivo = alvos.destinoAtivo,
+            destinoConta = alvos.destinoConta,
+            destinoContaAtiva = alvos.destinoContaAtiva,
+            destinoOriginal = destinoOriginalDe(original, edicao.destinoPublicId),
+            categoria = resolverCategoria(edicao.categoriaPublicId),
+            paiGrupo = paiGrupo,
+        )
+    }
+
+    private suspend fun carregarAlvosDestino(edicao: EdicaoDoLancamento): AlvosDestinoEdicao {
+        val porConta = edicao.tipo == TipoLancamento.TRANSFERENCIA &&
+            edicao.contaPublicId != null &&
+            edicao.instrumentoPublicId == null
+        return if (porConta) {
+            AlvosDestinoEdicao(
+                destino = null,
+                destinoAtivo = null,
+                destinoConta = resolverConta(edicao.destinoPublicId),
+                destinoContaAtiva = edicao.destinoPublicId?.let { contaRepository.buscarAtiva(it) },
+            )
+        } else {
+            AlvosDestinoEdicao(
+                destino = resolverInstrumento(edicao.destinoPublicId),
+                destinoAtivo = edicao.destinoPublicId?.let { instrumentoRepository.buscarAtivo(it) },
+                destinoConta = null,
+                destinoContaAtiva = null,
+            )
+        }
+    }
+
+    private data class AlvosDestinoEdicao(
+        val destino: Instrumento?,
+        val destinoAtivo: Instrumento?,
+        val destinoConta: Conta?,
+        val destinoContaAtiva: Conta?,
+    )
+
+    private suspend fun despachoEdicao(
+        edicao: EdicaoDoLancamento,
+        original: Lancamento,
+        dados: ValidacaoDaEdicao,
+        invalidos: Set<CampoDoDetalhe>,
+    ): ResultadoDaEdicao {
+        val grupoAtivo = carregarGrupoParcelado(original)
+        val paiGrupo = dados.paiGrupo
         return when {
             invalidos.isNotEmpty() -> ResultadoDaEdicao.Invalido(invalidos)
-            edicao.tipo == TipoLancamento.TRANSFERENCIA -> editarTransferencia(original, edicao, instrumento, destino)
+            edicao.tipo == TipoLancamento.TRANSFERENCIA -> editarTransferencia(
+                original = original,
+                edicao = edicao,
+                contaPublicId = dados.conta?.publicId ?: edicao.contaPublicId ?: dados.instrumento?.contaPublicId,
+                instrumento = dados.instrumento,
+                destinoContaPublicId = dados.destinoConta?.publicId ?: dados.destino?.contaPublicId,
+                destino = dados.destino,
+            )
             grupoAtivo.isNotEmpty() && paiGrupo != null ->
-                editarGrupoParcelado(original, paiGrupo, grupoAtivo, edicao, instrumento, categoria)
-            edicao.totalParcelas > 1 -> aplicarEdicaoParcelada(original, edicao, requireNotNull(instrumento), categoria)
-            else -> aplicarEdicao(original, edicao, instrumento, categoria)
+                editarGrupoParcelado(original, paiGrupo, grupoAtivo, edicao, dados.conta, dados.instrumento, dados.categoria)
+            edicao.totalParcelas > 1 -> aplicarEdicaoParcelada(original, edicao, requireNotNull(dados.instrumento), dados.categoria)
+            else -> aplicarEdicao(original, edicao, dados.conta, dados.instrumento, dados.categoria)
         }
     }
 
@@ -127,6 +205,10 @@ class EditarLancamento @Inject constructor(
             .filter { it.excluidoEm == null }
             .sortedBy { it.parcelaNumero }
     }
+
+    private suspend fun resolverConta(publicId: String?): Conta? = publicId
+        ?.let { contaRepository.buscar(it) }
+        ?.takeIf { it.excluidoEm == null }
 
     private suspend fun resolverInstrumento(publicId: String?): Instrumento? = publicId
         ?.let { instrumentoRepository.buscar(it) }
@@ -141,128 +223,24 @@ class EditarLancamento @Inject constructor(
 
         return lancamentoRepository.observeLancamentos().first()
             .firstOrNull { it.transferenciaId == transferenciaId && it.publicId != original.publicId }
-            ?.instrumentoPublicId
+            ?.let { it.instrumentoPublicId ?: it.contaPublicId }
     }
 
     private suspend fun resolverCategoria(publicId: String?): Categoria? = publicId
         ?.let { categoriaRepository.buscar(it) }
         ?.takeIf { it.podeSerEscolhida }
 
-    private fun elegivelParaVinculo(escolhido: String, original: String?, ativo: Instrumento?): Boolean =
-        ativo != null || escolhido == original
-
-    private fun validar(dados: ValidacaoDaEdicao): Set<CampoDoDetalhe> {
-        val doValor = if (dados.edicao.valorCentavos <= 0) setOf(CampoDoDetalhe.VALOR) else emptySet()
-
-        return if (dados.edicao.tipo == TipoLancamento.TRANSFERENCIA) {
-            doValor + validarTransferencia(dados)
-        } else {
-            doValor + validarLancamento(dados)
-        }
-    }
-
-    private fun validarTransferencia(dados: ValidacaoDaEdicao): Set<CampoDoDetalhe> = buildSet {
-        val edicao = dados.edicao
-        if (edicao.instrumentoPublicId == null || dados.instrumento == null) {
-            add(CampoDoDetalhe.INSTRUMENTO)
-        } else if (!elegivelParaVinculo(edicao.instrumentoPublicId, dados.original.instrumentoPublicId, dados.instrumentoAtivo)) {
-            add(CampoDoDetalhe.INSTRUMENTO)
-        }
-        if (edicao.destinoPublicId == null || dados.destino == null) {
-            add(CampoDoDetalhe.DESTINO)
-        } else if (dados.instrumento != null && dados.destino.contaPublicId == dados.instrumento.contaPublicId) {
-            add(CampoDoDetalhe.DESTINO)
-        } else if (!elegivelParaVinculo(edicao.destinoPublicId, dados.destinoOriginal, dados.destinoAtivo)) {
-            add(CampoDoDetalhe.DESTINO)
-        }
-    }
-
-    private fun validarLancamento(dados: ValidacaoDaEdicao): Set<CampoDoDetalhe> = buildSet {
-        val edicao = dados.edicao
-        if (edicao.instrumentoPublicId != null && dados.instrumento == null) {
-            add(CampoDoDetalhe.INSTRUMENTO)
-        }
-        if (edicao.instrumentoPublicId != null && dados.instrumento != null) {
-            if (!elegivelParaVinculo(edicao.instrumentoPublicId, dados.original.instrumentoPublicId, dados.instrumentoAtivo)) {
-                add(CampoDoDetalhe.INSTRUMENTO)
-            }
-        }
-        if (edicao.instrumentoPublicId == null && exigeInstrumento(dados.original)) {
-            add(CampoDoDetalhe.INSTRUMENTO)
-        }
-        if (edicao.categoriaPublicId != null && dados.categoria == null) {
-            add(CampoDoDetalhe.CATEGORIA)
-        }
-        if (dados.categoria != null && !compativel(dados.categoria, edicao.tipo)) {
-            add(CampoDoDetalhe.CATEGORIA)
-        }
-        if (edicao.aplicarCategoriaATodos && dados.categoria == null) {
-            add(CampoDoDetalhe.CATEGORIA)
-        }
-        validarParcelamentoNaEdicao(dados)
-    }
-
-    private fun MutableSet<CampoDoDetalhe>.validarParcelamentoNaEdicao(dados: ValidacaoDaEdicao) {
-        val edicao = dados.edicao
-        if (edicao.totalParcelas !in GeradorDeParcelas.MIN_PARCELAS..GeradorDeParcelas.MAX_PARCELAS) {
-            add(CampoDoDetalhe.PARCELAS)
-            return
-        }
-        val jaParcelado = dados.original.totalParcelas > 1 || dados.original.compraPaiPublicId != null
-        if (jaParcelado) {
-            val alterouParcelamento = edicao.totalParcelas != dados.original.totalParcelas ||
-                edicao.valorCentavos != dados.original.valorCentavos ||
-                edicao.instrumentoPublicId != dados.original.instrumentoPublicId ||
-                edicao.recalcularParcelas
-            if (alterouParcelamento && dados.paiGrupo == null) {
-                add(CampoDoDetalhe.PARCELAS)
-                return
-            }
-        }
-        if (edicao.totalParcelas <= 1) {
-            return
-        }
-        val instrumentoCredito = dados.instrumento?.tipo == TipoInstrumento.CREDITO
-        if (edicao.tipo != TipoLancamento.DESPESA || !instrumentoCredito) {
-            add(CampoDoDetalhe.PARCELAS)
-        } else if (
-            edicao.modoParcelamento == ModoParcelamento.VALOR_TOTAL &&
-            edicao.valorCentavos in 1 until edicao.totalParcelas
-        ) {
-            add(CampoDoDetalhe.VALOR)
-        }
-    }
-
-    private data class ValidacaoDaEdicao(
-        val edicao: EdicaoDoLancamento,
-        val original: Lancamento,
-        val instrumento: Instrumento?,
-        val instrumentoAtivo: Instrumento?,
-        val destino: Instrumento?,
-        val destinoAtivo: Instrumento?,
-        val destinoOriginal: String?,
-        val categoria: Categoria?,
-        val paiGrupo: Lancamento? = null,
-    )
-
-    private fun exigeInstrumento(original: Lancamento): Boolean =
-        original.origem == OrigemLancamento.MANUAL || original.status == StatusLancamento.CONFIRMADO
-
-    private fun compativel(categoria: Categoria, tipo: TipoLancamento): Boolean = when (tipo) {
-        TipoLancamento.DESPESA -> categoria.tipo == TipoCategoria.DESPESA
-        TipoLancamento.RECEITA -> categoria.tipo == TipoCategoria.RECEITA
-        TipoLancamento.TRANSFERENCIA, TipoLancamento.AJUSTE -> true
-    }
-
+    @Suppress("LongParameterList")
     private suspend fun aplicarEdicao(
         original: Lancamento,
         edicao: EdicaoDoLancamento,
+        conta: Conta?,
         instrumento: Instrumento?,
         categoria: Categoria?,
     ): ResultadoDaEdicao {
         val agora = clock.instant()
         val estabelecimento = edicao.estabelecimento?.trim()?.takeIf { it.isNotEmpty() }
-        val baseAtualizada = construirBaseAtualizada(original, edicao, instrumento, categoria, agora)
+        val baseAtualizada = construirBaseAtualizada(original, edicao, conta, instrumento, categoria, agora)
         val lancamento = confirmadorDeAssinatura.aoEditarLancamento(original, baseAtualizada, categoria)
 
         lancamentoRepository.salvar(lancamento)
@@ -290,7 +268,7 @@ class EditarLancamento @Inject constructor(
         )
         val primeiraPlanejada = parcelas.first()
         val edicaoPrimeira = edicao.copy(valorCentavos = primeiraPlanejada.valorCentavos, dataHora = primeiraPlanejada.dataHora)
-        val primeiraBase = construirBaseAtualizada(original, edicaoPrimeira, instrumento, categoria, agora).copy(
+        val primeiraBase = construirBaseAtualizada(original, edicaoPrimeira, null, instrumento, categoria, agora).copy(
             tipo = TipoLancamento.DESPESA,
             compraPaiPublicId = null,
             parcelaNumero = primeiraPlanejada.numero,
@@ -312,6 +290,7 @@ class EditarLancamento @Inject constructor(
         pai: Lancamento,
         grupoAtivo: List<Lancamento>,
         edicao: EdicaoDoLancamento,
+        conta: Conta?,
         instrumento: Instrumento?,
         categoria: Categoria?,
     ): ResultadoDaEdicao {
@@ -322,8 +301,8 @@ class EditarLancamento @Inject constructor(
             (original.publicId == pai.publicId && edicao.dataHora != pai.dataHora)
 
         return when {
-            !precisaReplanejar -> atualizarMetadadosGrupoParcelado(original, pai, grupoAtivo, edicao, instrumento, categoria)
-            edicao.totalParcelas == 1 -> converterGrupoParaAVista(original, pai, grupoAtivo, edicao, instrumento, categoria)
+            !precisaReplanejar -> atualizarMetadadosGrupoParcelado(original, pai, grupoAtivo, edicao, conta, instrumento, categoria)
+            edicao.totalParcelas == 1 -> converterGrupoParaAVista(original, pai, grupoAtivo, edicao, conta, instrumento, categoria)
             else -> replanejarGrupoParcelado(original, pai, grupoAtivo, edicao, requireNotNull(instrumento), categoria)
         }
     }
@@ -334,6 +313,7 @@ class EditarLancamento @Inject constructor(
         pai: Lancamento,
         grupoAtivo: List<Lancamento>,
         edicao: EdicaoDoLancamento,
+        conta: Conta?,
         instrumento: Instrumento?,
         categoria: Categoria?,
     ): ResultadoDaEdicao {
@@ -342,7 +322,7 @@ class EditarLancamento @Inject constructor(
         val atualizados = grupoAtivo.map { item ->
             val dataItem = if (item.publicId == original.publicId) edicao.dataHora else item.dataHora
             val edicaoItem = edicao.copy(valorCentavos = item.valorCentavos, dataHora = dataItem)
-            val base = construirBaseAtualizada(item, edicaoItem, instrumento, categoria, agora).copy(
+            val base = construirBaseAtualizada(item, edicaoItem, conta, instrumento, categoria, agora).copy(
                 compraPaiPublicId = item.compraPaiPublicId,
                 parcelaNumero = item.parcelaNumero,
                 totalParcelas = item.totalParcelas,
@@ -361,13 +341,14 @@ class EditarLancamento @Inject constructor(
         pai: Lancamento,
         grupoAtivo: List<Lancamento>,
         edicao: EdicaoDoLancamento,
+        conta: Conta?,
         instrumento: Instrumento?,
         categoria: Categoria?,
     ): ResultadoDaEdicao {
         val agora = clock.instant()
         val estabelecimento = edicao.estabelecimento?.trim()?.takeIf { it.isNotEmpty() }
         val dataUnica = if (original.publicId == pai.publicId) edicao.dataHora else pai.dataHora
-        val base = construirBaseAtualizada(pai, edicao.copy(dataHora = dataUnica), instrumento, categoria, agora).copy(
+        val base = construirBaseAtualizada(pai, edicao.copy(dataHora = dataUnica), conta, instrumento, categoria, agora).copy(
             compraPaiPublicId = null,
             parcelaNumero = 1,
             totalParcelas = 1,
@@ -433,6 +414,7 @@ class EditarLancamento @Inject constructor(
         val primeiraBase = construirBaseAtualizada(
             pai,
             edicao.copy(valorCentavos = primeiraPlanejada.valorCentavos, dataHora = primeiraPlanejada.dataHora),
+            null,
             cartao,
             categoria,
             agora,
@@ -456,6 +438,7 @@ class EditarLancamento @Inject constructor(
         val existente = candidata?.takeIf { it.publicId != pai.publicId }
             ?: return montarParcelaFilha(pai, primeiraSalva, parcela, agora)
         return existente.copy(
+            contaPublicId = primeiraSalva.contaPublicId,
             instrumentoPublicId = primeiraSalva.instrumentoPublicId,
             categoriaPublicId = primeiraSalva.categoriaPublicId,
             compraPaiPublicId = pai.publicId,
@@ -474,15 +457,18 @@ class EditarLancamento @Inject constructor(
         )
     }
 
+    @Suppress("LongParameterList")
     private fun construirBaseAtualizada(
         original: Lancamento,
         edicao: EdicaoDoLancamento,
+        conta: Conta?,
         instrumento: Instrumento?,
         categoria: Categoria?,
         agora: Instant,
     ): Lancamento {
         val estabelecimento = edicao.estabelecimento?.trim()?.takeIf { it.isNotEmpty() }
-        val motivo = motivoReavaliado(original, instrumento, categoria, estabelecimento)
+        val contaPublicId = edicao.contaPublicId ?: conta?.publicId ?: instrumento?.contaPublicId
+        val motivo = motivoReavaliado(original, contaPublicId, instrumento, categoria, estabelecimento)
         val beneficio = if (instrumento?.tipo == TipoInstrumento.VOUCHER && original.beneficio == null) {
             instrumento.beneficio
         } else {
@@ -491,6 +477,7 @@ class EditarLancamento @Inject constructor(
         return original.copy(
             tipo = edicao.tipo,
             valorCentavos = edicao.valorCentavos,
+            contaPublicId = contaPublicId,
             instrumentoPublicId = instrumento?.publicId,
             categoriaPublicId = categoria?.publicId,
             dataHora = edicao.dataHora,
@@ -509,6 +496,7 @@ class EditarLancamento @Inject constructor(
     private fun montarParcelaFilha(original: Lancamento, primeira: Lancamento, parcela: ParcelaPlanejada, agora: Instant): Lancamento =
         Lancamento(
             publicId = UUID.randomUUID().toString(),
+            contaPublicId = primeira.contaPublicId,
             instrumentoPublicId = primeira.instrumentoPublicId,
             categoriaPublicId = primeira.categoriaPublicId,
             compraPaiPublicId = original.publicId,
@@ -528,53 +516,64 @@ class EditarLancamento @Inject constructor(
             estabelecimentoNormalizado = primeira.estabelecimentoNormalizado,
         )
 
+    @Suppress("LongParameterList")
     private suspend fun editarTransferencia(
         original: Lancamento,
         edicao: EdicaoDoLancamento,
+        contaPublicId: String?,
         instrumento: Instrumento?,
+        destinoContaPublicId: String?,
         destino: Instrumento?,
     ): ResultadoDaEdicao {
         val agora = clock.instant()
         val transferenciaId = original.transferenciaId ?: UUID.randomUUID().toString()
         val parceiro = lancamentoRepository.observeLancamentos().first()
             .firstOrNull { it.transferenciaId == transferenciaId && it.publicId != original.publicId }
-        val lancamento = original.copy(
-            tipo = TipoLancamento.TRANSFERENCIA,
-            tipoSemTransferencia = original.direcaoDaTransferencia(),
-            valorCentavos = edicao.valorCentavos,
-            dataHora = edicao.dataHora,
-            instrumentoPublicId = instrumento?.publicId,
-            transferenciaId = transferenciaId,
-            status = transferenciaResolvida(original.status, original.motivoPendencia),
-            motivoPendencia = motivoDaTransferencia(original.status, original.motivoPendencia),
-            atualizadoEm = agora,
-        )
-        val par = parceiro?.copy(
-            tipo = TipoLancamento.TRANSFERENCIA,
-            tipoSemTransferencia = parceiro.direcaoDaTransferencia(),
-            valorCentavos = edicao.valorCentavos,
-            dataHora = edicao.dataHora,
-            instrumentoPublicId = destino?.publicId,
-            transferenciaId = transferenciaId,
-            status = transferenciaResolvida(parceiro.status, parceiro.motivoPendencia),
-            motivoPendencia = motivoDaTransferencia(parceiro.status, parceiro.motivoPendencia),
-            atualizadoEm = agora,
-        ) ?: novoPar(edicao, destino, transferenciaId, original.direcaoDaTransferencia()?.direcaoOposta, agora)
-
+        val lancamento = original.atualizarParaTransferencia(edicao, contaPublicId, instrumento, transferenciaId, agora)
+        val par = parceiro?.atualizarParaTransferencia(edicao, destinoContaPublicId, destino, transferenciaId, agora)
+            ?: novoPar(
+                edicao = edicao,
+                destinoContaPublicId = destinoContaPublicId,
+                destino = destino,
+                transferenciaId = transferenciaId,
+                direcao = original.direcaoDaTransferencia()?.direcaoOposta,
+                agora = agora,
+            )
         lancamentoRepository.salvar(lancamento)
         lancamentoRepository.salvar(par)
-
         return ResultadoDaEdicao.Salvo(lancamento = lancamento, par = par)
     }
 
+    private fun Lancamento.atualizarParaTransferencia(
+        edicao: EdicaoDoLancamento,
+        novaContaPublicId: String?,
+        novoInstrumento: Instrumento?,
+        transferenciaId: String,
+        agora: Instant,
+    ): Lancamento = copy(
+        tipo = TipoLancamento.TRANSFERENCIA,
+        tipoSemTransferencia = direcaoDaTransferencia(),
+        valorCentavos = edicao.valorCentavos,
+        dataHora = edicao.dataHora,
+        contaPublicId = novaContaPublicId ?: contaPublicId,
+        instrumentoPublicId = novoInstrumento?.publicId,
+        transferenciaId = transferenciaId,
+        status = transferenciaResolvida(status, motivoPendencia),
+        motivoPendencia = motivoDaTransferencia(status, motivoPendencia),
+        atualizadoEm = agora,
+    )
+
+    @Suppress("LongParameterList")
     private fun novoPar(
         edicao: EdicaoDoLancamento,
+        destinoContaPublicId: String?,
         destino: Instrumento?,
         transferenciaId: String,
         direcao: TipoLancamento?,
         agora: Instant,
     ): Lancamento = Lancamento(
         publicId = UUID.randomUUID().toString(),
+        contaPublicId = destinoContaPublicId ?: destino?.contaPublicId,
         instrumentoPublicId = destino?.publicId,
         transferenciaId = transferenciaId,
         valorCentavos = edicao.valorCentavos,
@@ -602,13 +601,15 @@ class EditarLancamento @Inject constructor(
 
     private fun motivoReavaliado(
         original: Lancamento,
+        contaPublicId: String?,
         instrumento: Instrumento?,
         categoria: Categoria?,
         estabelecimento: String?,
     ): MotivoPendencia? = when {
         original.status == StatusLancamento.CONFIRMADO -> null
         original.motivoPendencia == MotivoPendencia.DIVERGENCIA_RECARGA.name -> MotivoPendencia.DIVERGENCIA_RECARGA
-        instrumento == null -> motivoDeInstrumento(original.motivoPendencia)
+        contaPublicId == null && instrumento == null -> motivoDeVinculo(original.motivoPendencia)
+        instrumento == null && original.motivoPendencia == MotivoPendencia.BENEFICIO_AMBIGUO.name -> MotivoPendencia.BENEFICIO_AMBIGUO
         original.motivoPendencia == MotivoPendencia.MOEDA_ESTRANGEIRA.name -> MotivoPendencia.MOEDA_ESTRANGEIRA
         original.motivoPendencia == MotivoPendencia.POSSIVEL_DUPLICATA.name -> MotivoPendencia.POSSIVEL_DUPLICATA
         estabelecimento.isNullOrBlank() -> MotivoPendencia.CAMPOS_INCOMPLETOS
@@ -616,7 +617,9 @@ class EditarLancamento @Inject constructor(
         else -> null
     }
 
-    private fun motivoDeInstrumento(motivo: String?): MotivoPendencia = when (motivo) {
+    private fun motivoDeVinculo(motivo: String?): MotivoPendencia = when (motivo) {
+        MotivoPendencia.CONTA_NAO_ENCONTRADA.name -> MotivoPendencia.CONTA_NAO_ENCONTRADA
+        MotivoPendencia.CONTA_AMBIGUA.name -> MotivoPendencia.CONTA_AMBIGUA
         MotivoPendencia.INSTRUMENTO_AMBIGUO.name -> MotivoPendencia.INSTRUMENTO_AMBIGUO
         MotivoPendencia.BENEFICIO_AMBIGUO.name -> MotivoPendencia.BENEFICIO_AMBIGUO
         else -> MotivoPendencia.INSTRUMENTO_NAO_ENCONTRADO
@@ -643,6 +646,27 @@ class EditarLancamento @Inject constructor(
     private companion object {
         const val LIMITE_NORMALIZADO = 200
     }
+}
+
+private object SemContasEdicao : ContaRepository {
+    override fun observeContas(): Flow<List<Conta>> = flowOf(emptyList())
+
+    override suspend fun buscar(publicId: String): Conta? = null
+
+    override suspend fun criarComInstrumentos(contas: List<NovaConta>, agora: Instant, publicIds: List<String>): List<CadastroSalvo> =
+        emptyList()
+
+    override suspend fun salvarCadastro(edicao: ContaEditada, agora: Instant): CadastroSalvo = throw UnsupportedOperationException()
+
+    override suspend fun salvar(conta: Conta) = Unit
+
+    override suspend fun salvarTodas(contas: List<Conta>) = Unit
+
+    override suspend fun excluir(publicId: String, quando: Instant) = Unit
+
+    override suspend fun arquivar(publicId: String, quando: Instant) = Unit
+
+    override suspend fun reativar(publicId: String, quando: Instant) = Unit
 }
 
 private object SemConfiguracaoCartaoNaEdicao : ConfiguracaoCartaoRepository {

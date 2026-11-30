@@ -16,6 +16,12 @@ sealed interface DetalheDoLancamentoEvent {
 
     data object FecharPainel : DetalheDoLancamentoEvent
 
+    data class SelecionarConta(val publicId: String) : DetalheDoLancamentoEvent
+
+    data class SelecionarFormaPagamento(val instrumentoPublicId: String?) : DetalheDoLancamentoEvent
+
+    data class SelecionarContaReceita(val opcaoId: String) : DetalheDoLancamentoEvent
+
     data class SelecionarInstrumento(val publicId: String) : DetalheDoLancamentoEvent
 
     data class SelecionarDestino(val publicId: String) : DetalheDoLancamentoEvent

@@ -9,6 +9,7 @@ import com.pingo.core.data.FaturaRepository
 import com.pingo.core.data.GestaoDeCategoriasRepository
 import com.pingo.core.data.InstrumentoRepository
 import com.pingo.core.data.LancamentoRepository
+import com.pingo.core.data.RecorrenciaRepository
 import com.pingo.core.data.RegraCategoriaRepository
 import com.pingo.core.data.RegraParserRepository
 import com.pingo.core.data.TransacaoLocal
@@ -33,6 +34,8 @@ import com.pingo.core.data.impl.LancamentoRepositoryImpl
 import com.pingo.core.data.impl.ProcessadorDeCapturaImpl
 import com.pingo.core.data.impl.ReconciliadorFinanceiroImpl
 import com.pingo.core.data.impl.ReconciliadorVoucherCapturaImpl
+import com.pingo.core.data.impl.RecorrenciaRepositoryImpl
+import com.pingo.core.data.impl.RecorrenciasProjectionImpl
 import com.pingo.core.data.impl.RegraCategoriaRepositoryImpl
 import com.pingo.core.data.impl.RegraParserRepositoryImpl
 import com.pingo.core.data.impl.RelatoriosProjectionImpl
@@ -41,10 +44,13 @@ import com.pingo.core.data.impl.UsuarioRepositoryImpl
 import com.pingo.core.data.impl.VoucherRepositoryImpl
 import com.pingo.core.data.projecao.ContasFinanceiroProjection
 import com.pingo.core.data.projecao.InicioFinanceiroProjection
+import com.pingo.core.data.projecao.RecorrenciasProjection
 import com.pingo.core.data.projecao.RelatoriosProjection
 import com.pingo.core.data.reconciliacao.CoordenadorDeContaFinanceiro
 import com.pingo.core.data.reconciliacao.ReconciliadorFinanceiro
 import com.pingo.core.data.reconciliacao.ReconciliadorVoucherCaptura
+import com.pingo.core.data.recorrencia.ReconciliadorDeRecorrenciaCaptura
+import com.pingo.core.data.recorrencia.ReconciliadorDeRecorrenciaCapturaImpl
 import dagger.Binds
 import dagger.BindsOptionalOf
 import dagger.Module

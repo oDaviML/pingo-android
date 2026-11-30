@@ -1,14 +1,18 @@
 package com.pingo.core.model
 
 import androidx.compose.runtime.Immutable
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 
 @Immutable
 data class ContaEditada(val publicId: String, val apelido: String, val tipo: TipoConta, val instrumentos: List<InstrumentoEditado>) {
-    fun valida(): Boolean = publicId.isNotBlank() &&
-        apelidoValido(apelido) &&
-        instrumentos.isNotEmpty() &&
-        instrumentos.all(InstrumentoEditado::valido) &&
-        publicIdsUnicos()
+    fun valida(): Boolean {
+        val quantidadeValida = tipo == TipoConta.CORRENTE || instrumentos.isNotEmpty()
+        return publicId.isNotBlank() &&
+            apelidoValido(apelido) &&
+            quantidadeValida &&
+            instrumentos.all(InstrumentoEditado::valido) &&
+            publicIdsUnicos()
+    }
 }
 
 @Immutable
@@ -22,6 +26,7 @@ data class InstrumentoEditado(
     val beneficio: BeneficioVoucher? = null,
     val saldoCentavos: Long? = null,
     val diaRecarga: Int? = null,
+    val regraDiaRecarga: RegraDiaRecorrencia? = null,
     val valorRecargaCentavos: Long? = null,
 ) {
     fun valido(): Boolean = apelidoValido(apelido) && configuracao().valida()
@@ -34,6 +39,7 @@ data class InstrumentoEditado(
         beneficio = beneficio,
         saldoCentavos = saldoCentavos,
         diaRecarga = diaRecarga,
+        regraDiaRecarga = regraDiaRecarga,
         valorRecargaCentavos = valorRecargaCentavos,
     )
 }

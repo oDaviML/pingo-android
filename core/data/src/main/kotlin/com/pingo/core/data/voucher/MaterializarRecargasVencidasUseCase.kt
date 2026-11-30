@@ -164,7 +164,7 @@ class MaterializarRecargasVencidasUseCase @Inject constructor(
         )
         val entidade = novaEntidadeRecarga(
             lancId = lancId,
-            instrumentoPublicId = instrumento.publicId,
+            instrumento = instrumento,
             beneficio = beneficio,
             valorCentavos = valorCentavos,
             dataHora = dataHora,
@@ -177,7 +177,7 @@ class MaterializarRecargasVencidasUseCase @Inject constructor(
 
     private fun novaEntidadeRecarga(
         lancId: String,
-        instrumentoPublicId: String,
+        instrumento: com.pingo.core.model.Instrumento,
         beneficio: BeneficioVoucher,
         valorCentavos: Long,
         dataHora: Instant,
@@ -187,7 +187,8 @@ class MaterializarRecargasVencidasUseCase @Inject constructor(
         val estabelecimento = "$PREFIXO_ESTABELECIMENTO ${beneficio.name}"
         return LancamentoEntity(
             publicId = lancId,
-            instrumentoPublicId = instrumentoPublicId,
+            contaPublicId = instrumento.contaPublicId,
+            instrumentoPublicId = instrumento.publicId,
             categoriaPublicId = categoriaBeneficioId,
             faturaPublicId = null,
             assinaturaPublicId = null,

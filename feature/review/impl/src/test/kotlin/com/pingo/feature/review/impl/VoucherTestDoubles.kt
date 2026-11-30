@@ -52,8 +52,18 @@ class FakeLancamentoDao(private val repo: FakeLancamentoRepository) : Lancamento
 
     override suspend fun ultimoInstrumentoUsado(instrumentos: List<String>): String? = repo.ultimoInstrumentoUsado(instrumentos)
 
+    override suspend fun ultimaContaUsada(contas: List<String>): String? = repo.ultimaContaUsada(contas)
+
     override suspend fun capturadosSemelhantes(
         instrumentoPublicId: String,
+        valorCentavos: Long,
+        inicio: Instant,
+        fim: Instant,
+        origem: OrigemLancamento,
+    ): List<LancamentoEntity> = emptyList()
+
+    override suspend fun capturadosSemelhantesNaConta(
+        contaPublicId: String,
         valorCentavos: Long,
         inicio: Instant,
         fim: Instant,

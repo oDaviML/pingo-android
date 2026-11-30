@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -56,6 +57,7 @@ internal fun AccountsContent(
     onOpenNovo: (() -> Unit)? = null,
     mostrarBarraInferior: Boolean = true,
     onAbrirFaturas: (String) -> Unit = {},
+    onAbrirRecorrencias: () -> Unit = {},
     onEvent: (AccountsEvent) -> Unit = {},
 ) {
     Box(
@@ -72,6 +74,7 @@ internal fun AccountsContent(
             onOpenNovo = onOpenNovo,
             mostrarBarraInferior = mostrarBarraInferior,
             onAbrirFaturas = onAbrirFaturas,
+            onAbrirRecorrencias = onAbrirRecorrencias,
             onEvent = onEvent,
         )
         ModaisDeContas(state = state, onEvent = onEvent)
@@ -89,6 +92,7 @@ private fun CorpoPrincipalContas(
     onOpenNovo: (() -> Unit)?,
     mostrarBarraInferior: Boolean,
     onAbrirFaturas: (String) -> Unit,
+    onAbrirRecorrencias: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -114,6 +118,7 @@ private fun CorpoPrincipalContas(
                         onNovaConta = onNovaConta,
                         onAbrirConta = onAbrirConta,
                         onAbrirFaturas = onAbrirFaturas,
+                        onAbrirRecorrencias = onAbrirRecorrencias,
                         onEvent = onEvent,
                     )
                 }
@@ -211,12 +216,14 @@ private fun ContasVazias(onNovaConta: () -> Unit) {
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun ListaDeContas(
     state: AccountsUiState,
     onNovaConta: () -> Unit,
     onAbrirConta: (String) -> Unit,
     onAbrirFaturas: (String) -> Unit,
+    onAbrirRecorrencias: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
     Column(
@@ -225,6 +232,7 @@ private fun ListaDeContas(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
     ) {
+        AtalhoRecorrenciasCard(state = state, onAbrirRecorrencias = onAbrirRecorrencias)
         state.grupos.forEach { grupo ->
             SectionHeader(title = grupo.instituicao.nomeDeExibicao())
             grupo.contas.forEach { item ->
@@ -233,6 +241,7 @@ private fun ListaDeContas(
                     hoje = state.hoje,
                     onAbrirConta = onAbrirConta,
                     onAbrirFaturas = onAbrirFaturas,
+                    onAbrirRecorrencias = onAbrirRecorrencias,
                     onEvent = onEvent,
                 )
             }
@@ -256,11 +265,62 @@ private fun ListaDeContas(
 }
 
 @Composable
+private fun AtalhoRecorrenciasCard(state: AccountsUiState, onAbrirRecorrencias: () -> Unit) {
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    val subtitulo = when {
+        state.recorrenciasPendentesCount > 0 ->
+            "${state.recorrenciasAtivasCount} ativa(s) · ${state.recorrenciasPendentesCount} pendente(s)"
+        state.recorrenciasAtivasCount > 0 -> "${state.recorrenciasAtivasCount} recorrência(s) ativa(s)"
+        else -> "Salário, contas fixas, benefícios e assinaturas"
+    }
+    PingoCard(
+        modifier = Modifier
+            .testTag("atalho-recorrencias")
+            .heightIn(min = PingoLayout.minTouchTarget)
+            .pingoElevation(level = PingoElevationLevel.Level1, shape = shape)
+            .clip(shape)
+            .clickable(role = Role.Button, onClick = onAbrirRecorrencias),
+        contentPadding = PingoSpacing.md,
+        gap = 0.dp,
+    ) {
+        LinhaAtalhoRecorrencias(subtitulo = subtitulo)
+    }
+}
+
+@Composable
+private fun LinhaAtalhoRecorrencias(subtitulo: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(PingoSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PingoIcon(
+            imageVector = PingoIcons.Repeat,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = PingoTheme.colors.brand,
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            PingoText(text = "Recorrências", style = PingoTheme.typography.bodyStrong, color = PingoTheme.colors.onBackground)
+            PingoText(text = subtitulo, style = PingoTheme.typography.caption, color = PingoTheme.colors.onSurfaceVariant)
+        }
+        PingoIcon(
+            imageVector = PingoIcons.ChevronRight,
+            contentDescription = "Abrir recorrências",
+            modifier = Modifier.size(20.dp),
+            tint = PingoTheme.colors.onSurfaceVariant,
+        )
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
 private fun BlocoContaAtiva(
     conta: ContaDaLista,
     hoje: java.time.LocalDate,
     onAbrirConta: (String) -> Unit,
     onAbrirFaturas: (String) -> Unit,
+    onAbrirRecorrencias: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
     Column(
@@ -281,6 +341,7 @@ private fun BlocoContaAtiva(
                 indicadores = conta.indicadores,
                 hoje = hoje,
                 onAbrirFaturas = onAbrirFaturas,
+                onAbrirRecorrencias = onAbrirRecorrencias,
                 onEvent = onEvent,
             )
         }

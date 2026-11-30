@@ -9,6 +9,7 @@ import com.pingo.core.model.Lancamento
 import com.pingo.core.model.organizacao.EstadoBlocoFinanceiro
 import com.pingo.core.model.organizacao.FaturaAbertaInicio
 import com.pingo.core.model.organizacao.SaldoVoucherInicio
+import com.pingo.core.model.recorrencia.ProximaRecorrenciaInicio
 import com.pingo.core.network.update.AtualizacaoDisponivel
 import com.pingo.core.network.update.EstadoAtualizacaoDoApp
 import com.pingo.core.notifications.SituacaoDaCaptura
@@ -51,6 +52,7 @@ data class HomeUiState(
     val ultimos: List<LancamentoDaInicio> = emptyList(),
     val faturasAbertas: EstadoBlocoFinanceiro<List<FaturaAbertaInicio>> = EstadoBlocoFinanceiro.Sucesso(emptyList()),
     val saldosVoucher: EstadoBlocoFinanceiro<List<SaldoVoucherInicio>> = EstadoBlocoFinanceiro.Sucesso(emptyList()),
+    val proximasRecorrencias: List<ProximaRecorrenciaInicio> = emptyList(),
     val vazia: Boolean = false,
     val versaoApp: String = "",
     val estadoAtualizacao: EstadoAtualizacaoDoApp = EstadoAtualizacaoDoApp.Ocioso,

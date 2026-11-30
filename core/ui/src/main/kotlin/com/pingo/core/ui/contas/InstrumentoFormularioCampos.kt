@@ -27,11 +27,13 @@ import com.pingo.core.model.BeneficioVoucher
 import com.pingo.core.model.MENSAGEM_DIA_INVALIDO
 import com.pingo.core.model.TAMANHO_MAXIMO_APELIDO
 import com.pingo.core.model.TipoInstrumento
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 
 internal const val MENSAGEM_APELIDO = "Use de 1 a $TAMANHO_MAXIMO_APELIDO caracteres."
 internal const val MENSAGEM_ULTIMOS_DIGITOS = "Use 4 números ou deixe em branco."
 internal const val MENSAGEM_VALOR = "Informe um valor em reais."
-internal const val MENSAGEM_RECARGA_INCOMPLETA = "Informe dia e valor da recarga juntos."
+internal const val MENSAGEM_DIA_UTIL_INVALIDO = "Informe um dia útil entre 1 e 23."
+internal const val MENSAGEM_RECARGA_INCOMPLETA = "Informe regra e valor da recarga juntos."
 
 @Composable
 internal fun InstrumentoFormularioCampos(
@@ -204,12 +206,18 @@ private fun BeneficioEscolha(instrumento: InstrumentoFormulario, habilitado: Boo
 
 @Composable
 private fun RecargaCampos(instrumento: InstrumentoFormulario, habilitado: Boolean, onEvento: (EventoDoFormularioDeConta) -> Unit) {
-    val erroDia = erroDeDia(instrumento.diaRecarga, instrumento.diaRecargaValido())
+    val erroDia = erroDeDiaRecarga(instrumento)
     val erroValor = if (instrumento.valorRecargaValido() || instrumento.valorRecarga.isBlank()) null else MENSAGEM_VALOR
 
     Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs)) {
+        RotuloDoFormulario(texto = "Regra do dia da recarga (opcional)")
+        RegraDiaRecargaEscolha(instrumento = instrumento, habilitado = habilitado, onEvento = onEvento)
         RotulosEmDuasColunas(
-            rotuloEsquerda = "Dia da recarga (opcional)",
+            rotuloEsquerda = when (instrumento.regraDiaRecarga) {
+                RegraDiaRecorrencia.DIA_FIXO -> "Dia da recarga (opcional)"
+                RegraDiaRecorrencia.DIA_UTIL -> "Dia útil (1 a 23)"
+                RegraDiaRecorrencia.ULTIMO_DIA_UTIL -> "Último dia útil"
+            },
             rotuloDireita = "Valor da recarga (R$)",
         )
         CamposDeRecargaEmLinha(
@@ -230,6 +238,44 @@ private fun RecargaCampos(instrumento: InstrumentoFormulario, habilitado: Boolea
             style = PingoTheme.typography.caption,
             color = PingoTheme.colors.expense,
         )
+    }
+}
+
+@Composable
+private fun RegraDiaRecargaEscolha(
+    instrumento: InstrumentoFormulario,
+    habilitado: Boolean,
+    onEvento: (EventoDoFormularioDeConta) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
+    ) {
+        RegraDiaRecorrencia.entries.forEach { regra ->
+            val rotulo = when (regra) {
+                RegraDiaRecorrencia.DIA_FIXO -> "Dia fixo"
+                RegraDiaRecorrencia.DIA_UTIL -> "Dia útil"
+                RegraDiaRecorrencia.ULTIMO_DIA_UTIL -> "Último dia útil"
+            }
+            PingoChoiceChip(
+                text = rotulo,
+                selected = instrumento.regraDiaRecarga == regra,
+                onClick = { onEvento(EventoDoFormularioDeConta.AlterarRegraDiaRecarga(instrumento.chave, regra)) },
+                modifier = Modifier.weight(1f),
+                enabled = habilitado,
+            )
+        }
+    }
+}
+
+private fun erroDeDiaRecarga(instrumento: InstrumentoFormulario): String? {
+    if (instrumento.diaRecarga.isBlank() || instrumento.diaRecargaValido()) {
+        return null
+    }
+    return if (instrumento.regraDiaRecarga == RegraDiaRecorrencia.DIA_UTIL) {
+        MENSAGEM_DIA_UTIL_INVALIDO
+    } else {
+        MENSAGEM_DIA_INVALIDO
     }
 }
 
@@ -268,17 +314,12 @@ private fun CamposDeRecargaEmLinha(
         horizontalArrangement = Arrangement.spacedBy(PingoSpacing.md),
         verticalAlignment = Alignment.Top,
     ) {
-        PingoTextField(
-            value = instrumento.diaRecarga,
-            onValueChange = { onEvento(EventoDoFormularioDeConta.AlterarDiaRecarga(instrumento.chave, it)) },
-            label = "Dia da recarga (opcional)",
-            modifier = Modifier
-                .weight(1f)
-                .testTag("campo-dia-recarga"),
-            isError = erroDia,
-            enabled = habilitado,
-            showLabel = false,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        CampoDiaDeRecargaOuTexto(
+            instrumento = instrumento,
+            habilitado = habilitado,
+            erroDia = erroDia,
+            onEvento = onEvento,
+            modifier = Modifier.weight(1f),
         )
         PingoCurrencyField(
             value = instrumento.valorRecarga,
@@ -290,6 +331,35 @@ private fun CamposDeRecargaEmLinha(
             isError = erroValor,
             enabled = habilitado,
             showLabel = false,
+        )
+    }
+}
+
+@Composable
+private fun CampoDiaDeRecargaOuTexto(
+    instrumento: InstrumentoFormulario,
+    habilitado: Boolean,
+    erroDia: Boolean,
+    onEvento: (EventoDoFormularioDeConta) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (instrumento.regraDiaRecarga != RegraDiaRecorrencia.ULTIMO_DIA_UTIL) {
+        PingoTextField(
+            value = instrumento.diaRecarga,
+            onValueChange = { onEvento(EventoDoFormularioDeConta.AlterarDiaRecarga(instrumento.chave, it)) },
+            label = "Dia da recarga (opcional)",
+            modifier = modifier.testTag("campo-dia-recarga"),
+            isError = erroDia,
+            enabled = habilitado,
+            showLabel = false,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
+    } else {
+        PingoText(
+            text = "Cai no último dia útil",
+            style = PingoTheme.typography.bodySmall,
+            color = PingoTheme.colors.onSurfaceVariant,
+            modifier = modifier,
         )
     }
 }

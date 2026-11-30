@@ -8,6 +8,7 @@ import com.pingo.core.data.ContaRepository
 import com.pingo.core.data.InstrumentoRepository
 import com.pingo.core.data.LancamentoRepository
 import com.pingo.core.data.projecao.InicioFinanceiroProjection
+import com.pingo.core.data.projecao.RecorrenciasProjection
 import com.pingo.core.datastore.MotivoParada
 import com.pingo.core.model.Categoria
 import com.pingo.core.model.Conta
@@ -16,6 +17,10 @@ import com.pingo.core.model.Lancamento
 import com.pingo.core.model.organizacao.EstadoBlocoFinanceiro
 import com.pingo.core.model.organizacao.FaturaAbertaInicio
 import com.pingo.core.model.organizacao.SaldoVoucherInicio
+import com.pingo.core.model.recorrencia.CentralRecorrencias
+import com.pingo.core.model.recorrencia.DetalheRecorrenciaCompleto
+import com.pingo.core.model.recorrencia.ProximaRecorrenciaInicio
+import com.pingo.core.model.recorrencia.ResumoCentralRecorrencias
 import com.pingo.core.network.update.AtualizacaoDisponivel
 import com.pingo.core.network.update.ControladorDeAtualizacaoApp
 import com.pingo.core.network.update.EstadoAtualizacaoDoApp
@@ -47,6 +52,7 @@ class HomeViewModel @Inject constructor(
     instrumentoRepository: InstrumentoRepository,
     categoriaRepository: CategoriaRepository,
     private val inicioFinanceiroProjection: InicioFinanceiroProjection,
+    private val recorrenciasProjection: RecorrenciasProjection,
     private val controladorDeAtualizacao: ControladorDeAtualizacaoApp,
     private val clock: Clock,
 ) : ViewModel() {
@@ -68,7 +74,32 @@ class HomeViewModel @Inject constructor(
         instrumentoRepository = instrumentoRepository,
         categoriaRepository = categoriaRepository,
         inicioFinanceiroProjection = inicioFinanceiroProjection,
+        recorrenciasProjection = RecorrenciasProjectionVazia,
         controladorDeAtualizacao = ControladorDeAtualizacaoSemOperacao,
+        clock = clock,
+    )
+
+    @Suppress("LongParameterList")
+    constructor(
+        acessoNotificacoes: AcessoNotificacoes,
+        saudeDaCaptura: SaudeDaCaptura,
+        lancamentoRepository: LancamentoRepository,
+        contaRepository: ContaRepository,
+        instrumentoRepository: InstrumentoRepository,
+        categoriaRepository: CategoriaRepository,
+        inicioFinanceiroProjection: InicioFinanceiroProjection,
+        controladorDeAtualizacao: ControladorDeAtualizacaoApp,
+        clock: Clock,
+    ) : this(
+        acessoNotificacoes = acessoNotificacoes,
+        saudeDaCaptura = saudeDaCaptura,
+        lancamentoRepository = lancamentoRepository,
+        contaRepository = contaRepository,
+        instrumentoRepository = instrumentoRepository,
+        categoriaRepository = categoriaRepository,
+        inicioFinanceiroProjection = inicioFinanceiroProjection,
+        recorrenciasProjection = RecorrenciasProjectionVazia,
+        controladorDeAtualizacao = controladorDeAtualizacao,
         clock = clock,
     )
 
@@ -89,6 +120,7 @@ class HomeViewModel @Inject constructor(
         instrumentoRepository = instrumentoRepository,
         categoriaRepository = categoriaRepository,
         inicioFinanceiroProjection = InicioFinanceiroProjectionVazia,
+        recorrenciasProjection = RecorrenciasProjectionVazia,
         controladorDeAtualizacao = ControladorDeAtualizacaoSemOperacao,
         clock = clock,
     )
@@ -97,6 +129,7 @@ class HomeViewModel @Inject constructor(
     private val mes = MutableStateFlow(mesAtual())
     private val faturasAbertas = MutableStateFlow<EstadoBlocoFinanceiro<List<FaturaAbertaInicio>>>(EstadoBlocoFinanceiro.Carregando)
     private val saldosVoucher = MutableStateFlow<EstadoBlocoFinanceiro<List<SaldoVoucherInicio>>>(EstadoBlocoFinanceiro.Carregando)
+    private val proximasRecorrencias = MutableStateFlow<List<ProximaRecorrenciaInicio>>(emptyList())
     private var mostrarSheetAtualizacao = false
     private var estadoAtualizacao: EstadoAtualizacaoDoApp = controladorDeAtualizacao.estado.value
     private var capturaAutomatica = acessoNotificacoes.concedido()
@@ -150,6 +183,14 @@ class HomeViewModel @Inject constructor(
                 .catch { emit(EstadoBlocoFinanceiro.Erro) }
                 .collect { estado ->
                     saldosVoucher.value = estado
+                    recompor()
+                }
+        }
+        viewModelScope.launch {
+            recorrenciasProjection.observeProximasInicio(LIMITE_PROXIMAS_RECORRENCIAS)
+                .catch { emit(emptyList()) }
+                .collect { lista ->
+                    proximasRecorrencias.value = lista
                     recompor()
                 }
         }
@@ -233,16 +274,29 @@ class HomeViewModel @Inject constructor(
         val base = dados.value
         val mesEscolhido = mes.value
         val ativos = base.lancamentos.filter { it.excluidoEm == null }
-        val categoriasPorId = base.categorias.associateBy { it.publicId }
-        val instrumentosPorId = base.instrumentos.associateBy { it.publicId }
-        val contasPorId = base.contas.associateBy { it.publicId }
-        val resumo = resumoDoMes(ativos, mesEscolhido, clock.zone)
         val limites = limites(base.lancamentos)
+        mutableUiState.value = construirHomeUiState(
+            base = base,
+            mesEscolhido = mesEscolhido,
+            ativos = ativos,
+            resumo = resumoDoMes(ativos, mesEscolhido, clock.zone),
+            limites = limites,
+        )
+    }
+
+    private fun construirHomeUiState(
+        base: BaseDoInicio,
+        mesEscolhido: YearMonth,
+        ativos: List<Lancamento>,
+        resumo: ResumoDoMes,
+        limites: Pair<YearMonth, YearMonth>,
+    ): HomeUiState {
         val estadoFaturas = faturasAbertas.value
         val estadoVouchers = saldosVoucher.value
-        val temBlocoFinanceiroAtivo = estadoFaturas.temConteudoOuErro() || estadoVouchers.temConteudoOuErro()
-
-        mutableUiState.value = HomeUiState(
+        val listaRecorrencias = proximasRecorrencias.value
+        val categoriasPorId = base.categorias.associateBy { it.publicId }
+        val temBloco = estadoFaturas.temConteudoOuErro() || estadoVouchers.temConteudoOuErro() || listaRecorrencias.isNotEmpty()
+        return HomeUiState(
             carregando = !base.carregado,
             saudacao = saudacaoAtual(),
             capturaAutomatica = capturaAutomatica,
@@ -257,10 +311,16 @@ class HomeViewModel @Inject constructor(
             despesasCentavos = resumo.despesasCentavos,
             pendentes = contarPendentes(ativos),
             topCategorias = categoriasDoTopo(ativos, mesEscolhido, clock.zone, categoriasPorId),
-            ultimos = ultimosLancamentos(ativos, categoriasPorId, instrumentosPorId, contasPorId),
+            ultimos = ultimosLancamentos(
+                ativos,
+                categoriasPorId,
+                base.instrumentos.associateBy { it.publicId },
+                base.contas.associateBy { it.publicId },
+            ),
             faturasAbertas = estadoFaturas,
             saldosVoucher = estadoVouchers,
-            vazia = base.carregado && ativos.isEmpty() && !temBlocoFinanceiroAtivo,
+            proximasRecorrencias = listaRecorrencias,
+            vazia = base.carregado && ativos.isEmpty() && !temBloco,
             versaoApp = controladorDeAtualizacao.versaoInstalada,
             estadoAtualizacao = estadoAtualizacao,
             mostrarSheetAtualizacao = mostrarSheetAtualizacao,
@@ -298,6 +358,15 @@ class HomeViewModel @Inject constructor(
             flowOf(EstadoBlocoFinanceiro.Sucesso(emptyList()))
     }
 
+    private object RecorrenciasProjectionVazia : RecorrenciasProjection {
+        override fun observeCentralRecorrencias(): Flow<CentralRecorrencias> =
+            flowOf(CentralRecorrencias(ResumoCentralRecorrencias(), emptyList(), emptyList()))
+
+        override fun observeDetalheRecorrencia(publicId: String): Flow<DetalheRecorrenciaCompleto?> = flowOf(null)
+
+        override fun observeProximasInicio(limite: Int): Flow<List<ProximaRecorrenciaInicio>> = flowOf(emptyList())
+    }
+
     private object ControladorDeAtualizacaoSemOperacao : ControladorDeAtualizacaoApp {
         override val versaoInstalada: String = ""
         override val codigoVersaoInstalado: Long = 1L
@@ -321,6 +390,7 @@ class HomeViewModel @Inject constructor(
         const val HORA_FIM_DIA = 11
         const val HORA_INICIO_TARDE = 12
         const val HORA_FIM_TARDE = 17
+        const val LIMITE_PROXIMAS_RECORRENCIAS = 3
     }
 
     private data class BaseDoInicio(

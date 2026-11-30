@@ -19,16 +19,26 @@ internal data class BaseDoDetalhe(
 )
 
 internal data class OpcoesDoDetalhe(
+    val conta: OpcaoDeConta?,
+    val destinoConta: OpcaoDeConta?,
     val instrumento: OpcaoDeInstrumento?,
+    val formaPagamento: OpcaoFormaPagamento?,
+    val opcaoReceitaSelecionada: OpcaoReceita?,
     val destino: OpcaoDeInstrumento?,
     val categoria: OpcaoDeCategoria?,
+    val contas: List<OpcaoDeConta>,
+    val formasPagamento: List<OpcaoFormaPagamento>,
+    val opcoesReceita: List<OpcaoReceita>,
     val instrumentos: List<OpcaoDeInstrumento>,
     val destinos: List<OpcaoDeInstrumento>,
+    val destinosConta: List<OpcaoDeConta>,
     val categorias: List<OpcaoDeCategoria>,
 )
 
+@Suppress("LongParameterList")
 internal fun opcoesDoDetalhe(
     base: BaseDoDetalhe,
+    contaPublicId: String?,
     instrumentoPublicId: String?,
     destinoPublicId: String?,
     categoriaPublicId: String?,
@@ -36,24 +46,61 @@ internal fun opcoesDoDetalhe(
 ): OpcoesDoDetalhe {
     val contasPorId = base.contas.associateBy { it.publicId }
     val instrumentosPorId = base.instrumentos.associateBy { it.publicId }
+    val contasAtivas = base.contas.filter { it.excluidoEm == null && !it.arquivada }
     val ativos = instrumentosAtivos(base, contasPorId)
     val instrumento = instrumentoPublicId?.let { instrumentosPorId[it] }
-    val categoria = categoriaPublicId?.let { id -> base.categorias.firstOrNull { candidata -> candidata.publicId == id } }
-
+    val contaIdResolvida = contaPublicId ?: instrumento?.contaPublicId
+    val conta = contaIdResolvida?.let { contasPorId[it] }
+    val contasOpcoes = contasAtivas.map { OpcaoDeConta(it.publicId, it.apelido, it.tipo) }
+    val formasPagamento = formasPagamentoParaConta(conta, ativos)
+    val opcoesReceita = opcoesDeReceitaPara(contasAtivas, ativos)
     return OpcoesDoDetalhe(
-        instrumento = instrumento?.let {
-            OpcaoDeInstrumento(it.publicId, rotuloDoInstrumento(contasPorId, it), ehCredito = it.tipo == TipoInstrumento.CREDITO)
-        },
-        destino = destinoPublicId?.let { instrumentosPorId[it] }?.let {
-            OpcaoDeInstrumento(it.publicId, rotuloDoInstrumento(contasPorId, it), ehCredito = it.tipo == TipoInstrumento.CREDITO)
-        },
-        categoria = categoria?.let { OpcaoDeCategoria(it.publicId, it.nome) },
-        instrumentos = ativos.map {
-            OpcaoDeInstrumento(it.publicId, rotuloDoInstrumento(contasPorId, it), ehCredito = it.tipo == TipoInstrumento.CREDITO)
-        },
+        conta = conta?.let { OpcaoDeConta(it.publicId, it.apelido, it.tipo) },
+        destinoConta = destinoPublicId?.let { contasPorId[it] }?.let { OpcaoDeConta(it.publicId, it.apelido, it.tipo) },
+        instrumento = instrumento?.let { opcaoInstrumentoDetalhe(contasPorId, it) },
+        formaPagamento = formaSelecionadaDetalhe(tipo, formasPagamento, instrumentoPublicId),
+        opcaoReceitaSelecionada = receitaSelecionadaDetalhe(tipo, opcoesReceita, contaIdResolvida, instrumentoPublicId),
+        destino = destinoPublicId?.let { instrumentosPorId[it] }?.let { opcaoInstrumentoDetalhe(contasPorId, it) },
+        categoria = categoriaPublicId?.let { id -> base.categorias.firstOrNull { it.publicId == id } }
+            ?.let { OpcaoDeCategoria(it.publicId, it.nome) },
+        contas = contasOpcoes,
+        formasPagamento = formasPagamento,
+        opcoesReceita = opcoesReceita,
+        instrumentos = ativos.map { opcaoInstrumentoDetalhe(contasPorId, it) },
         destinos = destinos(ativos, instrumento, contasPorId),
+        destinosConta = contasOpcoes.filter { it.publicId != contaIdResolvida },
         categorias = categoriasPara(base.categorias, tipo),
     )
+}
+
+private fun opcaoInstrumentoDetalhe(contasPorId: Map<String, Conta>, instrumento: Instrumento): OpcaoDeInstrumento = OpcaoDeInstrumento(
+    instrumento.publicId,
+    rotuloDoInstrumento(contasPorId, instrumento),
+    ehCredito =
+    instrumento.tipo == TipoInstrumento.CREDITO,
+)
+
+private fun formaSelecionadaDetalhe(
+    tipo: TipoLancamento,
+    formasPagamento: List<OpcaoFormaPagamento>,
+    instrumentoPublicId: String?,
+): OpcaoFormaPagamento? = if (tipo == TipoLancamento.DESPESA) {
+    formasPagamento.firstOrNull { it.instrumentoPublicId == instrumentoPublicId }
+} else {
+    null
+}
+
+private fun receitaSelecionadaDetalhe(
+    tipo: TipoLancamento,
+    opcoesReceita: List<OpcaoReceita>,
+    contaIdResolvida: String?,
+    instrumentoPublicId: String?,
+): OpcaoReceita? = if (tipo == TipoLancamento.RECEITA) {
+    opcoesReceita.firstOrNull {
+        it.contaPublicId == contaIdResolvida && it.instrumentoPublicId == instrumentoPublicId
+    } ?: opcoesReceita.firstOrNull { it.contaPublicId == contaIdResolvida }
+} else {
+    null
 }
 
 internal fun instrumentosAtivos(base: BaseDoDetalhe, contasPorId: Map<String, Conta>): List<Instrumento> =
@@ -113,11 +160,17 @@ internal fun parDe(registro: Lancamento?, base: BaseDoDetalhe): ParDaTransferenc
         val contasPorId = base.contas.associateBy { it.publicId }
         val instrumentosPorId = base.instrumentos.associateBy { it.publicId }
         val instrumento = irmao.instrumentoPublicId?.let { instrumentosPorId[it] }
+        val conta = (irmao.contaPublicId ?: instrumento?.contaPublicId)?.let { contasPorId[it] }
         val categoria = irmao.categoriaPublicId?.let { id -> base.categorias.firstOrNull { it.publicId == id } }
+        val rotulo = when {
+            instrumento != null -> rotuloDoInstrumento(contasPorId, instrumento)
+            conta != null -> "${conta.apelido} · Conta"
+            else -> "Conta não identificada"
+        }
 
         ParDaTransferenciaUi(
             publicId = irmao.publicId,
-            rotuloDoVinculo = instrumento?.let { rotuloDoInstrumento(contasPorId, it) } ?: "Instrumento não identificado",
+            rotuloDoVinculo = rotulo,
             entrada = entradaDe(irmao, categoria),
             valorCentavos = irmao.valorCentavos,
             dataHora = irmao.dataHora,

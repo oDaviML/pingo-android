@@ -70,6 +70,13 @@ invoice "$B" Closed Inter "Inter · crédito" "R\$ 642,10" "Fechou dia 20 · pag
 section "$B" "Saldos de benefícios"
 voucher "$B" "VR · Refeição" "R\$ 486,20" "Última recarga 01/10 · R\$ 800,00"
 voucher "$B" "VA · Alimentação" "R\$ 214,70" "Última recarga 01/10 · R\$ 450,00"
+section "$B" "Próximas recorrências" "Ver todas"; link "$R" rec
+card "$B" "Próximas recorrências"; RC=$R
+rec_row "$RC" Income Auto "Salário" "5º dia útil · Inter · próx. 07/11" "+ R\$ 5.200,00" Receita; link "$R" rec_detail
+divider "$RC"
+rec_row "$RC" Expense Reminder "Aluguel" "Dia 10 · Nubank · próx. 10/11" "- R\$ 1.800,00" Moradia
+divider "$RC"
+rec_row "$RC" Benefit Auto "Recarga VR" "1º dia útil · Caju VR · próx. 03/11" "+ R\$ 800,00" Assinaturas
 section "$B" "Top categorias" "Ver relatório"; link "$R" rep
 card "$B" "Top categorias"; TC=$R
 catrow "$TC" 30 Alimentação "Alimentação" "32% das despesas" "R\$ 1.190,00"
@@ -140,6 +147,8 @@ tx_days() {
     divider "$c"
   fi
   tx_item "$c" Income Confirmed "Pix de Ana Souza" "Inter · conta · 09:10" "+ R\$ 150,00" Receita
+  divider "$c"
+  tx_item "$c" Expense Confirmed "Conta de luz" "Nubank · conta · 10:15" "- R\$ 142,30" Moradia
   day_header "$B" "Ontem · qua, 21 out" "- R\$ 208,35"
   card "$B" "Ontem"; c=$R
   tx_item "$c" Expense Confirmed "Supermercado Dia" "Itaú · débito · 19:20" "- R\$ 187,45" Mercado
@@ -219,6 +228,8 @@ H="05 T-04 · Contas"
 screen acc "$H" 1 "1 · Padrão" "T-04.1 Contas — padrão"
 appbar "$SC" Large "Contas"
 body_hug "$SC" 12 20 0 24; B=$R
+card "$B" "Atalho recorrências"; RC_ACC=$R
+settings_row "$RC_ACC" Navigation "Recorrências" "5 ativas · próx. 03/11 (Recarga VR)" repeat; link "$R" rec
 section "$B" "Nubank"
 invoice "$B" Open Nubank "Nubank · crédito" "R\$ 1.284,50" "Fecha dia 3 · vence dia 10" "Vence em 19 dias"; link "$R" acc_invoice
 debit "$B" "Nubank · conta" "R\$ 1.020,00" Nubank
@@ -230,8 +241,8 @@ debit "$B" "Itaú · débito" "R\$ 2.140,00" Itaú
 section "$B" "Mercado Pago"
 invoice "$B" Open "Mercado Pago" "Mercado Pago · crédito" "R\$ 312,40" "Fecha dia 12 · vence dia 19" "Vence em 28 dias"
 section "$B" "Caju · benefícios"
-voucher "$B" "VR · Refeição" "R\$ 486,20" "Última recarga 01/10 · R\$ 800,00"
-voucher "$B" "VA · Alimentação" "R\$ 214,70" "Última recarga 01/10 · R\$ 450,00"
+voucher "$B" "VR · Refeição" "R\$ 486,20" "Recarga 1º dia útil · R\$ 800,00"; link "$R" rec
+voucher "$B" "VA · Alimentação" "R\$ 214,70" "Recarga 1º dia útil · R\$ 450,00"; link "$R" rec
 button "$B" Outline Medium "Adicionar conta" true wide; link "$R" add_inst
 bottom_nav "$SC" acc Contas
 

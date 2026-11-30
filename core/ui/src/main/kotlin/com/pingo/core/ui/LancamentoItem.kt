@@ -154,12 +154,16 @@ private fun TagsDoLancamento(lancamento: Lancamento) {
 
 @Composable
 private fun DescricaoDoVinculo(lancamento: Lancamento, instrumento: Instrumento?, conta: Conta?, zona: ZoneId) {
-    val identificado = instrumento != null
+    val identificado = conta != null || instrumento != null
     val horario = Valores.horario(lancamento.dataHora, zona)
-    val texto = if (identificado) {
-        listOfNotNull(nomeDaConta(instrumento, conta), rotuloDoInstrumento(instrumento), horario).joinToString(" · ")
-    } else {
-        "Instrumento não identificado · $horario"
+    val texto = when {
+        conta != null && instrumento != null ->
+            listOf(conta.apelido, rotuloDoInstrumento(instrumento), horario).joinToString(" · ")
+        instrumento != null ->
+            listOf(instrumento.apelido, rotuloDoInstrumento(instrumento), horario).joinToString(" · ")
+        conta != null ->
+            listOf(conta.apelido, "Conta", horario).joinToString(" · ")
+        else -> "Conta não identificada · $horario"
     }
 
     Row(
@@ -184,8 +188,6 @@ private fun DescricaoDoVinculo(lancamento: Lancamento, instrumento: Instrumento?
         )
     }
 }
-
-private fun nomeDaConta(instrumento: Instrumento, conta: Conta?): String = conta?.apelido ?: instrumento.apelido
 
 private fun rotuloDoInstrumento(instrumento: Instrumento): String = when (instrumento.tipo) {
     TipoInstrumento.CREDITO -> "crédito"

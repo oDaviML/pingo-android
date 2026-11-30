@@ -11,8 +11,10 @@ import com.pingo.core.network.sync.ContaSnapshotDto
 import com.pingo.core.network.sync.FaturaSnapshotDto
 import com.pingo.core.network.sync.InstrumentoSnapshotDto
 import com.pingo.core.network.sync.LancamentoSnapshotDto
+import com.pingo.core.network.sync.OcorrenciaRecorrenciaSnapshotDto
 import com.pingo.core.network.sync.PullChangesResult
 import com.pingo.core.network.sync.RecargaProgramadaVoucherSnapshotDto
+import com.pingo.core.network.sync.RecorrenciaSnapshotDto
 import com.pingo.core.network.sync.ReferenciaSaldoVoucherSnapshotDto
 import com.pingo.core.network.sync.RegraCategoriaSnapshotDto
 
@@ -26,9 +28,11 @@ internal class SyncApplier(private val database: PingoDatabase) {
             applyRegrasCategoria(result.regrasCategoria)
             applyAssinaturas(result.assinaturas)
             applyFaturas(result.faturas)
+            applyRecorrencias(result.recorrencias)
             applyLancamentos(result.lancamentos)
             applyReferenciasSaldoVoucher(result.referenciasSaldoVoucher)
             applyRecargasProgramadasVoucher(result.recargasProgramadasVoucher)
+            applyOcorrenciasRecorrencia(result.ocorrenciasRecorrencia)
         }
     }
 
@@ -115,11 +119,29 @@ internal class SyncApplier(private val database: PingoDatabase) {
         }
     }
 
+    private suspend fun applyRecorrencias(snapshots: List<RecorrenciaSnapshotDto>) {
+        for (snapshot in snapshots) {
+            val local = database.recorrenciaDao().buscar(snapshot.publicId)
+            if (local == null || !local.atualizadoEm.isAfter(snapshot.atualizadoEm.toInstantValue())) {
+                database.recorrenciaDao().upsert(snapshot.toEntity())
+            }
+        }
+    }
+
     private suspend fun applyRecargasProgramadasVoucher(snapshots: List<RecargaProgramadaVoucherSnapshotDto>) {
         for (snapshot in snapshots) {
             val local = database.recargaProgramadaVoucherDao().buscar(snapshot.publicId)
             if (local == null || !local.atualizadoEm.isAfter(snapshot.atualizadoEm.toInstantValue())) {
                 database.recargaProgramadaVoucherDao().upsert(snapshot.toEntity(local))
+            }
+        }
+    }
+
+    private suspend fun applyOcorrenciasRecorrencia(snapshots: List<OcorrenciaRecorrenciaSnapshotDto>) {
+        for (snapshot in snapshots) {
+            val local = database.ocorrenciaRecorrenciaDao().buscar(snapshot.publicId)
+            if (local == null || !local.atualizadoEm.isAfter(snapshot.atualizadoEm.toInstantValue())) {
+                database.ocorrenciaRecorrenciaDao().upsert(snapshot.toEntity())
             }
         }
     }
@@ -132,8 +154,13 @@ internal class SyncApplier(private val database: PingoDatabase) {
 
     private suspend fun List<LancamentoSnapshotDto>.toEntitiesLocais(): List<LancamentoEntity> = map { snapshot ->
         val local = database.lancamentoDao().buscar(snapshot.publicId)
+        val fallbackContaPublicId = if (snapshot.contaPublicId == null && local?.contaPublicId == null) {
+            snapshot.instrumentoPublicId?.let { database.instrumentoDao().buscar(it)?.contaPublicId }
+        } else {
+            null
+        }
 
-        snapshot.toEntity(local).copy(
+        snapshot.toEntity(local = local, fallbackContaPublicId = fallbackContaPublicId).copy(
             tipoSemTransferencia = snapshot.direcaoPreservada(local),
         )
     }

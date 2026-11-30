@@ -140,7 +140,7 @@ class ReviewViewModelTest {
         assertEquals(MotivoDaRevisao.INSTRUMENTO_NAO_ENCONTRADO, semInstrumentoUi.motivo)
         assertNull(semInstrumentoUi.textoInterpretado)
         assertFalse(semInstrumentoUi.podeConfirmar)
-        assertEquals("Instrumento não identificado", semInstrumentoUi.vinculo)
+        assertEquals("Conta não identificada", semInstrumentoUi.vinculo)
 
         val duplicataUi = estado.pendentes.first { it.publicId == "duplicata" }
         assertEquals(MotivoDaRevisao.POSSIVEL_DUPLICATA, duplicataUi.motivo)
@@ -365,9 +365,9 @@ class ReviewViewModelTest {
         advanceUntilIdle()
         val painel = cenario.viewModel.uiState.value.painelDeTransferencia
         assertNotNull(painel)
-        assertEquals(listOf(instrumentoInter.publicId), painel?.opcoes?.map { it.publicId })
+        assertEquals(listOf(contaInter.publicId), painel?.opcoes?.map { it.publicId })
 
-        cenario.viewModel.onEvent(ReviewEvent.SelecionarDestino(instrumentoInter.publicId))
+        cenario.viewModel.onEvent(ReviewEvent.SelecionarDestino(contaInter.publicId))
         advanceUntilIdle()
 
         val estado = cenario.viewModel.uiState.value
@@ -379,7 +379,8 @@ class ReviewViewModelTest {
         assertNotNull(saida?.transferenciaId)
         val par = cenario.lancamentos.todos().firstOrNull { it.publicId != "ambigua" }
         assertEquals(saida?.transferenciaId, par?.transferenciaId)
-        assertEquals(instrumentoInter.publicId, par?.instrumentoPublicId)
+        assertEquals(contaInter.publicId, par?.contaPublicId)
+        assertNull(par?.instrumentoPublicId)
     }
 
     @Test
@@ -449,7 +450,39 @@ class ReviewViewModelTest {
         advanceUntilIdle()
 
         val painel = cenario.viewModel.uiState.value.painelDeTransferencia
-        assertEquals(listOf(instrumentoInter.publicId), painel?.opcoes?.map { it.publicId })
+        assertEquals(listOf(contaInter.publicId), painel?.opcoes?.map { it.publicId })
+    }
+
+    @Test
+    fun `exibe pendencias de conta e confirma pix vinculado direto na conta`() = runTest {
+        val pixConta = pendenciaDeTeste(
+            publicId = "pix-conta",
+            dataHora = agora,
+            instrumentoPublicId = null,
+            estabelecimento = "Pix Padaria",
+            motivoPendencia = MotivoPendencia.POSSIVEL_DUPLICATA.name,
+        ).copy(contaPublicId = contaNubank.publicId)
+        val semConta = pendenciaDeTeste(
+            publicId = "sem-conta",
+            dataHora = agora.minusSeconds(60),
+            instrumentoPublicId = null,
+            estabelecimento = "Pix Inter",
+            motivoPendencia = MotivoPendencia.CONTA_NAO_ENCONTRADA.name,
+        )
+        val cenario = criarViewModel(listOf(pixConta, semConta))
+        advanceUntilIdle()
+
+        val pendentes = cenario.viewModel.uiState.value.pendentes
+        val pixUi = pendentes.first { it.publicId == "pix-conta" }
+        assertTrue(pixUi.podeConfirmar)
+        assertEquals("Nubank · Conta", pixUi.vinculo)
+        val semContaUi = pendentes.first { it.publicId == "sem-conta" }
+        assertEquals(MotivoDaRevisao.CONTA_NAO_ENCONTRADA, semContaUi.motivo)
+        assertFalse(semContaUi.podeConfirmar)
+
+        cenario.viewModel.onEvent(ReviewEvent.ConfirmarTodos)
+        advanceUntilIdle()
+        assertEquals(StatusLancamento.CONFIRMADO, cenario.lancamentos.atual("pix-conta")?.status)
     }
 
     @Test
@@ -469,6 +502,7 @@ class ReviewViewModelTest {
         instrumentos: List<Instrumento> = listOf(instrumentoNubank, instrumentoInter),
     ): Cenario {
         val repositorioLancamentos = FakeLancamentoRepository(lancamentos)
+        val repositorioContas = FakeContaRepository(contas)
         val repositorioInstrumentos = FakeInstrumentoRepository(instrumentos)
         val repositorioCategorias = FakeCategoriaRepository(listOf(alimentacao, mercado, salario))
         val repositorioRegras = FakeRegraCategoriaRepository()
@@ -481,28 +515,51 @@ class ReviewViewModelTest {
 
         val viewModel = ReviewViewModel(
             lancamentoRepository = repositorioLancamentos,
-            contaRepository = FakeContaRepository(contas),
+            contaRepository = repositorioContas,
             instrumentoRepository = repositorioInstrumentos,
             categoriaRepository = repositorioCategorias,
-            confirmarPendencias = ConfirmarPendencias(repositorioLancamentos, repositorioInstrumentos, clock),
-            editarLancamento = EditarLancamento(
-                lancamentoRepository = repositorioLancamentos,
-                instrumentoRepository = repositorioInstrumentos,
-                categoriaRepository = repositorioCategorias,
-                categoriaAprendida = aprendida,
-                transacaoLocal = transacao,
-                clock = clock,
+            confirmarPendencias = ConfirmarPendencias(repositorioLancamentos, repositorioContas, repositorioInstrumentos, clock, transacao),
+            editarLancamento = criarEditar(
+                repositorioLancamentos,
+                repositorioContas,
+                repositorioInstrumentos,
+                repositorioCategorias,
+                aprendida,
+                transacao,
             ),
-            marcarTransferencia = MarcarTransferencia(
-                lancamentoRepository = repositorioLancamentos,
-                instrumentoRepository = repositorioInstrumentos,
-                transacaoLocal = transacao,
-                clock = clock,
-            ),
+            marcarTransferencia = MarcarTransferencia(repositorioLancamentos, repositorioContas, repositorioInstrumentos, transacao, clock),
             clock = clock,
         )
 
         return Cenario(viewModel, repositorioLancamentos, repositorioRegras)
+    }
+
+    private fun criarEditar(
+        reposLanc: FakeLancamentoRepository,
+        reposConta: FakeContaRepository,
+        reposInst: FakeInstrumentoRepository,
+        reposCat: FakeCategoriaRepository,
+        aprendida: CategoriaAprendida,
+        transacao: FakeTransacaoLocal,
+    ) = EditarLancamento(
+        lancamentoRepository = reposLanc,
+        contaRepository = reposConta,
+        instrumentoRepository = reposInst,
+        categoriaRepository = reposCat,
+        categoriaAprendida = aprendida,
+        confirmadorDeAssinatura = com.pingo.core.data.assinatura.ConfirmadorDeAssinatura.NoOp,
+        configuracaoCartaoRepository = configCartaoVazia(),
+        transacaoLocal = transacao,
+        clock = clock,
+    )
+
+    private fun configCartaoVazia() = object : com.pingo.core.data.ConfiguracaoCartaoRepository {
+        override fun observePorInstrumento(instrumentoPublicId: String) =
+            kotlinx.coroutines.flow.emptyFlow<List<com.pingo.core.model.fatura.VigenciaDeCartao>>()
+
+        override suspend fun listarPorInstrumento(instrumentoPublicId: String) = emptyList<com.pingo.core.model.fatura.VigenciaDeCartao>()
+
+        override suspend fun listarAtivas() = emptyList<com.pingo.core.model.fatura.VigenciaDeCartao>()
     }
 
     private fun categoria(publicId: String, nome: String, tipo: TipoCategoria): Categoria = Categoria(

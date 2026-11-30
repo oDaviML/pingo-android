@@ -1,28 +1,44 @@
 package com.pingo.feature.home.impl
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.pingo.core.designsystem.component.PingoBanner
 import com.pingo.core.designsystem.component.PingoBannerTone
+import com.pingo.core.designsystem.component.PingoCard
+import com.pingo.core.designsystem.component.PingoIcon
 import com.pingo.core.designsystem.component.PingoInstitution
+import com.pingo.core.designsystem.component.PingoStatusTag
+import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.SectionHeader
 import com.pingo.core.designsystem.component.finance.PingoInvoiceCard
 import com.pingo.core.designsystem.component.finance.PingoInvoiceCardUi
 import com.pingo.core.designsystem.component.finance.PingoInvoiceStatus
 import com.pingo.core.designsystem.component.finance.PingoVoucherCard
 import com.pingo.core.designsystem.component.finance.PingoVoucherCardUi
+import com.pingo.core.designsystem.icon.PingoIcons
+import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
+import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.BeneficioVoucher
 import com.pingo.core.model.InstituicaoFinanceira
 import com.pingo.core.model.StatusFatura
 import com.pingo.core.model.organizacao.EstadoBlocoFinanceiro
 import com.pingo.core.model.organizacao.FaturaAbertaInicio
 import com.pingo.core.model.organizacao.SaldoVoucherInicio
+import com.pingo.core.model.recorrencia.ProximaRecorrenciaInicio
 import com.pingo.core.ui.Valores
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -70,6 +86,98 @@ internal fun BlocoSaldosBeneficios(estado: EstadoBlocoFinanceiro<List<SaldoVouch
                 state = voucher.paraUi(),
                 modifier = Modifier.testTag("voucher-inicio-${voucher.instrumentoPublicId}"),
                 onClick = onVerContas,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BlocoProximasRecorrencias(
+    itens: List<ProximaRecorrenciaInicio>,
+    onVerTodas: () -> Unit,
+    onAbrirRecorrencia: (String) -> Unit,
+) {
+    if (itens.isEmpty()) {
+        return
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("secao-proximas-recorrencias"),
+        verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
+    ) {
+        SectionHeader(
+            title = "Próximas recorrências",
+            actionLabel = "Ver todas",
+            onAction = onVerTodas,
+            modifier = Modifier.testTag("cabecalho-proximas-recorrencias"),
+        )
+        itens.forEach { item ->
+            LinhaProximaRecorrencia(
+                item = item,
+                onClick = {
+                    val recId = item.recorrenciaPublicId
+                    if (recId != null) onAbrirRecorrencia(recId) else onVerTodas()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun LinhaProximaRecorrencia(item: ProximaRecorrenciaInicio, onClick: () -> Unit) {
+    val colors = PingoTheme.colors
+    val dataFormatada = item.dataPrevista.format(FORMATO_DIA_MES)
+    val detalheLinha = if (item.subtitulo.isNotBlank()) "$dataFormatada · ${item.subtitulo}" else dataFormatada
+
+    PingoCard(
+        modifier = Modifier
+            .clip(RoundedCornerShape(PingoRadius.xl))
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag("proxima-recorrencia-${item.itemId}"),
+        contentPadding = PingoSpacing.md,
+        gap = PingoSpacing.xs,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PingoIcon(
+                imageVector = PingoIcons.Repeat,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = Valores.corDoTipo(item.tipo, colors),
+            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                PingoText(text = item.titulo, style = PingoTheme.typography.bodyStrong, color = colors.onBackground)
+                PingoText(text = detalheLinha, style = PingoTheme.typography.caption, color = colors.onSurfaceVariant)
+            }
+            ValorProximaRecorrencia(item = item)
+        }
+    }
+}
+
+@Composable
+private fun ValorProximaRecorrencia(item: ProximaRecorrenciaInicio) {
+    val colors = PingoTheme.colors
+    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        PingoText(
+            text = Valores.assinado(item.valorCentavos, item.tipo),
+            style = PingoTheme.typography.amount,
+            color = Valores.corDoTipo(item.tipo, colors),
+        )
+        if (item.ehLembrete) {
+            PingoStatusTag(
+                label = "Lembrete",
+                containerColor = colors.warningContainer,
+                contentColor = colors.onWarningContainer,
+            )
+        } else if (item.ehBeneficio) {
+            PingoStatusTag(
+                label = "Benefício",
+                containerColor = colors.incomeContainer,
+                contentColor = colors.income,
             )
         }
     }

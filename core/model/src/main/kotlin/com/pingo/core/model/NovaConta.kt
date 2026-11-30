@@ -6,5 +6,8 @@ data class NovaConta(
     val tipo: TipoConta,
     val instrumentos: List<NovoInstrumento>,
 ) {
-    fun valida(): Boolean = apelidoValido(apelido) && instrumentos.isNotEmpty() && instrumentos.all { it.valido() }
+    fun valida(): Boolean {
+        val quantidadeValida = tipo == TipoConta.CORRENTE || instrumentos.isNotEmpty()
+        return apelidoValido(apelido) && quantidadeValida && instrumentos.all { it.valido() }
+    }
 }

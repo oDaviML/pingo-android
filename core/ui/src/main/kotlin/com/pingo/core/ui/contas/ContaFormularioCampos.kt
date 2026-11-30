@@ -10,8 +10,10 @@ import com.pingo.core.designsystem.component.PingoButton
 import com.pingo.core.designsystem.component.PingoButtonSize
 import com.pingo.core.designsystem.component.PingoButtonType
 import com.pingo.core.designsystem.component.PingoChoiceChip
+import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.PingoTextField
 import com.pingo.core.designsystem.theme.PingoSpacing
+import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.TipoConta
 import com.pingo.core.model.TipoInstrumento
 
@@ -80,7 +82,16 @@ private fun InstrumentosDoFormulario(
     onEvento: (EventoDoFormularioDeConta) -> Unit,
     acaoDoInstrumento: (@Composable (InstrumentoFormulario) -> Unit)?,
 ) {
-    RotuloDoFormulario(texto = "Instrumentos")
+    RotuloDoFormulario(
+        texto = if (formulario.tipoConta == TipoConta.CORRENTE) "Instrumentos (opcional)" else "Instrumentos",
+    )
+    if (formulario.tipoConta == TipoConta.CORRENTE) {
+        PingoText(
+            text = "Opcional — use para cadastrar cartões de crédito ou débito. Pix, boletos e transferências usam a conta direto.",
+            style = PingoTheme.typography.caption,
+            color = PingoTheme.colors.onSurfaceVariant,
+        )
+    }
     formulario.instrumentos.forEachIndexed { indice, instrumento ->
         InstrumentoFormularioCampos(
             titulo = "${instrumento.tipo.rotuloDeExibicao()} ${formulario.numeroDoTipo(indice)}",

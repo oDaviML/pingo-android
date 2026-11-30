@@ -115,6 +115,16 @@ abstract class LancamentoDao {
 
     @Query(
         """
+        SELECT contaPublicId FROM lancamentos
+        WHERE excluidoEm IS NULL AND contaPublicId IN (:contas)
+        ORDER BY dataHora DESC
+        LIMIT 1
+        """,
+    )
+    abstract suspend fun ultimaContaUsada(contas: List<String>): String?
+
+    @Query(
+        """
         SELECT * FROM lancamentos
         WHERE excluidoEm IS NULL
         AND origem = :origem
@@ -134,9 +144,28 @@ abstract class LancamentoDao {
 
     @Query(
         """
+        SELECT * FROM lancamentos
+        WHERE excluidoEm IS NULL
+        AND origem = :origem
+        AND contaPublicId = :contaPublicId
+        AND valorCentavos = :valorCentavos
+        AND dataHora BETWEEN :inicio AND :fim
+        ORDER BY dataHora
+        """,
+    )
+    abstract suspend fun capturadosSemelhantesNaConta(
+        contaPublicId: String,
+        valorCentavos: Long,
+        inicio: Instant,
+        fim: Instant,
+        origem: OrigemLancamento,
+    ): List<LancamentoEntity>
+
+    @Query(
+        """
         SELECT lancamentos.* FROM lancamentos
-        INNER JOIN instrumentos ON instrumentos.publicId = lancamentos.instrumentoPublicId
-        INNER JOIN contas ON contas.publicId = instrumentos.contaPublicId
+        LEFT JOIN instrumentos ON instrumentos.publicId = lancamentos.instrumentoPublicId
+        INNER JOIN contas ON contas.publicId = COALESCE(lancamentos.contaPublicId, instrumentos.contaPublicId)
         WHERE lancamentos.excluidoEm IS NULL
         AND lancamentos.transferenciaId IS NULL
         AND lancamentos.origem = :origem
@@ -146,8 +175,7 @@ abstract class LancamentoDao {
         AND contas.publicId <> :contaPublicId
         AND contas.arquivada = 0
         AND contas.excluidoEm IS NULL
-        AND instrumentos.arquivado = 0
-        AND instrumentos.excluidoEm IS NULL
+        AND (lancamentos.instrumentoPublicId IS NULL OR (instrumentos.arquivado = 0 AND instrumentos.excluidoEm IS NULL))
         ORDER BY lancamentos.dataHora
         """,
     )

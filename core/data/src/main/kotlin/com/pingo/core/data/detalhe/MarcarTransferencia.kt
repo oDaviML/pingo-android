@@ -1,17 +1,24 @@
 package com.pingo.core.data.detalhe
 
+import com.pingo.core.data.CadastroSalvo
+import com.pingo.core.data.ContaRepository
 import com.pingo.core.data.InstrumentoRepository
 import com.pingo.core.data.LancamentoRepository
 import com.pingo.core.data.TransacaoLocal
+import com.pingo.core.model.Conta
+import com.pingo.core.model.ContaEditada
 import com.pingo.core.model.Instrumento
 import com.pingo.core.model.Lancamento
 import com.pingo.core.model.MotivoPendencia
+import com.pingo.core.model.NovaConta
 import com.pingo.core.model.OrigemLancamento
 import com.pingo.core.model.StatusLancamento
 import com.pingo.core.model.TipoLancamento
 import com.pingo.core.model.direcaoDaTransferencia
 import com.pingo.core.model.direcaoOposta
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -41,10 +48,24 @@ sealed interface ResultadoDaTransferencia {
 
 class MarcarTransferencia @Inject constructor(
     private val lancamentoRepository: LancamentoRepository,
+    private val contaRepository: ContaRepository,
     private val instrumentoRepository: InstrumentoRepository,
     private val transacaoLocal: TransacaoLocal,
     private val clock: Clock,
 ) {
+    constructor(
+        lancamentoRepository: LancamentoRepository,
+        instrumentoRepository: InstrumentoRepository,
+        transacaoLocal: TransacaoLocal,
+        clock: Clock,
+    ) : this(
+        lancamentoRepository = lancamentoRepository,
+        contaRepository = SemContasTransferencia,
+        instrumentoRepository = instrumentoRepository,
+        transacaoLocal = transacaoLocal,
+        clock = clock,
+    )
+
     suspend fun marcar(publicId: String, destinoPublicId: String): ResultadoDaTransferencia = transacaoLocal.executar {
         marcarNaTransacao(publicId, destinoPublicId)
     }
@@ -53,40 +74,48 @@ class MarcarTransferencia @Inject constructor(
         val original = lancamentoRepository.buscar(publicId)?.takeIf { it.excluidoEm == null }
             ?: return ResultadoDaTransferencia.NaoEncontrado
         val todos = lancamentoRepository.observeLancamentos().first()
-        val destino = instrumentoAtivo(destinoPublicId)
-        val recusa = motivoDaRecusa(original, destino, todos)
-        if (recusa != null || destino == null) {
+        val destinoConta = contaRepository.buscarAtiva(destinoPublicId)
+        val destinoInstrumento = if (destinoConta == null) instrumentoAtivo(destinoPublicId) else null
+        val destinoContaId = destinoConta?.publicId ?: destinoInstrumento?.contaPublicId
+        val recusa = motivoDaRecusa(original, destinoContaId, todos)
+        if (recusa != null || destinoContaId == null) {
             return ResultadoDaTransferencia.Recusada(recusa ?: MotivoDaRecusa.DESTINO_NAO_ENCONTRADO)
         }
 
         val agora = clock.instant()
         val transferenciaId = UUID.randomUUID().toString()
         val lancamento = original.comoTransferencia(transferenciaId, agora)
-        val candidato = candidatosReais(original, destino, todos).singleOrNull()?.lancamento
-        val par = candidato?.comoTransferencia(transferenciaId, agora)
-            ?: novoPar(original, destino, transferenciaId, agora)
+        val candidato = candidatosReais(original, destinoContaId, todos).singleOrNull()?.lancamento
+        val par = candidato?.comoTransferencia(transferenciaId, agora, destinoContaId)
+            ?: novoPar(original, destinoContaId, destinoInstrumento?.publicId, transferenciaId, agora)
 
-        lancamentoRepository.salvar(lancamento)
+        val origemContaResolvida = original.contaPublicId ?: instrumentoAtivo(original.instrumentoPublicId)?.contaPublicId
+        val saidaAtualizada = lancamento.copy(contaPublicId = origemContaResolvida ?: lancamento.contaPublicId)
+
+        lancamentoRepository.salvar(saidaAtualizada)
         lancamentoRepository.salvar(par)
 
-        return ResultadoDaTransferencia.Marcada(lancamento = lancamento, par = par)
+        return ResultadoDaTransferencia.Marcada(lancamento = saidaAtualizada, par = par)
     }
 
-    private suspend fun motivoDaRecusa(original: Lancamento, destino: Instrumento?, todos: List<Lancamento>): MotivoDaRecusa? = when {
+    private suspend fun motivoDaRecusa(original: Lancamento, destinoContaId: String?, todos: List<Lancamento>): MotivoDaRecusa? = when {
         original.transferenciaId != null || original.tipo == TipoLancamento.TRANSFERENCIA -> MotivoDaRecusa.JA_E_TRANSFERENCIA
-        else -> motivoDoPar(original, destino, todos)
+        else -> motivoDoPar(original, destinoContaId, todos)
     }
 
-    private suspend fun motivoDoPar(original: Lancamento, destino: Instrumento?, todos: List<Lancamento>): MotivoDaRecusa? {
-        val origem = instrumentoAtivo(original.instrumentoPublicId) ?: return MotivoDaRecusa.INSTRUMENTO_NAO_RESOLVIDO
-        if (destino == null) {
+    private suspend fun motivoDoPar(original: Lancamento, destinoContaId: String?, todos: List<Lancamento>): MotivoDaRecusa? {
+        val origemInstrumento = instrumentoAtivo(original.instrumentoPublicId)
+        val origemContaId = origemInstrumento?.contaPublicId
+            ?: original.contaPublicId?.takeIf { contaRepository.buscarAtiva(it) != null || contaRepository === SemContasTransferencia }
+            ?: return MotivoDaRecusa.INSTRUMENTO_NAO_RESOLVIDO
+        if (destinoContaId == null) {
             return MotivoDaRecusa.DESTINO_NAO_ENCONTRADO
         }
 
-        val reais = candidatosReais(original, destino, todos)
+        val reais = candidatosReais(original, destinoContaId, todos)
 
         return when {
-            destino.contaPublicId == origem.contaPublicId -> MotivoDaRecusa.MESMA_CONTA
+            destinoContaId == origemContaId -> MotivoDaRecusa.MESMA_CONTA
             parNaoResolvido(original, todos) -> MotivoDaRecusa.PAR_NAO_RESOLVIDO
             reais.any { !it.ativo } -> MotivoDaRecusa.INSTRUMENTO_NAO_RESOLVIDO
             reais.size > 1 -> MotivoDaRecusa.PAR_AMBIGUO
@@ -140,25 +169,32 @@ class MarcarTransferencia @Inject constructor(
 
     private suspend fun parNaoResolvido(original: Lancamento, todos: List<Lancamento>): Boolean = todos.any { candidato ->
         val instrumentoPublicId = candidato.instrumentoPublicId
+        val contaPublicId = candidato.contaPublicId
+        val semContaValida = contaPublicId == null ||
+            (contaRepository !== SemContasTransferencia && contaRepository.buscar(contaPublicId) == null)
         candidato.publicId != original.publicId &&
             candidato.transferenciaId == null &&
             (instrumentoPublicId == null || instrumentoNaoExiste(instrumentoPublicId)) &&
+            (instrumentoPublicId != null || semContaValida) &&
             candidato.tipo == original.tipo.oposto() &&
             candidato.naJanelaDe(original)
     }
 
-    private suspend fun candidatosReais(original: Lancamento, destino: Instrumento, todos: List<Lancamento>): List<CandidatoReal> =
+    private suspend fun candidatosReais(original: Lancamento, destinoContaId: String, todos: List<Lancamento>): List<CandidatoReal> =
         todos.mapNotNull { candidato ->
             val elegivel = candidato.publicId != original.publicId &&
                 candidato.transferenciaId == null &&
                 candidato.tipo == original.tipo.oposto() &&
                 candidato.naJanelaDe(original)
             val instrumento = candidato.instrumentoPublicId?.let { instrumentoRepository.buscar(it) }
-            if (elegivel && instrumento?.contaPublicId == destino.contaPublicId) {
-                CandidatoReal(
-                    lancamento = candidato,
-                    ativo = instrumentoRepository.buscarAtivo(instrumento.publicId) != null,
-                )
+            val contaCandidatoId = candidato.contaPublicId ?: instrumento?.contaPublicId
+            if (elegivel && contaCandidatoId == destinoContaId) {
+                val ativo = if (instrumento != null) {
+                    instrumentoRepository.buscarAtivo(instrumento.publicId) != null
+                } else {
+                    contaRepository === SemContasTransferencia || contaRepository.buscarAtiva(contaCandidatoId) != null
+                }
+                CandidatoReal(lancamento = candidato, ativo = ativo)
             } else {
                 null
             }
@@ -168,9 +204,16 @@ class MarcarTransferencia @Inject constructor(
 
     private data class CandidatoReal(val lancamento: Lancamento, val ativo: Boolean)
 
-    private fun novoPar(original: Lancamento, destino: Instrumento, transferenciaId: String, agora: Instant): Lancamento = Lancamento(
+    private fun novoPar(
+        original: Lancamento,
+        destinoContaPublicId: String,
+        destinoInstrumentoPublicId: String?,
+        transferenciaId: String,
+        agora: Instant,
+    ): Lancamento = Lancamento(
         publicId = UUID.randomUUID().toString(),
-        instrumentoPublicId = destino.publicId,
+        contaPublicId = destinoContaPublicId,
+        instrumentoPublicId = destinoInstrumentoPublicId,
         transferenciaId = transferenciaId,
         valorCentavos = original.valorCentavos,
         dataHora = original.dataHora,
@@ -183,10 +226,11 @@ class MarcarTransferencia @Inject constructor(
         atualizadoEm = agora,
     )
 
-    private fun Lancamento.comoTransferencia(transferenciaId: String, agora: Instant): Lancamento {
+    private fun Lancamento.comoTransferencia(transferenciaId: String, agora: Instant, contaFallback: String? = null): Lancamento {
         val confirmada = status == StatusLancamento.PENDENTE
 
         return copy(
+            contaPublicId = contaPublicId ?: contaFallback,
             tipo = TipoLancamento.TRANSFERENCIA,
             tipoSemTransferencia = direcaoParaRestaurar(),
             transferenciaId = transferenciaId,
@@ -223,4 +267,25 @@ class MarcarTransferencia @Inject constructor(
     private companion object {
         val JANELA: Duration = Duration.ofMinutes(15)
     }
+}
+
+private object SemContasTransferencia : ContaRepository {
+    override fun observeContas(): Flow<List<Conta>> = flowOf(emptyList())
+
+    override suspend fun buscar(publicId: String): Conta? = null
+
+    override suspend fun criarComInstrumentos(contas: List<NovaConta>, agora: Instant, publicIds: List<String>): List<CadastroSalvo> =
+        emptyList()
+
+    override suspend fun salvarCadastro(edicao: ContaEditada, agora: Instant): CadastroSalvo = throw UnsupportedOperationException()
+
+    override suspend fun salvar(conta: Conta) = Unit
+
+    override suspend fun salvarTodas(contas: List<Conta>) = Unit
+
+    override suspend fun excluir(publicId: String, quando: Instant) = Unit
+
+    override suspend fun arquivar(publicId: String, quando: Instant) = Unit
+
+    override suspend fun reativar(publicId: String, quando: Instant) = Unit
 }

@@ -7,6 +7,7 @@ import java.time.Instant
 
 enum class CampoDoDetalhe {
     VALOR,
+    CONTA,
     INSTRUMENTO,
     DESTINO,
     CATEGORIA,
@@ -17,7 +18,7 @@ data class EdicaoDoLancamento(
     val publicId: String,
     val tipo: TipoLancamento,
     val valorCentavos: Long,
-    val instrumentoPublicId: String?,
+    val instrumentoPublicId: String? = null,
     val destinoPublicId: String? = null,
     val categoriaPublicId: String? = null,
     val dataHora: Instant,
@@ -26,6 +27,7 @@ data class EdicaoDoLancamento(
     val totalParcelas: Int = 1,
     val modoParcelamento: ModoParcelamento = ModoParcelamento.VALOR_TOTAL,
     val recalcularParcelas: Boolean = false,
+    val contaPublicId: String? = null,
 )
 
 sealed interface ResultadoDaEdicao {

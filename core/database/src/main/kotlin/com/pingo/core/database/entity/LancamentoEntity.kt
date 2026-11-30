@@ -15,6 +15,12 @@ import java.time.Instant
     tableName = "lancamentos",
     foreignKeys = [
         ForeignKey(
+            entity = ContaEntity::class,
+            parentColumns = ["publicId"],
+            childColumns = ["contaPublicId"],
+            onDelete = ForeignKey.NO_ACTION,
+        ),
+        ForeignKey(
             entity = InstrumentoEntity::class,
             parentColumns = ["publicId"],
             childColumns = ["instrumentoPublicId"],
@@ -52,6 +58,7 @@ import java.time.Instant
         ),
     ],
     indices = [
+        Index("contaPublicId"),
         Index("instrumentoPublicId"),
         Index("categoriaPublicId"),
         Index("faturaPublicId"),
@@ -97,4 +104,5 @@ data class LancamentoEntity(
     val estabelecimentoNormalizado: String? = null,
     val beneficio: BeneficioVoucher? = null,
     val saldoObservadoCentavos: Long? = null,
+    val contaPublicId: String? = null,
 )

@@ -6,6 +6,7 @@ import com.pingo.core.auth.SessionState
 import com.pingo.core.data.categoria.CategoriaSeeder
 import com.pingo.core.data.impl.ReconciliadorDeFaturasLocal
 import com.pingo.core.data.impl.RoomTransacaoLocal
+import com.pingo.core.data.recorrencia.MaterializarRecorrenciasUseCase
 import com.pingo.core.data.voucher.MaterializarRecargasVencidasUseCase
 import com.pingo.core.database.PingoDatabase
 import com.pingo.core.datastore.SyncStatus
@@ -46,6 +47,13 @@ class SyncEngine @Inject constructor(
         categoriaDao = database.categoriaDao(),
         clock = clock,
     )
+    private val materializadorRecorrenciasFallback = MaterializarRecorrenciasUseCase(
+        transacaoLocal = RoomTransacaoLocal(database),
+        recorrenciaDao = database.recorrenciaDao(),
+        ocorrenciaDao = database.ocorrenciaRecorrenciaDao(),
+        lancamentoDao = database.lancamentoDao(),
+        clock = clock,
+    )
     private val reconciliadorDeFaturas = ReconciliadorDeFaturasLocal(
         instrumentoDao = database.instrumentoDao(),
         configuracaoCartaoDao = database.configuracaoCartaoDao(),
@@ -74,6 +82,7 @@ class SyncEngine @Inject constructor(
             pull()
             categoriaSeeder.garantirPadroes(clock.instant())
             materializador()
+            extras.materializadorRecorrencias?.invoke() ?: materializadorRecorrenciasFallback()
             push(payload = payload, inicio = inicio)
             agendadorDeAvisos.reconciliarTodas()
 
@@ -118,6 +127,8 @@ class SyncEngine @Inject constructor(
         lancamentos = database.lancamentoDao().atualizadosDesde(desde).map { it.toChangeDto() },
         referenciasSaldoVoucher = database.referenciaSaldoVoucherDao().atualizadasDesde(desde).map { it.toChangeDto() },
         recargasProgramadasVoucher = database.recargaProgramadaVoucherDao().atualizadasDesde(desde).map { it.toChangeDto() },
+        recorrencias = database.recorrenciaDao().atualizadasDesde(desde).map { it.toChangeDto() },
+        ocorrenciasRecorrencia = database.ocorrenciaRecorrenciaDao().atualizadasDesde(desde).map { it.toChangeDto() },
     )
 
     private suspend fun aplicarAliases(aliases: List<PublicIdAliasDto>) {
@@ -143,6 +154,7 @@ class SyncEngine @Inject constructor(
                     database.faturaDao().repointarPagamento(de = duplicado.publicId, para = dono.publicId)
                     database.referenciaSaldoVoucherDao().repointarLancamento(de = duplicado.publicId, para = dono.publicId)
                     database.recargaProgramadaVoucherDao().repointarLancamento(de = duplicado.publicId, para = dono.publicId)
+                    database.ocorrenciaRecorrenciaDao().repointarLancamento(de = duplicado.publicId, para = dono.publicId)
                     database.lancamentoDao().apagar(duplicado.publicId)
                 }
             }

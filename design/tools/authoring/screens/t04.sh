@@ -51,7 +51,8 @@ inst "$HD" InstitutionAvatar; props_of "$R" '{"Bank":"Nubank"}'
 vcol "$HD" "Text" 0; HT=$R
 txt "$HT" "Nubank pessoal" Title onBackground
 txt "$HT" "Conta corrente" "Body Small" onSurfaceVariant
-txt "$AB" "Instrumentos" Overline onSurfaceVariant
+txt "$AB" "Instrumentos (opcional)" Overline onSurfaceVariant
+txt "$AB" "Você pode salvar a conta sem cartões para lançar Pix, receitas e transferências." Caption onSurfaceVariant "$WRAP"
 hrow "$AB" "Tipos" 8; TP=$R
 inst "$TP" FilterChip; props_of "$R" '{"Kind":"Toggle","Label":"Crédito","State":"Selected"}'
 inst "$TP" FilterChip; props_of "$R" '{"Kind":"Toggle","Label":"Débito","State":"Unselected"}'
@@ -93,6 +94,10 @@ inst "$TC" Radio; props_of "$R" '{"State":"Unselected","Label":"VA · Vale-alime
 inst "$TC" Radio; props_of "$R" '{"State":"Unselected","Label":"VT · Vale-transporte"}'; fillw "$R"
 
 amount_field "$AB" Filled "486,20" "Saldo inicial"
+pad_card "$AB" "Recarga programada" 16 10; RC_VOU=$R
+txt "$RC_VOU" "Recarga programada" Overline onSurfaceVariant
+txt "$RC_VOU" "1º dia útil · R\$ 800,00 · modo Automática" "Body Small" onBackground
+button "$RC_VOU" Outline Small "Gerenciar em Recorrências" false wide; link "$R" rec
 button "$AB" Primary Medium "Salvar conta" false wide; link "$R" acc dissolve 150
 
 add_screen add_error 5 "5 · Validação" "T-09.5 Cadastro — erro de validação" "Nubank pessoal"

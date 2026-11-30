@@ -45,6 +45,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     mostrarBarraInferior: Boolean = true,
     onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CONTAS) },
+    onAbrirRecorrencias: () -> Unit = {},
+    onAbrirRecorrencia: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -64,6 +66,8 @@ fun HomeScreen(
         onSelecionarAba = onSelecionarAba,
         mostrarBarraInferior = mostrarBarraInferior,
         onAbrirFaturas = onAbrirFaturas,
+        onAbrirRecorrencias = onAbrirRecorrencias,
+        onAbrirRecorrencia = onAbrirRecorrencia,
         acoesAtualizacao = AcoesAtualizacaoHome(
             onAbrir = viewModel::abrirAtualizacao,
             onFechar = viewModel::fecharAtualizacao,
@@ -90,6 +94,8 @@ fun HomeContent(
     zona: ZoneId = ZoneId.systemDefault(),
     mostrarBarraInferior: Boolean = true,
     onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CONTAS) },
+    onAbrirRecorrencias: () -> Unit = {},
+    onAbrirRecorrencia: (String) -> Unit = {},
     acoesAtualizacao: AcoesAtualizacaoHome = AcoesAtualizacaoHome(),
 ) {
     val animarTopoId = rememberNovoCapturadoNoTopo(state = state)
@@ -110,6 +116,8 @@ fun HomeContent(
                 onMesProximo = onMesProximo,
                 onSelecionarAba = onSelecionarAba,
                 onAbrirFaturas = onAbrirFaturas,
+                onAbrirRecorrencias = onAbrirRecorrencias,
+                onAbrirRecorrencia = onAbrirRecorrencia,
                 onOpenAtualizacao = acoesAtualizacao.onAbrir,
                 zona = zona,
                 animarTopoId = animarTopoId.value,
@@ -170,6 +178,8 @@ private fun CorpoDaInicio(
     onMesProximo: () -> Unit,
     onSelecionarAba: (AbaInferior) -> Unit,
     onAbrirFaturas: (String) -> Unit,
+    onAbrirRecorrencias: () -> Unit,
+    onAbrirRecorrencia: (String) -> Unit,
     onOpenAtualizacao: () -> Unit,
     zona: ZoneId,
     animarTopoId: String?,
@@ -202,6 +212,8 @@ private fun CorpoDaInicio(
             onMesProximo = onMesProximo,
             onSelecionarAba = onSelecionarAba,
             onAbrirFaturas = onAbrirFaturas,
+            onAbrirRecorrencias = onAbrirRecorrencias,
+            onAbrirRecorrencia = onAbrirRecorrencia,
             zona = zona,
             animarTopoId = animarTopoId,
             onAnimacaoConcluida = onAnimacaoConcluida,
@@ -220,6 +232,8 @@ private fun SecoesDaInicio(
     onMesProximo: () -> Unit,
     onSelecionarAba: (AbaInferior) -> Unit,
     onAbrirFaturas: (String) -> Unit,
+    onAbrirRecorrencias: () -> Unit,
+    onAbrirRecorrencia: (String) -> Unit,
     zona: ZoneId,
     animarTopoId: String?,
     onAnimacaoConcluida: () -> Unit,
@@ -247,6 +261,8 @@ private fun SecoesDaInicio(
                 state = state,
                 onSelecionarAba = onSelecionarAba,
                 onAbrirFaturas = onAbrirFaturas,
+                onAbrirRecorrencias = onAbrirRecorrencias,
+                onAbrirRecorrencia = onAbrirRecorrencia,
                 zona = zona,
                 animarTopoId = animarTopoId,
                 onAnimacaoConcluida = onAnimacaoConcluida,
@@ -262,6 +278,8 @@ private fun ConteudoAtivoDaInicio(
     state: HomeUiState,
     onSelecionarAba: (AbaInferior) -> Unit,
     onAbrirFaturas: (String) -> Unit,
+    onAbrirRecorrencias: () -> Unit,
+    onAbrirRecorrencia: (String) -> Unit,
     zona: ZoneId,
     animarTopoId: String?,
     onAnimacaoConcluida: () -> Unit,
@@ -275,6 +293,11 @@ private fun ConteudoAtivoDaInicio(
     BlocoSaldosBeneficios(
         estado = state.saldosVoucher,
         onVerContas = { onSelecionarAba(AbaInferior.CONTAS) },
+    )
+    BlocoProximasRecorrencias(
+        itens = state.proximasRecorrencias,
+        onVerTodas = onAbrirRecorrencias,
+        onAbrirRecorrencia = onAbrirRecorrencia,
     )
     TopCategorias(
         state = state,

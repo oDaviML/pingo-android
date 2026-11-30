@@ -212,6 +212,16 @@ class ConfirmadorDeAssinaturaPorCategoriaTest {
 
         override suspend fun ultimoInstrumentoUsado(instrumentos: List<String>): String? = null
 
+        override suspend fun ultimaContaUsada(contas: List<String>): String? = null
+
+        override suspend fun capturadosSemelhantesNaConta(
+            contaPublicId: String,
+            valorCentavos: Long,
+            inicio: Instant,
+            fim: Instant,
+            origem: OrigemLancamento,
+        ): List<LancamentoEntity> = emptyList()
+
         override suspend fun capturadosSemelhantes(
             instrumentoPublicId: String,
             valorCentavos: Long,

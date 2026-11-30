@@ -11,8 +11,13 @@ class ContaEditadaTest {
     }
 
     @Test
-    fun `edicao exige ao menos um instrumento`() {
-        assertFalse(edicao(instrumentos = emptyList()).valida())
+    fun `edicao corrente sem instrumento e valida`() {
+        assertTrue(edicao(tipo = TipoConta.CORRENTE, instrumentos = emptyList()).valida())
+    }
+
+    @Test
+    fun `edicao beneficio exige ao menos um instrumento`() {
+        assertFalse(edicao(tipo = TipoConta.BENEFICIO, instrumentos = emptyList()).valida())
     }
 
     @Test
@@ -45,10 +50,14 @@ class ContaEditadaTest {
         assertFalse(edicao(instrumentos = listOf(instrumento(apelido = " "))).valida())
     }
 
-    private fun edicao(apelido: String = "Nubank", instrumentos: List<InstrumentoEditado> = listOf(instrumento())) = ContaEditada(
+    private fun edicao(
+        apelido: String = "Nubank",
+        tipo: TipoConta = TipoConta.CORRENTE,
+        instrumentos: List<InstrumentoEditado> = listOf(instrumento()),
+    ) = ContaEditada(
         publicId = "conta-1",
         apelido = apelido,
-        tipo = TipoConta.CORRENTE,
+        tipo = tipo,
         instrumentos = instrumentos,
     )
 

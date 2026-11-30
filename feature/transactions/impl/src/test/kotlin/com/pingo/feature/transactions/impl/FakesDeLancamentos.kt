@@ -40,6 +40,11 @@ class FakeLancamentoRepository(iniciais: List<Lancamento> = emptyList()) : Lanca
         .maxByOrNull { it.dataHora }
         ?.instrumentoPublicId
 
+    override suspend fun ultimaContaUsada(contas: List<String>): String? = todos.value
+        .filter { it.excluidoEm == null && it.contaPublicId in contas }
+        .maxByOrNull { it.dataHora }
+        ?.contaPublicId
+
     override suspend fun capturadosSemelhantes(
         instrumentoPublicId: String,
         valorCentavos: Long,
@@ -49,6 +54,19 @@ class FakeLancamentoRepository(iniciais: List<Lancamento> = emptyList()) : Lanca
         lancamento.excluidoEm == null &&
             lancamento.origem == OrigemLancamento.NOTIFICACAO &&
             lancamento.instrumentoPublicId == instrumentoPublicId &&
+            lancamento.valorCentavos == valorCentavos &&
+            lancamento.dataHora in inicio..fim
+    }
+
+    override suspend fun capturadosSemelhantesNaConta(
+        contaPublicId: String,
+        valorCentavos: Long,
+        inicio: Instant,
+        fim: Instant,
+    ): List<Lancamento> = todos.value.filter { lancamento ->
+        lancamento.excluidoEm == null &&
+            lancamento.origem == OrigemLancamento.NOTIFICACAO &&
+            lancamento.contaPublicId == contaPublicId &&
             lancamento.valorCentavos == valorCentavos &&
             lancamento.dataHora in inicio..fim
     }

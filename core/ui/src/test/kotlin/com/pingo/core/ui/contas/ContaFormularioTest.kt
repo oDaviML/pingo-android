@@ -6,6 +6,7 @@ import com.pingo.core.model.InstituicaoFinanceira
 import com.pingo.core.model.Instrumento
 import com.pingo.core.model.TipoConta
 import com.pingo.core.model.TipoInstrumento
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,14 +49,41 @@ class ContaFormularioTest {
     }
 
     @Test
-    fun `remover mantem ao menos um instrumento`() {
-        val formulario = ContaFormulario.nova(InstituicaoFinanceira.NUBANK)
-            .adicionarInstrumento(TipoInstrumento.DEBITO)
-        val removido = formulario
-            .aplicar(EventoDoFormularioDeConta.RemoverInstrumento(formulario.instrumentos.last().chave))
-            .aplicar(EventoDoFormularioDeConta.RemoverInstrumento(formulario.instrumentos.first().chave))
+    fun `remover mantem ao menos um instrumento em conta beneficio e permite zero em corrente`() {
+        val beneficio = ContaFormulario.nova(InstituicaoFinanceira.CAJU)
+            .adicionarInstrumento(TipoInstrumento.VOUCHER)
+        val beneficioRestante = beneficio
+            .aplicar(EventoDoFormularioDeConta.RemoverInstrumento(beneficio.instrumentos.last().chave))
+            .aplicar(EventoDoFormularioDeConta.RemoverInstrumento(beneficio.instrumentos.first().chave))
 
-        assertEquals(listOf(TipoInstrumento.CREDITO), removido.instrumentos.map { it.tipo })
+        assertEquals(listOf(TipoInstrumento.VOUCHER), beneficioRestante.instrumentos.map { it.tipo })
+
+        val corrente = ContaFormulario.nova(InstituicaoFinanceira.NUBANK)
+        val correnteVazia = corrente
+            .aplicar(EventoDoFormularioDeConta.RemoverInstrumento(corrente.instrumentos.single().chave))
+        assertTrue(correnteVazia.instrumentos.isEmpty())
+        assertTrue(correnteVazia.valida())
+    }
+
+    @Test
+    fun `voucher aceita regra de dia util e ultimo dia util`() {
+        val formulario = ContaFormulario.nova(InstituicaoFinanceira.CAJU)
+        val chave = formulario.instrumentos.single().chave
+        val comBeneficio = formulario
+            .aplicar(EventoDoFormularioDeConta.AlterarBeneficio(chave, BeneficioVoucher.VR))
+            .aplicar(EventoDoFormularioDeConta.AlterarSaldoInicial(chave, "100,00"))
+        val diaUtil = comBeneficio
+            .aplicar(EventoDoFormularioDeConta.AlterarRegraDiaRecarga(chave, RegraDiaRecorrencia.DIA_UTIL))
+            .aplicar(EventoDoFormularioDeConta.AlterarDiaRecarga(chave, "5"))
+            .aplicar(EventoDoFormularioDeConta.AlterarValorRecarga(chave, "800,00"))
+        assertTrue(diaUtil.valida())
+        assertEquals(RegraDiaRecorrencia.DIA_UTIL, diaUtil.instrumentos.single().paraNovoInstrumento().regraDiaRecarga)
+
+        val ultimoUtil = diaUtil
+            .aplicar(EventoDoFormularioDeConta.AlterarRegraDiaRecarga(chave, RegraDiaRecorrencia.ULTIMO_DIA_UTIL))
+        assertTrue(ultimoUtil.valida())
+        assertEquals(RegraDiaRecorrencia.ULTIMO_DIA_UTIL, ultimoUtil.instrumentos.single().paraNovoInstrumento().regraDiaRecarga)
+        assertEquals(null, ultimoUtil.instrumentos.single().paraNovoInstrumento().diaRecarga)
     }
 
     @Test

@@ -160,7 +160,10 @@ class RegistrarLancamentoParceladoTest {
         )
 
         assertEquals(ResultadoLancamentoManual.Invalido(setOf(CampoDeLancamentoManual.PARCELAS)), noDebito)
-        assertEquals(ResultadoLancamentoManual.Invalido(setOf(CampoDeLancamentoManual.PARCELAS)), naReceita)
+        assertEquals(
+            ResultadoLancamentoManual.Invalido(setOf(CampoDeLancamentoManual.INSTRUMENTO, CampoDeLancamentoManual.PARCELAS)),
+            naReceita,
+        )
     }
 
     @Test

@@ -10,6 +10,8 @@ import com.pingo.core.model.TipoInstrumento
 import com.pingo.core.model.apelidoValido
 import com.pingo.core.model.diaDoMesInformado
 import com.pingo.core.model.reaisParaCentavos
+import com.pingo.core.model.recorrencia.CalculadoraDeDataRecorrencia
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 import com.pingo.core.model.ultimosDigitosValidos
 import java.util.UUID
 
@@ -25,6 +27,7 @@ data class InstrumentoFormulario(
     val beneficio: BeneficioVoucher? = null,
     val saldoInicial: String = "",
     val diaRecarga: String = "",
+    val regraDiaRecarga: RegraDiaRecorrencia = RegraDiaRecorrencia.DIA_FIXO,
     val valorRecarga: String = "",
     val arquivado: Boolean = false,
 ) {
@@ -38,7 +41,13 @@ data class InstrumentoFormulario(
 
     fun saldoValido(): Boolean = reaisParaCentavos(saldoInicial) != null
 
-    fun diaRecargaValido(): Boolean = diaRecarga.isBlank() || diaDoMesInformado(diaRecarga.toIntOrNull())
+    fun diaRecargaValido(): Boolean = when (regraDiaRecarga) {
+        RegraDiaRecorrencia.ULTIMO_DIA_UTIL -> true
+        RegraDiaRecorrencia.DIA_UTIL ->
+            diaRecarga.isBlank() ||
+                diaRecarga.toIntOrNull() in CalculadoraDeDataRecorrencia.MIN_DIA_UTIL..CalculadoraDeDataRecorrencia.MAX_DIA_UTIL
+        RegraDiaRecorrencia.DIA_FIXO -> diaRecarga.isBlank() || diaDoMesInformado(diaRecarga.toIntOrNull())
+    }
 
     fun valorRecargaValido(): Boolean = valorRecarga.isBlank() || (reaisParaCentavos(valorRecarga)?.let { it > 0 } == true)
 
@@ -56,7 +65,8 @@ data class InstrumentoFormulario(
         vencimentoDia = inteiroDoCredito(vencimentoDia),
         beneficio = beneficio.takeIf { tipo == TipoInstrumento.VOUCHER },
         saldoCentavos = centavosDoVoucher(saldoInicial),
-        diaRecarga = inteiroDoVoucher(diaRecarga),
+        diaRecarga = diaRecargaResolvido(),
+        regraDiaRecarga = regraDiaRecargaResolvida(),
         valorRecargaCentavos = centavosDoVoucher(valorRecarga),
     )
 
@@ -69,7 +79,8 @@ data class InstrumentoFormulario(
         vencimentoDia = inteiroDoCredito(vencimentoDia),
         beneficio = beneficio.takeIf { tipo == TipoInstrumento.VOUCHER },
         saldoCentavos = centavosDoVoucher(saldoInicial),
-        diaRecarga = inteiroDoVoucher(diaRecarga),
+        diaRecarga = diaRecargaResolvido(),
+        regraDiaRecarga = regraDiaRecargaResolvida(),
         valorRecargaCentavos = centavosDoVoucher(valorRecarga),
     )
 
@@ -77,14 +88,32 @@ data class InstrumentoFormulario(
 
     private fun inteiroDoCredito(texto: String): Int? = texto.takeIf { tipo == TipoInstrumento.CREDITO }?.toIntOrNull()
 
-    private fun inteiroDoVoucher(texto: String): Int? = texto.takeIf { tipo == TipoInstrumento.VOUCHER && it.isNotBlank() }?.toIntOrNull()
+    private fun diaRecargaResolvido(): Int? =
+        if (tipo != TipoInstrumento.VOUCHER || regraDiaRecarga == RegraDiaRecorrencia.ULTIMO_DIA_UTIL) {
+            null
+        } else {
+            diaRecarga.takeIf { it.isNotBlank() }?.toIntOrNull()
+        }
+
+    private fun regraDiaRecargaResolvida(): RegraDiaRecorrencia? = if (tipo != TipoInstrumento.VOUCHER || valorRecarga.isBlank()) {
+        null
+    } else {
+        regraDiaRecarga
+    }
 
     private fun centavosDoVoucher(texto: String): Long? = texto.takeIf { tipo == TipoInstrumento.VOUCHER }?.let(::reaisParaCentavos)
 
-    private fun recargaVazia(): Boolean = diaRecarga.isBlank() && valorRecarga.isBlank()
+    private fun recargaVazia(): Boolean = regraDiaRecarga == RegraDiaRecorrencia.DIA_FIXO && diaRecarga.isBlank() && valorRecarga.isBlank()
 
-    private fun recargaCompleta(): Boolean =
-        diaDoMesInformado(diaRecarga.toIntOrNull()) && valorRecarga.isNotBlank() && valorRecargaValido()
+    private fun recargaCompleta(): Boolean {
+        val diaPreenchido = when (regraDiaRecarga) {
+            RegraDiaRecorrencia.ULTIMO_DIA_UTIL -> true
+            RegraDiaRecorrencia.DIA_UTIL ->
+                diaRecarga.toIntOrNull() in CalculadoraDeDataRecorrencia.MIN_DIA_UTIL..CalculadoraDeDataRecorrencia.MAX_DIA_UTIL
+            RegraDiaRecorrencia.DIA_FIXO -> diaDoMesInformado(diaRecarga.toIntOrNull())
+        }
+        return diaPreenchido && valorRecarga.isNotBlank() && valorRecargaValido()
+    }
 
     companion object {
         fun novo(tipo: TipoInstrumento, chave: String = UUID.randomUUID().toString()): InstrumentoFormulario =
@@ -101,6 +130,7 @@ data class InstrumentoFormulario(
             beneficio = instrumento.beneficio,
             saldoInicial = instrumento.saldoCentavos?.let(::centavosParaTexto).orEmpty(),
             diaRecarga = instrumento.diaRecarga?.toString().orEmpty(),
+            regraDiaRecarga = instrumento.regraDiaRecarga ?: RegraDiaRecorrencia.DIA_FIXO,
             valorRecarga = instrumento.valorRecargaCentavos?.let(::centavosParaTexto).orEmpty(),
             arquivado = instrumento.arquivado,
         )

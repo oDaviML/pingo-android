@@ -291,3 +291,13 @@ settings_row() {
   fillw "$r"
   R=$r
 }
+
+rec_row() {
+  local parent="$1" type="$2" mode="$3" title="$4" detail="$5" amt="$6" cat="$7"
+  inst "$parent" RecurrenceRow
+  local r=$R
+  props_of "$r" "$(jq -cn --arg t "$type" --arg m "$mode" '{Type:$t, Mode:$m}')"
+  props_of "$r" "$(jq -cn --arg a "$title" --arg b "$detail" --arg c "$amt" --arg k "CategoryAvatar/Category=$cat" '{Title:$a, Detail:$b, Amount:$c, Category:{"@ref":$k}}')"
+  fillw "$r"
+  R=$r
+}

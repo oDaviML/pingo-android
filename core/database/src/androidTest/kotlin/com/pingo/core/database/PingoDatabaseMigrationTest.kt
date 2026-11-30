@@ -177,6 +177,7 @@ class PingoDatabaseMigrationTest {
             PingoMigrations.MIGRACAO_3_4,
             PingoMigrations.MIGRACAO_4_5,
             PingoMigrations.MIGRACAO_5_6,
+            PingoMigrations.MIGRACAO_6_7,
         )
 
         migrado
@@ -282,6 +283,59 @@ class PingoDatabaseMigrationTest {
             ) VALUES (
                 'rec-1', 'inst-voucher', 'VA', 21123, 21127,
                 60000, 'PENDENTE', NULL, 1762788000000, 1762788000000, NULL
+            )
+            """.trimIndent(),
+        )
+
+        migrado.close()
+    }
+
+    @Test
+    fun migracaoDaVersao6Para7FazBackfillDeContaECriaRecorrencias() {
+        helper.createDatabase(DATABASE_NAME, 6).use { database ->
+            database.execSQL(INSERCAO_NA_VERSAO_4_CONTA)
+            database.execSQL(INSERCAO_NA_VERSAO_5_VOUCHER)
+            database.execSQL(INSERCAO_NA_VERSAO_5_CARTAO_INCOMPLETO)
+            database.execSQL(INSERCAO_NA_VERSAO_5_ASSINATURA_LEGADA)
+            database.execSQL(INSERCAO_NA_VERSAO_5_LANCAMENTO_COM_ASSINATURA)
+        }
+
+        val migrado = helper.runMigrationsAndValidate(
+            DATABASE_NAME,
+            7,
+            true,
+            PingoMigrations.MIGRACAO_6_7,
+        )
+
+        migrado
+            .query("SELECT publicId, contaPublicId, instrumentoPublicId FROM lancamentos WHERE publicId = 'lanc-legado-sub'")
+            .use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("conta-1", cursor.getString(1))
+                assertEquals("inst-credito-incompleto", cursor.getString(2))
+            }
+
+        migrado.execSQL(
+            """
+            INSERT INTO recorrencias (
+                publicId, descricao, descricaoNormalizada, tipo, valorPrevistoCentavos,
+                contaPublicId, instrumentoPublicId, categoriaPublicId, regraDia, diaReferencia,
+                modo, ativa, dataInicio, dataFim, criadoEm, atualizadoEm, excluidoEm
+            ) VALUES (
+                'rec-teste', 'Salário', 'salario', 'RECEITA', 520000,
+                'conta-1', NULL, NULL, 'DIA_UTIL', 5,
+                'AUTOMATICA', 1, 21123, NULL, 1762788000000, 1762788000000, NULL
+            )
+            """.trimIndent(),
+        )
+        migrado.execSQL(
+            """
+            INSERT INTO ocorrencias_recorrencia (
+                publicId, recorrenciaPublicId, competenciaMes, dataPrevista,
+                valorPrevistoCentavos, status, lancamentoPublicId, criadoEm, atualizadoEm, excluidoEm
+            ) VALUES (
+                'oc-teste', 'rec-teste', 21123, 21129,
+                520000, 'PENDENTE', NULL, 1762788000000, 1762788000000, NULL
             )
             """.trimIndent(),
         )

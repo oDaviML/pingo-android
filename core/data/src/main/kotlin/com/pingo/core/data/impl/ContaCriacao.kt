@@ -34,6 +34,7 @@ private fun NovoInstrumento.criar(contaPublicId: String, agora: Instant): Instru
     beneficio = beneficio,
     saldoCentavos = saldoCentavos,
     diaRecarga = diaRecarga,
+    regraDiaRecarga = regraDiaRecarga,
     valorRecargaCentavos = valorRecargaCentavos,
     criadoEm = agora,
     atualizadoEm = agora,

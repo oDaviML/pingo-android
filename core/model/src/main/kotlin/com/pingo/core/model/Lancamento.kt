@@ -6,6 +6,7 @@ import java.time.Instant
 @Immutable
 data class Lancamento(
     val publicId: String,
+    val contaPublicId: String? = null,
     val instrumentoPublicId: String? = null,
     val categoriaPublicId: String? = null,
     val faturaPublicId: String? = null,

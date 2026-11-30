@@ -14,6 +14,8 @@ import com.pingo.core.model.MotivoPendencia
 import com.pingo.core.model.OrigemLancamento
 import com.pingo.core.model.TipoInstrumento
 import com.pingo.core.model.diaDoMesInformado
+import com.pingo.core.model.recorrencia.CalculadoraDeDataRecorrencia
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 import com.pingo.core.model.voucher.BeneficioCajuMapper
 import com.pingo.core.model.voucher.DepositoVoucherCapturado
 import com.pingo.core.model.voucher.MotivoRevisaoRecarga
@@ -257,12 +259,19 @@ class ReconciliadorVoucherCapturaImpl @Inject constructor(
         existentes: List<RecargaProgramadaVoucherEntity>,
     ): OcorrenciaPrevista? {
         val dia = instrumento.diaRecarga
+        val regra = instrumento.regraDiaRecarga
+        val diaValido = when (regra) {
+            RegraDiaRecorrencia.ULTIMO_DIA_UTIL -> true
+            RegraDiaRecorrencia.DIA_UTIL ->
+                dia in CalculadoraDeDataRecorrencia.MIN_DIA_UTIL..CalculadoraDeDataRecorrencia.MAX_DIA_UTIL
+            RegraDiaRecorrencia.DIA_FIXO, null -> diaDoMesInformado(dia)
+        }
         val valor = instrumento.valorRecargaCentavos
-        val podeGerar = diaDoMesInformado(dia) && (valor ?: 0L) > 0L && existentes.none { it.competenciaMes == competenciaMes }
-        if (!podeGerar || dia == null || valor == null) {
+        val podeGerar = diaValido && (valor ?: 0L) > 0L && existentes.none { it.competenciaMes == competenciaMes }
+        if (!podeGerar || valor == null) {
             return null
         }
-        val dataPrevista = ReconciliadorDeRecarga.dataPrevistaNoMes(YearMonth.from(competenciaMes), dia)
+        val dataPrevista = ReconciliadorDeRecarga.dataPrevistaNoMes(YearMonth.from(competenciaMes), dia, regra)
         val criadoLocal = ZonedDateTime.ofInstant(instrumento.criadoEm, ReconciliadorDeRecarga.ZONA_SAO_PAULO).toLocalDate()
         return OcorrenciaPrevista(
             instrumentoPublicId = instrumento.publicId,

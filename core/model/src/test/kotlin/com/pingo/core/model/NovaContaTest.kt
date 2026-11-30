@@ -48,8 +48,13 @@ class NovaContaTest {
     }
 
     @Test
-    fun `conta sem instrumentos e invalida`() {
-        assertFalse(novaConta(instrumentos = emptyList()).valida())
+    fun `conta corrente sem instrumentos e valida`() {
+        assertTrue(novaConta(tipo = TipoConta.CORRENTE, instrumentos = emptyList()).valida())
+    }
+
+    @Test
+    fun `conta beneficio sem instrumentos e invalida`() {
+        assertFalse(novaConta(tipo = TipoConta.BENEFICIO, instrumentos = emptyList()).valida())
     }
 
     @Test
@@ -88,11 +93,12 @@ class NovaContaTest {
 
     private fun novaConta(
         apelido: String = "Nubank",
+        tipo: TipoConta = TipoConta.CORRENTE,
         instrumentos: List<NovoInstrumento> = listOf(novoInstrumento(TipoInstrumento.CREDITO)),
     ) = NovaConta(
         instituicao = InstituicaoFinanceira.NUBANK,
         apelido = apelido,
-        tipo = TipoConta.CORRENTE,
+        tipo = tipo,
         instrumentos = instrumentos,
     )
 

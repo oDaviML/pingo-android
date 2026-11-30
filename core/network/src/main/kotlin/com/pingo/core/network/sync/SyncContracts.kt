@@ -21,6 +21,8 @@ data class PushChangesPayload(
     val configuracoesCartao: List<ConfiguracaoCartaoChangeDto> = emptyList(),
     val referenciasSaldoVoucher: List<ReferenciaSaldoVoucherChangeDto> = emptyList(),
     val recargasProgramadasVoucher: List<RecargaProgramadaVoucherChangeDto> = emptyList(),
+    val recorrencias: List<RecorrenciaChangeDto> = emptyList(),
+    val ocorrenciasRecorrencia: List<OcorrenciaRecorrenciaChangeDto> = emptyList(),
 ) {
     val isEmpty: Boolean
         get() = contas.isEmpty() &&
@@ -32,7 +34,9 @@ data class PushChangesPayload(
             faturas.isEmpty() &&
             lancamentos.isEmpty() &&
             referenciasSaldoVoucher.isEmpty() &&
-            recargasProgramadasVoucher.isEmpty()
+            recargasProgramadasVoucher.isEmpty() &&
+            recorrencias.isEmpty() &&
+            ocorrenciasRecorrencia.isEmpty()
 }
 
 @Serializable
@@ -58,6 +62,7 @@ data class InstrumentoChangeDto(
     val beneficio: String? = null,
     val saldo: Double? = null,
     val diaRecarga: Int? = null,
+    val regraDiaRecarga: String? = null,
     val valorRecarga: Double? = null,
     val limiteCredito: Double? = null,
     val arquivadoPorCascata: Boolean? = null,
@@ -148,6 +153,7 @@ data class FaturaChangeDto(
 @Serializable
 data class LancamentoChangeDto(
     val publicId: String,
+    val contaPublicId: String? = null,
     val instrumentoPublicId: String? = null,
     val categoriaPublicId: String? = null,
     val faturaPublicId: String? = null,
@@ -190,6 +196,8 @@ data class PushChangesResult(
     val configuracoesCartao: Int = 0,
     val referenciasSaldoVoucher: Int = 0,
     val recargasProgramadasVoucher: Int = 0,
+    val recorrencias: Int = 0,
+    val ocorrenciasRecorrencia: Int = 0,
 )
 
 @Serializable
@@ -209,6 +217,8 @@ data class PullChangesResult(
     val configuracoesCartao: List<ConfiguracaoCartaoSnapshotDto> = emptyList(),
     val referenciasSaldoVoucher: List<ReferenciaSaldoVoucherSnapshotDto> = emptyList(),
     val recargasProgramadasVoucher: List<RecargaProgramadaVoucherSnapshotDto> = emptyList(),
+    val recorrencias: List<RecorrenciaSnapshotDto> = emptyList(),
+    val ocorrenciasRecorrencia: List<OcorrenciaRecorrenciaSnapshotDto> = emptyList(),
 )
 
 @Serializable
@@ -236,6 +246,7 @@ data class InstrumentoSnapshotDto(
     val beneficio: CampoPresenca<String> = CampoPresenca.ausente(),
     val saldo: CampoPresenca<Double> = CampoPresenca.ausente(),
     val diaRecarga: CampoPresenca<Int> = CampoPresenca.ausente(),
+    val regraDiaRecarga: CampoPresenca<String> = CampoPresenca.ausente(),
     val valorRecarga: CampoPresenca<Double> = CampoPresenca.ausente(),
     val limiteCredito: CampoPresenca<Double> = CampoPresenca.ausente(),
     val arquivadoPorCascata: CampoPresenca<Boolean> = CampoPresenca.ausente(),
@@ -342,6 +353,7 @@ data class FaturaSnapshotDto(
 @Serializable
 data class LancamentoSnapshotDto(
     val publicId: String,
+    val contaPublicId: String? = null,
     val instrumentoPublicId: String? = null,
     val categoriaPublicId: String? = null,
     val faturaPublicId: String? = null,
@@ -370,4 +382,70 @@ data class LancamentoSnapshotDto(
     val estabelecimentoNormalizado: CampoPresenca<String> = CampoPresenca.ausente(),
     val beneficio: CampoPresenca<String> = CampoPresenca.ausente(),
     val saldoObservadoCentavos: CampoPresenca<Long> = CampoPresenca.ausente(),
+)
+
+@Serializable
+data class RecorrenciaChangeDto(
+    val publicId: String,
+    val descricao: String,
+    val descricaoNormalizada: String,
+    val tipo: String,
+    val valorPrevistoCentavos: Long,
+    val contaPublicId: String,
+    val instrumentoPublicId: String? = null,
+    val categoriaPublicId: String? = null,
+    val regraDia: String,
+    val diaReferencia: Int? = null,
+    val modo: String,
+    val ativa: Boolean = true,
+    val dataInicio: String,
+    val dataFim: String? = null,
+    val excluidoEm: String? = null,
+)
+
+@Serializable
+data class OcorrenciaRecorrenciaChangeDto(
+    val publicId: String,
+    val recorrenciaPublicId: String,
+    val competenciaMes: String,
+    val dataPrevista: String,
+    val valorPrevistoCentavos: Long,
+    val status: String,
+    val lancamentoPublicId: String? = null,
+    val excluidoEm: String? = null,
+)
+
+@Serializable
+data class RecorrenciaSnapshotDto(
+    val publicId: String,
+    val descricao: String,
+    val descricaoNormalizada: String,
+    val tipo: String,
+    val valorPrevistoCentavos: Long,
+    val contaPublicId: String,
+    val instrumentoPublicId: String? = null,
+    val categoriaPublicId: String? = null,
+    val regraDia: String,
+    val diaReferencia: Int? = null,
+    val modo: String,
+    val ativa: Boolean,
+    val dataInicio: String,
+    val dataFim: String? = null,
+    val criadoEm: String,
+    val atualizadoEm: String,
+    val excluidoEm: String? = null,
+)
+
+@Serializable
+data class OcorrenciaRecorrenciaSnapshotDto(
+    val publicId: String,
+    val recorrenciaPublicId: String,
+    val competenciaMes: String,
+    val dataPrevista: String,
+    val valorPrevistoCentavos: Long,
+    val status: String,
+    val lancamentoPublicId: String? = null,
+    val criadoEm: String,
+    val atualizadoEm: String,
+    val excluidoEm: String? = null,
 )

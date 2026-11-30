@@ -11,7 +11,9 @@ import com.pingo.core.database.dao.FaturaDao
 import com.pingo.core.database.dao.GestaoDeCategoriasDao
 import com.pingo.core.database.dao.InstrumentoDao
 import com.pingo.core.database.dao.LancamentoDao
+import com.pingo.core.database.dao.OcorrenciaRecorrenciaDao
 import com.pingo.core.database.dao.RecargaProgramadaVoucherDao
+import com.pingo.core.database.dao.RecorrenciaDao
 import com.pingo.core.database.dao.ReferenciaSaldoVoucherDao
 import com.pingo.core.database.dao.RegraCategoriaDao
 import com.pingo.core.database.dao.RegraParserDao
@@ -23,7 +25,9 @@ import com.pingo.core.database.entity.ContaEntity
 import com.pingo.core.database.entity.FaturaEntity
 import com.pingo.core.database.entity.InstrumentoEntity
 import com.pingo.core.database.entity.LancamentoEntity
+import com.pingo.core.database.entity.OcorrenciaRecorrenciaEntity
 import com.pingo.core.database.entity.RecargaProgramadaVoucherEntity
+import com.pingo.core.database.entity.RecorrenciaEntity
 import com.pingo.core.database.entity.ReferenciaSaldoVoucherEntity
 import com.pingo.core.database.entity.RegraCategoriaEntity
 import com.pingo.core.database.entity.RegraParserEntity
@@ -43,8 +47,10 @@ import com.pingo.core.database.entity.UsuarioEntity
         RegraParserEntity::class,
         ReferenciaSaldoVoucherEntity::class,
         RecargaProgramadaVoucherEntity::class,
+        RecorrenciaEntity::class,
+        OcorrenciaRecorrenciaEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @TypeConverters(PingoTypeConverters::class)
@@ -75,8 +81,12 @@ abstract class PingoDatabase : RoomDatabase() {
 
     abstract fun gestaoDeCategoriasDao(): GestaoDeCategoriasDao
 
+    abstract fun recorrenciaDao(): RecorrenciaDao
+
+    abstract fun ocorrenciaRecorrenciaDao(): OcorrenciaRecorrenciaDao
+
     companion object {
         const val NAME = "pingo.db"
-        const val VERSION = 6
+        const val VERSION = 7
     }
 }

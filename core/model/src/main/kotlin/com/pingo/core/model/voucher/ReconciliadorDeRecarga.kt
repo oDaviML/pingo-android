@@ -4,6 +4,8 @@ import com.pingo.core.model.BeneficioVoucher
 import com.pingo.core.model.Instrumento
 import com.pingo.core.model.TipoInstrumento
 import com.pingo.core.model.diaDoMesInformado
+import com.pingo.core.model.recorrencia.CalculadoraDeDataRecorrencia
+import com.pingo.core.model.recorrencia.RegraDiaRecorrencia
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -12,7 +14,12 @@ import java.time.ZonedDateTime
 object ReconciliadorDeRecarga {
     val ZONA_SAO_PAULO: ZoneId = ZoneId.of("America/Sao_Paulo")
 
-    fun dataPrevistaNoMes(mes: YearMonth, diaRecarga: Int): LocalDate = mes.atDay(minOf(diaRecarga, mes.lengthOfMonth()))
+    fun dataPrevistaNoMes(mes: YearMonth, diaRecarga: Int?, regra: RegraDiaRecorrencia? = null): LocalDate {
+        val regraEfetiva = regra ?: RegraDiaRecorrencia.DIA_FIXO
+        return CalculadoraDeDataRecorrencia.dataNoMes(mes, regraEfetiva, diaRecarga)
+    }
+
+    fun dataPrevistaNoMes(mes: YearMonth, diaRecarga: Int): LocalDate = dataPrevistaNoMes(mes, diaRecarga, null)
 
     fun gerarOcorrenciasDevidas(
         instrumento: Instrumento,
@@ -59,12 +66,20 @@ object ReconciliadorDeRecarga {
         )
     }
 
-    private fun instrumentoElegivelParaRecarga(instrumento: Instrumento): Boolean = instrumento.tipo == TipoInstrumento.VOUCHER &&
-        !instrumento.arquivado &&
-        instrumento.excluidoEm == null &&
-        instrumento.beneficio != null &&
-        diaDoMesInformado(instrumento.diaRecarga) &&
-        (instrumento.valorRecargaCentavos ?: 0L) > 0L
+    private fun instrumentoElegivelParaRecarga(instrumento: Instrumento): Boolean {
+        val diaValido = when (instrumento.regraDiaRecarga) {
+            RegraDiaRecorrencia.ULTIMO_DIA_UTIL -> true
+            RegraDiaRecorrencia.DIA_UTIL ->
+                instrumento.diaRecarga in CalculadoraDeDataRecorrencia.MIN_DIA_UTIL..CalculadoraDeDataRecorrencia.MAX_DIA_UTIL
+            RegraDiaRecorrencia.DIA_FIXO, null -> diaDoMesInformado(instrumento.diaRecarga)
+        }
+        return instrumento.tipo == TipoInstrumento.VOUCHER &&
+            !instrumento.arquivado &&
+            instrumento.excluidoEm == null &&
+            instrumento.beneficio != null &&
+            diaValido &&
+            (instrumento.valorRecargaCentavos ?: 0L) > 0L
+    }
 
     private fun gerarNoIntervalo(
         instrumento: Instrumento,
@@ -72,7 +87,8 @@ object ReconciliadorDeRecarga {
         hoje: LocalDate,
         competenciasExistentes: Set<LocalDate>,
     ): List<OcorrenciaPrevista> {
-        val dia = requireNotNull(instrumento.diaRecarga)
+        val dia = instrumento.diaRecarga
+        val regra = instrumento.regraDiaRecarga
         val beneficio = requireNotNull(instrumento.beneficio)
         val valor = requireNotNull(instrumento.valorRecargaCentavos)
         val resultado = mutableListOf<OcorrenciaPrevista>()
@@ -81,7 +97,7 @@ object ReconciliadorDeRecarga {
 
         while (!mesAtual.isAfter(mesFinal)) {
             val competencia = mesAtual.atDay(1)
-            val dataPrevista = dataPrevistaNoMes(mesAtual, dia)
+            val dataPrevista = dataPrevistaNoMes(mesAtual, dia, regra)
             if (!dataPrevista.isBefore(desdeDataInclusiva) && !dataPrevista.isAfter(hoje) && competencia !in competenciasExistentes) {
                 resultado.add(
                     OcorrenciaPrevista(

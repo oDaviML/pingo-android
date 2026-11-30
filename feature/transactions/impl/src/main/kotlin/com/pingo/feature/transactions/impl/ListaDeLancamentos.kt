@@ -51,13 +51,13 @@ internal object ListaDeLancamentos {
                 rotulo = RotuloDeDia.de(data, hoje),
                 totalCentavos = doDia.sumOf(::valorComSinal),
                 itens = doDia.map { lancamento ->
+                    val instrumento = lancamento.instrumentoPublicId?.let(instrumentosPorId::get)
+                    val contaId = lancamento.contaPublicId ?: instrumento?.contaPublicId
                     LancamentoDaLista(
                         lancamento = lancamento,
                         categoria = lancamento.categoriaPublicId?.let(categoriasPorId::get),
-                        instrumento = lancamento.instrumentoPublicId?.let(instrumentosPorId::get),
-                        conta = lancamento.instrumentoPublicId
-                            ?.let(instrumentosPorId::get)
-                            ?.let { instrumento -> contasPorId[instrumento.contaPublicId] },
+                        instrumento = instrumento,
+                        conta = contaId?.let(contasPorId::get),
                     )
                 },
             )
@@ -84,12 +84,15 @@ internal object ListaDeLancamentos {
     private fun combinaTipo(lancamento: Lancamento, tipo: TipoLancamento?): Boolean = tipo == null || lancamento.tipo == tipo
 
     private fun combinaVinculo(lancamento: Lancamento, vinculo: VinculoFiltro?, instrumentosPorId: Map<String, Instrumento>): Boolean {
-        val instrumento = lancamento.instrumentoPublicId?.let(instrumentosPorId::get) ?: return vinculo == null
+        if (vinculo == null) {
+            return true
+        }
+        val instrumento = lancamento.instrumentoPublicId?.let(instrumentosPorId::get)
+        val contaId = lancamento.contaPublicId ?: instrumento?.contaPublicId
 
         return when (vinculo) {
-            null -> true
-            is VinculoFiltro.Instrumento -> instrumento.publicId == vinculo.publicId
-            is VinculoFiltro.Conta -> instrumento.contaPublicId == vinculo.publicId
+            is VinculoFiltro.Instrumento -> instrumento?.publicId == vinculo.publicId
+            is VinculoFiltro.Conta -> contaId == vinculo.publicId
         }
     }
 

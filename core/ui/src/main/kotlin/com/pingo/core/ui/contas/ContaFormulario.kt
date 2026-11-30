@@ -23,9 +23,14 @@ data class ContaFormulario(
 
     fun apelidoValido(): Boolean = apelidoValido(apelido)
 
-    fun valida(): Boolean = apelidoValido() && instrumentos.isNotEmpty() && instrumentos.all(InstrumentoFormulario::valido)
+    fun valida(): Boolean = apelidoValido() &&
+        (tipoConta == TipoConta.CORRENTE || instrumentos.isNotEmpty()) &&
+        instrumentos.all(InstrumentoFormulario::valido)
 
-    fun podeRemoverInstrumento(): Boolean = instrumentos.size > 1
+    fun podeRemoverInstrumento(): Boolean = when (tipoConta) {
+        TipoConta.CORRENTE -> instrumentos.isNotEmpty()
+        TipoConta.BENEFICIO -> instrumentos.size > 1
+    }
 
     fun adicionarInstrumento(tipo: TipoInstrumento): ContaFormulario = copy(instrumentos = instrumentos + InstrumentoFormulario.novo(tipo))
 
