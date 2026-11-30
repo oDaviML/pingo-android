@@ -67,4 +67,34 @@ class NotificacoesDeRevisaoTest {
         assertEquals("Confirmar", NotificacoesDeRevisao.ACAO_CONFIRMAR_LABEL)
         assertEquals("Corrigir", NotificacoesDeRevisao.ACAO_CORRIGIR_LABEL)
     }
+
+    @Test
+    fun `publicIdDe prioriza extra preenchido sobre uri`() {
+        val resultado = NotificacoesDeRevisao.publicIdDe(
+            extraPublicId = "  lanc-extra  ",
+            uri = "pingo://detalhe/lanc-uri",
+        )
+
+        assertEquals("lanc-extra", resultado)
+    }
+
+    @Test
+    fun `publicIdDe usa uri quando extra esta ausente ou em branco`() {
+        assertEquals(
+            "lanc-123",
+            NotificacoesDeRevisao.publicIdDe(extraPublicId = null, uri = "pingo://detalhe/lanc-123"),
+        )
+        assertEquals(
+            "lanc-456",
+            NotificacoesDeRevisao.publicIdDe(extraPublicId = "   ", uri = "pingo://detalhe/lanc-456?origem=notif#topo"),
+        )
+    }
+
+    @Test
+    fun `publicIdDe rejeita extra em branco e uris invalidas`() {
+        assertNull(NotificacoesDeRevisao.publicIdDe(extraPublicId = " ", uri = null))
+        assertNull(NotificacoesDeRevisao.publicIdDe(extraPublicId = null, uri = "https://pingo.app/detalhe/lanc-1"))
+        assertNull(NotificacoesDeRevisao.publicIdDe(extraPublicId = null, uri = "pingo://detalhe/"))
+        assertNull(NotificacoesDeRevisao.publicIdDe(extraPublicId = null, uri = "pingo://detalhe/a/b"))
+    }
 }

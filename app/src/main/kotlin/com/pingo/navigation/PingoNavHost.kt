@@ -1,8 +1,5 @@
 package com.pingo.navigation
 
-import android.app.Activity
-import android.content.Intent
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,9 +11,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -26,13 +20,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
 import com.pingo.core.auth.SessionState
 import com.pingo.core.designsystem.component.AbaInferior
 import com.pingo.core.designsystem.component.PingoBottomBar
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.designsystem.theme.rememberReducedMotion
-import com.pingo.core.notifications.NotificacoesDeRevisao
 import com.pingo.feature.accounts.api.AccountsRoute
 import com.pingo.feature.accounts.impl.AccountsScreen
 import com.pingo.feature.accounts.impl.ContaFormScreen
@@ -56,16 +48,16 @@ import com.pingo.feature.transactions.impl.NovoLancamentoScreen
 import com.pingo.feature.transactions.impl.TransactionsScreen
 
 @Composable
-fun PingoNavHost(session: SessionState, destinoInicial: DestinoInicial?, onConsentAccepted: () -> Unit) {
+fun PingoNavHost(
+    session: SessionState,
+    destinoInicial: DestinoInicial?,
+    onConsentAccepted: () -> Unit,
+    pedidoDeDetalhe: PedidoDeDetalhe? = null,
+    onPedidoDeDetalheConsumido: (Long) -> Unit = {},
+) {
     if (session == SessionState.Loading || destinoInicial == null) {
         LoadingScreen()
         return
-    }
-
-    val activity = LocalActivity.current
-    val intencao = activity?.intent
-    if (intencao?.hasExtra(NotificacoesDeRevisao.EXTRA_PUBLIC_ID) == true) {
-        intencao.removeFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     val navController = rememberNavController()
@@ -75,10 +67,11 @@ fun PingoNavHost(session: SessionState, destinoInicial: DestinoInicial?, onConse
         destinoInicial = destinoInicial,
         onConsentAccepted = onConsentAccepted,
     )
-    ContextoInicial(
-        activity = activity,
+    AbrirDetalhePendente(
+        pedido = pedidoDeDetalhe,
         destinoInicial = destinoInicial,
         navController = navController,
+        onConsumido = onPedidoDeDetalheConsumido,
     )
 }
 
@@ -120,22 +113,32 @@ private fun NavegacaoComBarraInferior(navController: NavHostController, destinoI
 }
 
 @Composable
-private fun ContextoInicial(activity: Activity?, destinoInicial: DestinoInicial, navController: NavHostController) {
-    var tratado by rememberSaveable { mutableStateOf(false) }
-
-    LaunchedEffect(navController, destinoInicial) {
-        val intencao = activity?.intent
-        if (tratado || destinoInicial != DestinoInicial.HOME || intencao == null) {
+private fun AbrirDetalhePendente(
+    pedido: PedidoDeDetalhe?,
+    destinoInicial: DestinoInicial,
+    navController: NavHostController,
+    onConsumido: (Long) -> Unit,
+) {
+    LaunchedEffect(pedido, destinoInicial, navController) {
+        if (pedido == null || destinoInicial != DestinoInicial.HOME) {
             return@LaunchedEffect
         }
 
-        tratado = true
-        val publicId = intencao.getStringExtra(NotificacoesDeRevisao.EXTRA_PUBLIC_ID)
-        if (publicId != null) {
-            navController.navigate(TransactionsRoute.detalhe(publicId))
-        } else {
-            navController.handleDeepLink(intencao)
+        val entradaAtual = navController.currentBackStackEntry
+        val rotaAtual = entradaAtual?.destination?.route
+        val publicIdAtual = entradaAtual?.arguments?.getString(TransactionsRoute.ARG_PUBLIC_ID)
+
+        if (!(rotaAtual == TransactionsRoute.DETALHE_ROUTE && publicIdAtual == pedido.publicId)) {
+            val rotaDestino = TransactionsRoute.detalhe(pedido.publicId)
+            if (rotaAtual == TransactionsRoute.DETALHE_ROUTE) {
+                navController.navigate(rotaDestino) {
+                    popUpTo(TransactionsRoute.DETALHE_ROUTE) { inclusive = true }
+                }
+            } else {
+                navController.navigate(rotaDestino)
+            }
         }
+        onConsumido(pedido.id)
     }
 }
 
@@ -202,11 +205,10 @@ private fun NavGraphBuilder.telasDeLancamento(navController: NavHostController, 
     composable(
         route = TransactionsRoute.DETALHE_ROUTE,
         arguments = listOf(navArgument(TransactionsRoute.ARG_PUBLIC_ID) { type = NavType.StringType }),
-        deepLinks = listOf(navDeepLink { uriPattern = NotificacoesDeRevisao.PADRAO_DEEP_LINK_DETALHE }),
     ) { entrada ->
         DetalheDoLancamentoScreen(
             publicId = entrada.arguments?.getString(TransactionsRoute.ARG_PUBLIC_ID).orEmpty(),
-            onBack = { navController.popBackStack() },
+            onBack = { navController.voltarOuInicio() },
         )
     }
     composable(
@@ -325,6 +327,15 @@ private fun NavHostController.isPastOnboarding(): Boolean {
     val route = currentDestination?.route
 
     return route != null && route != OnboardingRoute.ROUTE
+}
+
+private fun NavHostController.voltarOuInicio() {
+    if (!popBackStack()) {
+        navigate(HomeRoute.ROUTE) {
+            popUpTo(graph.id) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
 }
 
 private fun NavHostController.toOnboarding() {

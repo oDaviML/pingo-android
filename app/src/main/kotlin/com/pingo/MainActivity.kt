@@ -1,5 +1,6 @@
 package com.pingo
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -35,6 +36,8 @@ import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.TemaDoApp
 import com.pingo.core.notifications.CapturaController
 import com.pingo.core.notifications.GatilhoDeCapturaParada
+import com.pingo.core.notifications.NotificacoesDeRevisao
+import com.pingo.navigation.PedidoDeDetalhe
 import com.pingo.navigation.PingoNavHost
 import com.pingo.ui.BloqueioDoAppScreen
 import dagger.Lazy
@@ -58,8 +61,12 @@ class MainActivity : FragmentActivity() {
 
     @Inject lateinit var dispatchers: AppDispatchers
 
+    private var pedidoDeDetalhe by mutableStateOf<PedidoDeDetalhe?>(null)
+    private var proximoIdPedido = 0L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inicializarPedidoDeDetalhe(savedInstanceState)
         enableEdgeToEdge()
         observarCicloDeVida()
         agendarReconciliacaoAposPrimeiroQuadro()
@@ -75,6 +82,21 @@ class MainActivity : FragmentActivity() {
             PingoTheme(darkTheme = darkTheme) {
                 ConteudoPrincipal()
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        registrarPedidoDeDetalhe(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(ESTADO_PROXIMO_ID_PEDIDO, proximoIdPedido)
+        pedidoDeDetalhe?.let { pedido ->
+            outState.putLong(ESTADO_PEDIDO_ID, pedido.id)
+            outState.putString(ESTADO_PEDIDO_PUBLIC_ID, pedido.publicId)
         }
     }
 
@@ -113,6 +135,8 @@ class MainActivity : FragmentActivity() {
                     session = session,
                     destinoInicial = destinoInicial,
                     onConsentAccepted = viewModel::onConsentAccepted,
+                    pedidoDeDetalhe = pedidoDeDetalhe,
+                    onPedidoDeDetalheConsumido = ::consumirPedidoDeDetalhe,
                 )
             }
             if (estadoBloqueio == EstadoBloqueio.Bloqueado) {
@@ -188,5 +212,37 @@ class MainActivity : FragmentActivity() {
                 gatilhoDeCapturaParada.get().verificar()
             }
         }
+    }
+
+    private fun inicializarPedidoDeDetalhe(savedInstanceState: Bundle?) {
+        if (savedInstanceState == null) {
+            registrarPedidoDeDetalhe(intent)
+            return
+        }
+
+        proximoIdPedido = savedInstanceState.getLong(ESTADO_PROXIMO_ID_PEDIDO, 0L)
+        val publicId = savedInstanceState.getString(ESTADO_PEDIDO_PUBLIC_ID)?.takeIf { it.isNotBlank() } ?: return
+        pedidoDeDetalhe = PedidoDeDetalhe(
+            id = savedInstanceState.getLong(ESTADO_PEDIDO_ID, 0L),
+            publicId = publicId,
+        )
+    }
+
+    private fun registrarPedidoDeDetalhe(intent: Intent?) {
+        val publicId = NotificacoesDeRevisao.publicIdDe(intent) ?: return
+        proximoIdPedido += 1L
+        pedidoDeDetalhe = PedidoDeDetalhe(id = proximoIdPedido, publicId = publicId)
+    }
+
+    private fun consumirPedidoDeDetalhe(id: Long) {
+        if (pedidoDeDetalhe?.id == id) {
+            pedidoDeDetalhe = null
+        }
+    }
+
+    private companion object {
+        const val ESTADO_PROXIMO_ID_PEDIDO = "pedido_detalhe_proximo_id"
+        const val ESTADO_PEDIDO_ID = "pedido_detalhe_id"
+        const val ESTADO_PEDIDO_PUBLIC_ID = "pedido_detalhe_public_id"
     }
 }

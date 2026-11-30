@@ -84,8 +84,31 @@ object NotificacoesDeRevisao {
             action = Intent.ACTION_VIEW
             data = detalheUri(publicId)
             putExtra(EXTRA_PUBLIC_ID, publicId)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
+            )
         }
+    }
+
+    fun publicIdDe(intent: Intent?): String? = publicIdDe(
+        extraPublicId = intent?.getStringExtra(EXTRA_PUBLIC_ID),
+        uri = intent?.data?.toString(),
+    )
+
+    fun publicIdDe(extraPublicId: String?, uri: String?): String? {
+        val doExtra = extraPublicId?.trim()?.takeIf { it.isNotEmpty() }
+        val prefixo = "$ESQUEMA://$HOST_DETALHE/"
+        val daUri = uri
+            ?.takeIf { it.startsWith(prefixo) }
+            ?.removePrefix(prefixo)
+            ?.substringBefore('?')
+            ?.substringBefore('#')
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() && '/' !in it }
+
+        return doExtra ?: daUri
     }
 
     fun confirmarIntencao(context: Context, publicId: String): PendingIntent = PendingIntent.getBroadcast(
