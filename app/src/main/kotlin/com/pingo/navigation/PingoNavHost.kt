@@ -20,6 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import com.pingo.core.auth.SessionState
 import com.pingo.core.designsystem.component.AbaInferior
 import com.pingo.core.designsystem.component.PingoBottomBar
@@ -33,6 +34,11 @@ import com.pingo.feature.capturestatus.api.CaptureStatusRoute
 import com.pingo.feature.capturestatus.impl.CaptureStatusScreen
 import com.pingo.feature.home.api.HomeRoute
 import com.pingo.feature.home.impl.HomeScreen
+import com.pingo.feature.loans.api.LoansRoute
+import com.pingo.feature.loans.impl.LoanDetailScreen
+import com.pingo.feature.loans.impl.LoanFormScreen
+import com.pingo.feature.loans.impl.LoanSimulatorScreen
+import com.pingo.feature.loans.impl.LoansListScreen
 import com.pingo.feature.onboarding.api.OnboardingContasRoute
 import com.pingo.feature.onboarding.api.OnboardingRoute
 import com.pingo.feature.recurrences.api.RecurrencesRoute
@@ -106,6 +112,7 @@ private fun NavegacaoComBarraInferior(navController: NavHostController, destinoI
             telasDeCadastroDeConta(navController = navController)
             telasDeApoio(navController = navController)
             telasDeRecorrencias(navController = navController)
+            telasDeEmprestimos(navController = navController)
         }
         if (abaSelecionada != null) {
             PingoBottomBar(
@@ -166,6 +173,7 @@ private fun NavGraphBuilder.telasDeAba(navController: NavHostController, reduced
             mostrarBarraInferior = false,
             onAbrirFaturas = { instrumentoId -> navController.navigate(AccountsRoute.faturas(instrumentoId)) },
             onAbrirRecorrencias = { navController.navigate(RecurrencesRoute.ROUTE) },
+            onAbrirEmprestimos = { navController.navigate(LoansRoute.ROUTE) },
         )
     }
     abaRelatorios(navController = navController, reducedMotion = reducedMotion)
@@ -183,6 +191,7 @@ private fun NavGraphBuilder.abaInicio(navController: NavHostController, reducedM
             onAbrirFaturas = { instrumentoId -> navController.navigate(AccountsRoute.faturas(instrumentoId)) },
             onAbrirRecorrencias = { navController.navigate(RecurrencesRoute.ROUTE) },
             onAbrirRecorrencia = { id -> navController.navigate(RecurrencesRoute.detalhe(id)) },
+            onAbrirEmprestimos = { navController.navigate(LoansRoute.ROUTE) },
         )
     }
 }
@@ -196,6 +205,7 @@ private fun NavGraphBuilder.abaRelatorios(navController: NavHostController, redu
             onAbrirCategoriaNoMes = { categoriaId, mes ->
                 navController.navigate(TransactionsRoute.porCategoria(categoriaId, mes.toString()))
             },
+            onAbrirEmprestimos = { navController.navigate(LoansRoute.ROUTE) },
         )
     }
 }
@@ -312,6 +322,42 @@ private fun NavGraphBuilder.telasDeRecorrencias(navController: NavHostController
             onVoltar = { navController.popBackStack() },
             onEditar = { id -> navController.navigate(RecurrencesRoute.editar(id)) },
             onAbrirLancamento = { id -> navController.navigate(TransactionsRoute.detalhe(id)) },
+        )
+    }
+}
+
+private fun NavGraphBuilder.telasDeEmprestimos(navController: NavHostController) {
+    composable(LoansRoute.ROUTE) {
+        LoansListScreen(
+            onVoltar = { navController.popBackStack() },
+            onNovo = { navController.navigate(LoansRoute.NOVO_ROUTE) },
+            onSimulador = { navController.navigate(LoansRoute.SIMULADOR_ROUTE) },
+            onAbrirDetalhe = { id -> navController.navigate(LoansRoute.detalhe(id)) },
+        )
+    }
+    composable(LoansRoute.NOVO_ROUTE) {
+        LoanFormScreen(onVoltar = { navController.popBackStack() })
+    }
+    composable(LoansRoute.SIMULADOR_ROUTE) {
+        LoanSimulatorScreen(onVoltar = { navController.popBackStack() })
+    }
+    composable(
+        route = LoansRoute.EDITAR_ROUTE,
+        arguments = listOf(navArgument(LoansRoute.ARG_EMPRESTIMO_ID) { type = NavType.StringType }),
+    ) {
+        LoanFormScreen(onVoltar = { navController.popBackStack() })
+    }
+    composable(
+        route = LoansRoute.DETALHE_ROUTE,
+        arguments = listOf(navArgument(LoansRoute.ARG_EMPRESTIMO_ID) { type = NavType.StringType }),
+        deepLinks = listOf(
+            navDeepLink { uriPattern = "pingo://emprestimos/{${LoansRoute.ARG_EMPRESTIMO_ID}}" },
+        ),
+    ) {
+        LoanDetailScreen(
+            onVoltar = { navController.popBackStack() },
+            onEditar = { id -> navController.navigate(LoansRoute.editar(id)) },
+            onSimulador = { navController.navigate(LoansRoute.SIMULADOR_ROUTE) },
         )
     }
 }

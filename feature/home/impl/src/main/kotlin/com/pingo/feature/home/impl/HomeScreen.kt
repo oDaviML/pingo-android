@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,11 +29,15 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pingo.core.designsystem.component.AbaInferior
 import com.pingo.core.designsystem.component.PingoBottomBar
+import com.pingo.core.designsystem.component.PingoCard
 import com.pingo.core.designsystem.component.PingoHomeTopBar
 import com.pingo.core.designsystem.component.PingoSkeletonList
+import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.OrigemLancamento
+import com.pingo.core.model.emprestimo.ItemChecklistConsignado
+import com.pingo.core.ui.Valores
 import java.time.ZoneId
 
 @Suppress("LongParameterList")
@@ -43,13 +49,16 @@ fun HomeScreen(
     onOpenNovo: () -> Unit,
     onSelecionarAba: (AbaInferior) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
+    emprestimosViewModel: HomeEmprestimosViewModel = hiltViewModel(),
     mostrarBarraInferior: Boolean = true,
     onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CONTAS) },
     onAbrirRecorrencias: () -> Unit = {},
     onAbrirRecorrencia: (String) -> Unit = {},
+    onAbrirEmprestimos: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val checklistConsignado by emprestimosViewModel.checklist.collectAsStateWithLifecycle()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.atualizarCaptura()
@@ -68,6 +77,13 @@ fun HomeScreen(
         onAbrirFaturas = onAbrirFaturas,
         onAbrirRecorrencias = onAbrirRecorrencias,
         onAbrirRecorrencia = onAbrirRecorrencia,
+        blocoEmprestimos = {
+            BlocoChecklistConsignadoInicio(
+                itens = checklistConsignado,
+                onConfirmar = emprestimosViewModel::confirmarDescontoEmFolha,
+                onAbrirEmprestimos = onAbrirEmprestimos,
+            )
+        },
         acoesAtualizacao = AcoesAtualizacaoHome(
             onAbrir = viewModel::abrirAtualizacao,
             onFechar = viewModel::fecharAtualizacao,
@@ -97,14 +113,11 @@ fun HomeContent(
     onAbrirRecorrencias: () -> Unit = {},
     onAbrirRecorrencia: (String) -> Unit = {},
     acoesAtualizacao: AcoesAtualizacaoHome = AcoesAtualizacaoHome(),
+    blocoEmprestimos: (@Composable () -> Unit)? = null,
 ) {
     val animarTopoId = rememberNovoCapturadoNoTopo(state = state)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PingoTheme.colors.background),
-    ) {
+    Box(modifier = Modifier.fillMaxSize().background(PingoTheme.colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             CorpoDaInicio(
                 state = state,
@@ -118,6 +131,7 @@ fun HomeContent(
                 onAbrirFaturas = onAbrirFaturas,
                 onAbrirRecorrencias = onAbrirRecorrencias,
                 onAbrirRecorrencia = onAbrirRecorrencia,
+                blocoEmprestimos = blocoEmprestimos,
                 onOpenAtualizacao = acoesAtualizacao.onAbrir,
                 zona = zona,
                 animarTopoId = animarTopoId.value,
@@ -180,6 +194,7 @@ private fun CorpoDaInicio(
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
     onAbrirRecorrencia: (String) -> Unit,
+    blocoEmprestimos: (@Composable () -> Unit)?,
     onOpenAtualizacao: () -> Unit,
     zona: ZoneId,
     animarTopoId: String?,
@@ -214,6 +229,7 @@ private fun CorpoDaInicio(
             onAbrirFaturas = onAbrirFaturas,
             onAbrirRecorrencias = onAbrirRecorrencias,
             onAbrirRecorrencia = onAbrirRecorrencia,
+            blocoEmprestimos = blocoEmprestimos,
             zona = zona,
             animarTopoId = animarTopoId,
             onAnimacaoConcluida = onAnimacaoConcluida,
@@ -234,6 +250,7 @@ private fun SecoesDaInicio(
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
     onAbrirRecorrencia: (String) -> Unit,
+    blocoEmprestimos: (@Composable () -> Unit)?,
     zona: ZoneId,
     animarTopoId: String?,
     onAnimacaoConcluida: () -> Unit,
@@ -253,6 +270,7 @@ private fun SecoesDaInicio(
         if (state.pendentes > 0) {
             AvisoDeRevisao(quantidade = state.pendentes, onAbrir = onOpenRevisao)
         }
+        blocoEmprestimos?.invoke()
 
         when {
             state.carregando -> PingoSkeletonList(count = 4)
@@ -310,4 +328,37 @@ private fun ConteudoAtivoDaInicio(
         animarTopoId = animarTopoId,
         onAnimacaoConcluida = onAnimacaoConcluida,
     )
+}
+
+@Composable
+private fun BlocoChecklistConsignadoInicio(
+    itens: List<ItemChecklistConsignado>,
+    onConfirmar: (String) -> Unit,
+    onAbrirEmprestimos: () -> Unit,
+) {
+    if (itens.isEmpty()) {
+        return
+    }
+    val primeiro = itens.first()
+    PingoCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PingoSpacing.sm)) {
+            PingoText(text = "Conferir Consignado CLT", style = PingoTheme.typography.subtitle)
+            PingoText(
+                text = "${primeiro.apelido} · Parcela ${primeiro.numeroParcela} (${Valores.formatar(primeiro.valorNominalCentavos)}) " +
+                    "em ${primeiro.dataVencimento}",
+                style = PingoTheme.typography.caption,
+                color = PingoTheme.colors.onSurfaceVariant,
+            )
+            androidx.compose.foundation.layout.Row(
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PingoSpacing.sm),
+            ) {
+                OutlinedButton(onClick = { onConfirmar(primeiro.parcelaPublicId) }) {
+                    Text("Descontada em folha")
+                }
+                OutlinedButton(onClick = onAbrirEmprestimos) {
+                    Text("Ver empréstimos")
+                }
+            }
+        }
+    }
 }

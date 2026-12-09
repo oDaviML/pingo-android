@@ -36,4 +36,6 @@ data class Lancamento(
     val estabelecimentoNormalizado: String? = null,
     val beneficio: BeneficioVoucher? = null,
     val saldoObservadoCentavos: Long? = null,
+    val emprestimoPublicId: String? = null,
+    val classificacaoFinanceira: ClassificacaoFinanceiraLancamento? = null,
 )

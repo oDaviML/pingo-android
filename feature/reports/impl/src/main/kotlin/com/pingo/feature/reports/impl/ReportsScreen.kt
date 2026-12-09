@@ -55,9 +55,12 @@ fun ReportsScreen(
     onOpenNovo: (() -> Unit)? = null,
     mostrarBarraInferior: Boolean = true,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit = { _, _ -> },
+    onAbrirEmprestimos: () -> Unit = {},
     viewModel: ReportsViewModel = hiltViewModel(),
+    projecaoViewModel: ReportsProjecaoViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val projecaoState by projecaoViewModel.uiState.collectAsStateWithLifecycle()
 
     ReportsContent(
         state = state,
@@ -66,6 +69,15 @@ fun ReportsScreen(
         onOpenNovo = onOpenNovo,
         mostrarBarraInferior = mostrarBarraInferior,
         onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
+        secaoExtra = {
+            SecaoDividasEProjecao(
+                state = projecaoState,
+                onSelecionarHorizonte = projecaoViewModel::selecionarHorizonte,
+                onAlternarSalarioConsignado = projecaoViewModel::alternarSalarioLiquidoConsignado,
+                onAtualizarDecimoTerceiro = projecaoViewModel::atualizarDecimoTerceiro,
+                onAbrirEmprestimos = onAbrirEmprestimos,
+            )
+        },
     )
 }
 
@@ -79,6 +91,7 @@ fun ReportsContent(
     onOpenNovo: (() -> Unit)? = null,
     mostrarBarraInferior: Boolean = true,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit = { _, _ -> },
+    secaoExtra: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -90,6 +103,7 @@ fun ReportsContent(
             onEvent = onEvent,
             onOpenNovo = onOpenNovo,
             onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
+            secaoExtra = secaoExtra,
             modifier = Modifier.weight(1f),
         )
         if (mostrarBarraInferior) {
@@ -119,6 +133,7 @@ private fun CorpoRelatorios(
     onEvent: (ReportsEvent) -> Unit,
     onOpenNovo: (() -> Unit)?,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit,
+    secaoExtra: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -148,6 +163,7 @@ private fun CorpoRelatorios(
                 onOpenNovo = onOpenNovo,
                 onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
             )
+            secaoExtra?.invoke()
             Spacer(modifier = Modifier.height(PingoSpacing.lg))
         }
     }

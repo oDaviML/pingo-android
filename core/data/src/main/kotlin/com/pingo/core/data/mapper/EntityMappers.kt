@@ -156,6 +156,8 @@ fun LancamentoEntity.toModel(): Lancamento = Lancamento(
     estabelecimentoNormalizado = estabelecimentoNormalizado,
     beneficio = beneficio,
     saldoObservadoCentavos = saldoObservadoCentavos,
+    emprestimoPublicId = emprestimoPublicId,
+    classificacaoFinanceira = classificacaoFinanceira,
 )
 
 fun Lancamento.toEntity(): LancamentoEntity = LancamentoEntity(
@@ -190,6 +192,8 @@ fun Lancamento.toEntity(): LancamentoEntity = LancamentoEntity(
     estabelecimentoNormalizado = estabelecimentoNormalizado,
     beneficio = beneficio,
     saldoObservadoCentavos = saldoObservadoCentavos,
+    emprestimoPublicId = emprestimoPublicId,
+    classificacaoFinanceira = classificacaoFinanceira,
 )
 
 fun CategoriaEntity.toModel(): Categoria = Categoria(

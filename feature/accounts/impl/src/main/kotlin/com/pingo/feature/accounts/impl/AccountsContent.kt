@@ -58,6 +58,7 @@ internal fun AccountsContent(
     mostrarBarraInferior: Boolean = true,
     onAbrirFaturas: (String) -> Unit = {},
     onAbrirRecorrencias: () -> Unit = {},
+    onAbrirEmprestimos: () -> Unit = {},
     onEvent: (AccountsEvent) -> Unit = {},
 ) {
     Box(
@@ -75,6 +76,7 @@ internal fun AccountsContent(
             mostrarBarraInferior = mostrarBarraInferior,
             onAbrirFaturas = onAbrirFaturas,
             onAbrirRecorrencias = onAbrirRecorrencias,
+            onAbrirEmprestimos = onAbrirEmprestimos,
             onEvent = onEvent,
         )
         ModaisDeContas(state = state, onEvent = onEvent)
@@ -93,6 +95,7 @@ private fun CorpoPrincipalContas(
     mostrarBarraInferior: Boolean,
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
+    onAbrirEmprestimos: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -119,6 +122,7 @@ private fun CorpoPrincipalContas(
                         onAbrirConta = onAbrirConta,
                         onAbrirFaturas = onAbrirFaturas,
                         onAbrirRecorrencias = onAbrirRecorrencias,
+                        onAbrirEmprestimos = onAbrirEmprestimos,
                         onEvent = onEvent,
                     )
                 }
@@ -224,6 +228,7 @@ private fun ListaDeContas(
     onAbrirConta: (String) -> Unit,
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
+    onAbrirEmprestimos: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
     Column(
@@ -233,6 +238,7 @@ private fun ListaDeContas(
         verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
     ) {
         AtalhoRecorrenciasCard(state = state, onAbrirRecorrencias = onAbrirRecorrencias)
+        AtalhoEmprestimosCard(onAbrirEmprestimos = onAbrirEmprestimos)
         state.grupos.forEach { grupo ->
             SectionHeader(title = grupo.instituicao.nomeDeExibicao())
             grupo.contas.forEach { item ->
@@ -261,6 +267,41 @@ private fun ListaDeContas(
             fillWidth = true,
         )
         Spacer(modifier = Modifier.height(PingoSpacing.lg))
+    }
+}
+
+@Composable
+private fun AtalhoEmprestimosCard(onAbrirEmprestimos: () -> Unit) {
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier
+            .testTag("atalho-emprestimos")
+            .heightIn(min = PingoLayout.minTouchTarget)
+            .pingoElevation(level = PingoElevationLevel.Level1, shape = shape)
+            .clip(shape)
+            .clickable(role = Role.Button, onClick = onAbrirEmprestimos),
+        contentPadding = PingoSpacing.md,
+        gap = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                PingoText(text = "Empréstimos e Consignado", style = PingoTheme.typography.subtitle)
+                PingoText(
+                    text = "Parcelas, antecipação com desconto e simulador",
+                    style = PingoTheme.typography.caption,
+                    color = PingoTheme.colors.onSurfaceVariant,
+                )
+            }
+            PingoIcon(
+                imageVector = PingoIcons.ChevronRight,
+                contentDescription = "Abrir empréstimos",
+                tint = PingoTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 

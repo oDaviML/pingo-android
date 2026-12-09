@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":feature:reports:api"))
     implementation(project(":core:common"))
     implementation(project(":core:data"))
+    implementation(libs.compose.material3)
     testImplementation(project(":core:testing"))
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(project(":core:common"))

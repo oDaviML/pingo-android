@@ -5,6 +5,7 @@ import com.pingo.core.auth.AuthRepository
 import com.pingo.core.auth.SessionState
 import com.pingo.core.common.AppDispatchers
 import com.pingo.core.data.assinatura.AgendadorDeAvisosOpcional
+import com.pingo.core.data.emprestimo.AgendadorDeAvisosDeEmprestimoOpcional
 import com.pingo.core.data.recorrencia.MaterializarRecorrenciasUseCase
 import com.pingo.core.data.voucher.MaterializarRecargasVencidasUseCase
 import com.pingo.core.datastore.UserPreferencesDataSource
@@ -37,6 +38,7 @@ class InicializacaoDoApp internal constructor(
         materializarRecargasVencidas: Provider<MaterializarRecargasVencidasUseCase>,
         materializarRecorrencias: Provider<MaterializarRecorrenciasUseCase>,
         agendadorDeAvisos: Provider<AgendadorDeAvisosOpcional>,
+        agendadorDeAvisosDeEmprestimo: Provider<AgendadorDeAvisosDeEmprestimoOpcional>,
         authRepository: Provider<AuthRepository>,
         preferences: Provider<UserPreferencesDataSource>,
         analytics: Provider<AnalyticsFacade>,
@@ -48,9 +50,11 @@ class InicializacaoDoApp internal constructor(
             executarComSeguranca { materializarRecargasVencidas.get().invoke() }
             executarComSeguranca { materializarRecorrencias.get().invoke() }
             executarComSeguranca { agendadorDeAvisos.get().reconciliarTodas() }
+            executarComSeguranca { agendadorDeAvisosDeEmprestimo.get().reconciliarTodos() }
         },
         aoDeslogar = {
             executarComSeguranca { agendadorDeAvisos.get().cancelarTodos() }
+            executarComSeguranca { agendadorDeAvisosDeEmprestimo.get().cancelarTodos() }
         },
         authRepository = authRepository,
         preferences = preferences,

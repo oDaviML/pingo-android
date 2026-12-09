@@ -37,6 +37,7 @@ class SyncEngine @Inject constructor(
 ) : SyncRunner {
     private val clock = extras.clock
     private val agendadorDeAvisos = extras.agendadorDeAvisos
+    private val agendadorDeAvisosDeEmprestimo = extras.agendadorDeAvisosDeEmprestimo
     private val applier = SyncApplier(database)
     private val syncMutex = Mutex()
     private val materializador = MaterializarRecargasVencidasUseCase(
@@ -85,6 +86,7 @@ class SyncEngine @Inject constructor(
             extras.materializadorRecorrencias?.invoke() ?: materializadorRecorrenciasFallback()
             push(payload = payload, inicio = inicio)
             agendadorDeAvisos.reconciliarTodas()
+            agendadorDeAvisosDeEmprestimo.reconciliarTodos()
 
             preferences.setLastSyncAt(clock.instant())
             preferences.setSyncStatus(SyncStatus.IDLE)
@@ -129,6 +131,8 @@ class SyncEngine @Inject constructor(
         recargasProgramadasVoucher = database.recargaProgramadaVoucherDao().atualizadasDesde(desde).map { it.toChangeDto() },
         recorrencias = database.recorrenciaDao().atualizadasDesde(desde).map { it.toChangeDto() },
         ocorrenciasRecorrencia = database.ocorrenciaRecorrenciaDao().atualizadasDesde(desde).map { it.toChangeDto() },
+        emprestimos = database.emprestimoDao().atualizadosDesde(desde).map { it.toChangeDto() },
+        parcelasEmprestimo = database.parcelaEmprestimoDao().atualizadasDesde(desde).map { it.toChangeDto() },
     )
 
     private suspend fun aplicarAliases(aliases: List<PublicIdAliasDto>) {
@@ -155,6 +159,7 @@ class SyncEngine @Inject constructor(
                     database.referenciaSaldoVoucherDao().repointarLancamento(de = duplicado.publicId, para = dono.publicId)
                     database.recargaProgramadaVoucherDao().repointarLancamento(de = duplicado.publicId, para = dono.publicId)
                     database.ocorrenciaRecorrenciaDao().repointarLancamento(de = duplicado.publicId, para = dono.publicId)
+                    database.parcelaEmprestimoDao().repointarLancamento(de = duplicado.publicId, para = dono.publicId)
                     database.lancamentoDao().apagar(duplicado.publicId)
                 }
             }

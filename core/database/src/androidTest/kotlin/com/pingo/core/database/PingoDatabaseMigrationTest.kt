@@ -178,6 +178,7 @@ class PingoDatabaseMigrationTest {
             PingoMigrations.MIGRACAO_4_5,
             PingoMigrations.MIGRACAO_5_6,
             PingoMigrations.MIGRACAO_6_7,
+            PingoMigrations.MIGRACAO_7_8,
         )
 
         migrado
@@ -336,6 +337,53 @@ class PingoDatabaseMigrationTest {
             ) VALUES (
                 'oc-teste', 'rec-teste', 21123, 21129,
                 520000, 'PENDENTE', NULL, 1762788000000, 1762788000000, NULL
+            )
+            """.trimIndent(),
+        )
+
+        migrado.close()
+    }
+
+    @Test
+    fun migracaoDaVersao7Para8CriaEmprestimosEParcelas() {
+        helper.createDatabase(DATABASE_NAME, 7).use { database ->
+            database.execSQL(INSERCAO_NA_VERSAO_4_CONTA)
+        }
+
+        val migrado = helper.runMigrationsAndValidate(
+            DATABASE_NAME,
+            8,
+            true,
+            PingoMigrations.MIGRACAO_7_8,
+        )
+
+        migrado.execSQL(
+            """
+            INSERT INTO emprestimos (
+                publicId, instituicao, instituicaoNomeLivre, apelido, modalidade, contaPublicId,
+                valorLiberadoLiquidoCentavos, iofCentavos, valorTotalFinanciadoCentavos, totalParcelas,
+                valorParcelaCentavos, jurosMensalPercentual, cetMensalPercentual, dataContratacao,
+                dataPrimeiraParcela, diaVencimento, descontoEmFolha, status, observacao,
+                criadoEm, atualizadoEm, excluidoEm
+            ) VALUES (
+                'emp-1', 'ITAU', NULL, 'Consignado CLT', 'CONSIGNADO_CLT', 'conta-1',
+                1000000, 15000, 1260000, 24,
+                52500, 1.79, 1.98, 21076,
+                21162, 10, 1, 'ATIVO', NULL,
+                1762788000000, 1762788000000, NULL
+            )
+            """.trimIndent(),
+        )
+        migrado.execSQL(
+            """
+            INSERT INTO parcelas_emprestimo (
+                publicId, emprestimoPublicId, numeroParcela, dataVencimento, valorNominalCentavos,
+                valorPagoCentavos, descontoObtidoCentavos, status, dataPagamento,
+                statusConferenciaFolha, lancamentoPublicId, criadoEm, atualizadoEm, excluidoEm
+            ) VALUES (
+                'parc-1', 'emp-1', 1, 21162, 52500,
+                NULL, NULL, 'PREVISTA', NULL,
+                'PENDENTE_CONFERENCIA', NULL, 1762788000000, 1762788000000, NULL
             )
             """.trimIndent(),
         )

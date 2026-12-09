@@ -1,5 +1,6 @@
 package com.pingo.core.model.relatorio
 
+import com.pingo.core.model.ClassificacaoFinanceiraLancamento
 import com.pingo.core.model.Lancamento
 import com.pingo.core.model.StatusLancamento
 import com.pingo.core.model.TipoLancamento
@@ -22,7 +23,11 @@ object AgregadorDeRelatorioMensal {
 
     fun elegivelParaRelatorio(lancamento: Lancamento): Boolean = lancamento.excluidoEm == null &&
         lancamento.status == StatusLancamento.CONFIRMADO &&
-        (lancamento.tipo == TipoLancamento.RECEITA || lancamento.tipo == TipoLancamento.DESPESA)
+        (lancamento.tipo == TipoLancamento.RECEITA || lancamento.tipo == TipoLancamento.DESPESA) &&
+        !(
+            lancamento.tipo == TipoLancamento.RECEITA &&
+                lancamento.classificacaoFinanceira == ClassificacaoFinanceiraLancamento.CREDITO_EMPRESTIMO
+            )
 
     fun pertenceAoMes(dataHora: Instant, mes: YearMonth): Boolean {
         val (inicio, fimExclusivo) = intervaloDoMes(mes)
