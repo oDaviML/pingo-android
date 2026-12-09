@@ -24,6 +24,7 @@ object PingoDatabaseFactory {
                 PingoMigrations.MIGRACAO_4_5,
                 PingoMigrations.MIGRACAO_5_6,
                 PingoMigrations.MIGRACAO_6_7,
+                PingoMigrations.MIGRACAO_7_8,
             )
             .addCallback(ForeignKeysCallback)
             .build()

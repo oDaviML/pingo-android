@@ -2,6 +2,7 @@ package com.pingo.core.data.impl
 
 import com.pingo.core.analytics.AnalyticsFacade
 import com.pingo.core.data.assinatura.AgendadorDeAvisosOpcional
+import com.pingo.core.data.emprestimo.AgendadorDeAvisosDeEmprestimoOpcional
 import com.pingo.core.database.PingoDatabase
 import com.pingo.core.datastore.CapturaDataSource
 import com.pingo.core.datastore.PermissoesDataSource
@@ -16,6 +17,7 @@ class LimpezaLocalDeConta @Inject constructor(
     private val capturaDataSource: CapturaDataSource,
     private val permissoesDataSource: PermissoesDataSource,
     private val agendadorDeAvisos: AgendadorDeAvisosOpcional,
+    private val agendadorDeAvisosDeEmprestimo: AgendadorDeAvisosDeEmprestimoOpcional,
     private val analytics: AnalyticsFacade,
 ) {
     constructor(
@@ -30,12 +32,14 @@ class LimpezaLocalDeConta @Inject constructor(
         capturaDataSource = capturaDataSource,
         permissoesDataSource = permissoesDataSource,
         agendadorDeAvisos = agendadorDeAvisos,
+        agendadorDeAvisosDeEmprestimo = AgendadorDeAvisosDeEmprestimoOpcional(),
         analytics = AnalyticsSemOpcao,
     )
 
     suspend fun limpar() {
         analytics.setAnalyticsEnabled(false)
         agendadorDeAvisos.cancelarTodos()
+        agendadorDeAvisosDeEmprestimo.cancelarTodos()
         database.clearAllTables()
         preferences.clear()
         capturaDataSource.clear()

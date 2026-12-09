@@ -23,6 +23,8 @@ data class PushChangesPayload(
     val recargasProgramadasVoucher: List<RecargaProgramadaVoucherChangeDto> = emptyList(),
     val recorrencias: List<RecorrenciaChangeDto> = emptyList(),
     val ocorrenciasRecorrencia: List<OcorrenciaRecorrenciaChangeDto> = emptyList(),
+    val emprestimos: List<EmprestimoChangeDto> = emptyList(),
+    val parcelasEmprestimo: List<ParcelaEmprestimoChangeDto> = emptyList(),
 ) {
     val isEmpty: Boolean
         get() = contas.isEmpty() &&
@@ -36,7 +38,9 @@ data class PushChangesPayload(
             referenciasSaldoVoucher.isEmpty() &&
             recargasProgramadasVoucher.isEmpty() &&
             recorrencias.isEmpty() &&
-            ocorrenciasRecorrencia.isEmpty()
+            ocorrenciasRecorrencia.isEmpty() &&
+            emprestimos.isEmpty() &&
+            parcelasEmprestimo.isEmpty()
 }
 
 @Serializable
@@ -180,6 +184,8 @@ data class LancamentoChangeDto(
     val estabelecimentoNormalizado: String? = null,
     val beneficio: String? = null,
     val saldoObservadoCentavos: Long? = null,
+    val emprestimoPublicId: String? = null,
+    val classificacaoFinanceira: String? = null,
 )
 
 @Serializable
@@ -198,6 +204,8 @@ data class PushChangesResult(
     val recargasProgramadasVoucher: Int = 0,
     val recorrencias: Int = 0,
     val ocorrenciasRecorrencia: Int = 0,
+    val emprestimos: Int = 0,
+    val parcelasEmprestimo: Int = 0,
 )
 
 @Serializable
@@ -219,6 +227,8 @@ data class PullChangesResult(
     val recargasProgramadasVoucher: List<RecargaProgramadaVoucherSnapshotDto> = emptyList(),
     val recorrencias: List<RecorrenciaSnapshotDto> = emptyList(),
     val ocorrenciasRecorrencia: List<OcorrenciaRecorrenciaSnapshotDto> = emptyList(),
+    val emprestimos: List<EmprestimoSnapshotDto> = emptyList(),
+    val parcelasEmprestimo: List<ParcelaEmprestimoSnapshotDto> = emptyList(),
 )
 
 @Serializable
@@ -382,6 +392,8 @@ data class LancamentoSnapshotDto(
     val estabelecimentoNormalizado: CampoPresenca<String> = CampoPresenca.ausente(),
     val beneficio: CampoPresenca<String> = CampoPresenca.ausente(),
     val saldoObservadoCentavos: CampoPresenca<Long> = CampoPresenca.ausente(),
+    val emprestimoPublicId: CampoPresenca<String> = CampoPresenca.ausente(),
+    val classificacaoFinanceira: CampoPresenca<String> = CampoPresenca.ausente(),
 )
 
 @Serializable
@@ -444,6 +456,90 @@ data class OcorrenciaRecorrenciaSnapshotDto(
     val dataPrevista: String,
     val valorPrevistoCentavos: Long,
     val status: String,
+    val lancamentoPublicId: String? = null,
+    val criadoEm: String,
+    val atualizadoEm: String,
+    val excluidoEm: String? = null,
+)
+
+@Serializable
+data class EmprestimoChangeDto(
+    val publicId: String,
+    val instituicao: String,
+    val instituicaoNomeLivre: String? = null,
+    val apelido: String,
+    val modalidade: String,
+    val contaPublicId: String? = null,
+    val valorLiberadoLiquidoCentavos: Long,
+    val iofCentavos: Long,
+    val valorTotalFinanciadoCentavos: Long,
+    val totalParcelas: Int,
+    val valorParcelaCentavos: Long,
+    val jurosMensalPercentual: Double,
+    val cetMensalPercentual: Double,
+    val dataContratacao: String,
+    val dataPrimeiraParcela: String,
+    val diaVencimento: Int,
+    val descontoEmFolha: Boolean,
+    val status: String,
+    val observacao: String? = null,
+    val excluidoEm: String? = null,
+)
+
+@Serializable
+data class ParcelaEmprestimoChangeDto(
+    val publicId: String,
+    val emprestimoPublicId: String,
+    val numeroParcela: Int,
+    val dataVencimento: String,
+    val valorNominalCentavos: Long,
+    val valorPagoCentavos: Long? = null,
+    val descontoObtidoCentavos: Long? = null,
+    val status: String,
+    val dataPagamento: String? = null,
+    val statusConferenciaFolha: String,
+    val lancamentoPublicId: String? = null,
+    val excluidoEm: String? = null,
+)
+
+@Serializable
+data class EmprestimoSnapshotDto(
+    val publicId: String,
+    val instituicao: String,
+    val instituicaoNomeLivre: String? = null,
+    val apelido: String,
+    val modalidade: String,
+    val contaPublicId: String? = null,
+    val valorLiberadoLiquidoCentavos: Long,
+    val iofCentavos: Long,
+    val valorTotalFinanciadoCentavos: Long,
+    val totalParcelas: Int,
+    val valorParcelaCentavos: Long,
+    val jurosMensalPercentual: Double,
+    val cetMensalPercentual: Double,
+    val dataContratacao: String,
+    val dataPrimeiraParcela: String,
+    val diaVencimento: Int,
+    val descontoEmFolha: Boolean,
+    val status: String,
+    val observacao: String? = null,
+    val criadoEm: String,
+    val atualizadoEm: String,
+    val excluidoEm: String? = null,
+)
+
+@Serializable
+data class ParcelaEmprestimoSnapshotDto(
+    val publicId: String,
+    val emprestimoPublicId: String,
+    val numeroParcela: Int,
+    val dataVencimento: String,
+    val valorNominalCentavos: Long,
+    val valorPagoCentavos: Long? = null,
+    val descontoObtidoCentavos: Long? = null,
+    val status: String,
+    val dataPagamento: String? = null,
+    val statusConferenciaFolha: String,
     val lancamentoPublicId: String? = null,
     val criadoEm: String,
     val atualizadoEm: String,

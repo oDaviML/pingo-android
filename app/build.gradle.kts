@@ -74,6 +74,8 @@ dependencies {
     implementation(project(":feature:settings:impl"))
     implementation(project(":feature:recurrences:api"))
     implementation(project(":feature:recurrences:impl"))
+    implementation(project(":feature:loans:api"))
+    implementation(project(":feature:loans:impl"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)

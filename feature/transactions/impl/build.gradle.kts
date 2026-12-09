@@ -9,6 +9,7 @@ android {
 dependencies {
     implementation(project(":feature:transactions:api"))
     implementation(project(":core:data"))
+    implementation(libs.compose.material3)
     testImplementation(project(":core:auth"))
     testImplementation(project(":core:testing"))
     testImplementation(libs.junit)

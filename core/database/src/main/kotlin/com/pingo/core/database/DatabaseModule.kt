@@ -5,11 +5,13 @@ import com.pingo.core.database.dao.AssinaturaDao
 import com.pingo.core.database.dao.CategoriaDao
 import com.pingo.core.database.dao.ConfiguracaoCartaoDao
 import com.pingo.core.database.dao.ContaDao
+import com.pingo.core.database.dao.EmprestimoDao
 import com.pingo.core.database.dao.FaturaDao
 import com.pingo.core.database.dao.GestaoDeCategoriasDao
 import com.pingo.core.database.dao.InstrumentoDao
 import com.pingo.core.database.dao.LancamentoDao
 import com.pingo.core.database.dao.OcorrenciaRecorrenciaDao
+import com.pingo.core.database.dao.ParcelaEmprestimoDao
 import com.pingo.core.database.dao.RecargaProgramadaVoucherDao
 import com.pingo.core.database.dao.RecorrenciaDao
 import com.pingo.core.database.dao.ReferenciaSaldoVoucherDao
@@ -75,4 +77,10 @@ object DatabaseModule {
 
     @Provides
     fun provideOcorrenciaRecorrenciaDao(database: PingoDatabase): OcorrenciaRecorrenciaDao = database.ocorrenciaRecorrenciaDao()
+
+    @Provides
+    fun provideEmprestimoDao(database: PingoDatabase): EmprestimoDao = database.emprestimoDao()
+
+    @Provides
+    fun provideParcelaEmprestimoDao(database: PingoDatabase): ParcelaEmprestimoDao = database.parcelaEmprestimoDao()
 }

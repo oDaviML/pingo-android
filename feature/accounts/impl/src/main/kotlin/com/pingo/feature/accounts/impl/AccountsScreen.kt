@@ -17,6 +17,7 @@ fun AccountsScreen(
     mostrarBarraInferior: Boolean = true,
     onAbrirFaturas: (String) -> Unit = {},
     onAbrirRecorrencias: () -> Unit = {},
+    onAbrirEmprestimos: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -30,6 +31,7 @@ fun AccountsScreen(
         mostrarBarraInferior = mostrarBarraInferior,
         onAbrirFaturas = onAbrirFaturas,
         onAbrirRecorrencias = onAbrirRecorrencias,
+        onAbrirEmprestimos = onAbrirEmprestimos,
         onEvent = viewModel::onEvent,
     )
 }

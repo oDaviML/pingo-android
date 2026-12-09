@@ -76,6 +76,21 @@ object PingoMigrations {
         }
     }
 
+    val MIGRACAO_7_8: Migration = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(CREATE_EMPRESTIMOS_V8)
+            INDICES_EMPRESTIMOS_V8.forEach(db::execSQL)
+            db.execSQL(CREATE_PARCELAS_EMPRESTIMO_V8)
+            INDICES_PARCELAS_EMPRESTIMO_V8.forEach(db::execSQL)
+            db.execSQL(
+                "ALTER TABLE lancamentos ADD COLUMN emprestimoPublicId TEXT " +
+                    "REFERENCES emprestimos(publicId) ON UPDATE NO ACTION ON DELETE NO ACTION",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_lancamentos_emprestimoPublicId` ON `lancamentos` (`emprestimoPublicId`)")
+            db.execSQL("ALTER TABLE lancamentos ADD COLUMN classificacaoFinanceira TEXT")
+        }
+    }
+
     private const val CREATE_LANCAMENTOS_V3 = """
         CREATE TABLE IF NOT EXISTS `lancamentos_novo` (
             `publicId` TEXT NOT NULL,
@@ -301,5 +316,74 @@ object PingoMigrations {
         "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_status` ON `ocorrencias_recorrencia` (`status`)",
         "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_atualizadoEm` ON `ocorrencias_recorrencia` (`atualizadoEm`)",
         "CREATE INDEX IF NOT EXISTS `index_ocorrencias_recorrencia_excluidoEm` ON `ocorrencias_recorrencia` (`excluidoEm`)",
+    )
+
+    private const val CREATE_EMPRESTIMOS_V8 = """
+        CREATE TABLE IF NOT EXISTS `emprestimos` (
+            `publicId` TEXT NOT NULL,
+            `instituicao` TEXT NOT NULL,
+            `instituicaoNomeLivre` TEXT,
+            `apelido` TEXT NOT NULL,
+            `modalidade` TEXT NOT NULL,
+            `contaPublicId` TEXT,
+            `valorLiberadoLiquidoCentavos` INTEGER NOT NULL,
+            `iofCentavos` INTEGER NOT NULL,
+            `valorTotalFinanciadoCentavos` INTEGER NOT NULL,
+            `totalParcelas` INTEGER NOT NULL,
+            `valorParcelaCentavos` INTEGER NOT NULL,
+            `jurosMensalPercentual` REAL NOT NULL,
+            `cetMensalPercentual` REAL NOT NULL,
+            `dataContratacao` INTEGER NOT NULL,
+            `dataPrimeiraParcela` INTEGER NOT NULL,
+            `diaVencimento` INTEGER NOT NULL,
+            `descontoEmFolha` INTEGER NOT NULL,
+            `status` TEXT NOT NULL,
+            `observacao` TEXT,
+            `criadoEm` INTEGER NOT NULL,
+            `atualizadoEm` INTEGER NOT NULL,
+            `excluidoEm` INTEGER,
+            PRIMARY KEY(`publicId`),
+            FOREIGN KEY(`contaPublicId`) REFERENCES `contas`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION
+        )
+    """
+
+    private val INDICES_EMPRESTIMOS_V8 = listOf(
+        "CREATE INDEX IF NOT EXISTS `index_emprestimos_contaPublicId` ON `emprestimos` (`contaPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_emprestimos_status` ON `emprestimos` (`status`)",
+        "CREATE INDEX IF NOT EXISTS `index_emprestimos_atualizadoEm` ON `emprestimos` (`atualizadoEm`)",
+        "CREATE INDEX IF NOT EXISTS `index_emprestimos_excluidoEm` ON `emprestimos` (`excluidoEm`)",
+    )
+
+    private const val CREATE_PARCELAS_EMPRESTIMO_V8 = """
+        CREATE TABLE IF NOT EXISTS `parcelas_emprestimo` (
+            `publicId` TEXT NOT NULL,
+            `emprestimoPublicId` TEXT NOT NULL,
+            `numeroParcela` INTEGER NOT NULL,
+            `dataVencimento` INTEGER NOT NULL,
+            `valorNominalCentavos` INTEGER NOT NULL,
+            `valorPagoCentavos` INTEGER,
+            `descontoObtidoCentavos` INTEGER,
+            `status` TEXT NOT NULL,
+            `dataPagamento` INTEGER,
+            `statusConferenciaFolha` TEXT NOT NULL,
+            `lancamentoPublicId` TEXT,
+            `criadoEm` INTEGER NOT NULL,
+            `atualizadoEm` INTEGER NOT NULL,
+            `excluidoEm` INTEGER,
+            PRIMARY KEY(`publicId`),
+            FOREIGN KEY(`emprestimoPublicId`) REFERENCES `emprestimos`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION,
+            FOREIGN KEY(`lancamentoPublicId`) REFERENCES `lancamentos`(`publicId`) ON UPDATE NO ACTION ON DELETE NO ACTION
+        )
+    """
+
+    private val INDICES_PARCELAS_EMPRESTIMO_V8 = listOf(
+        "CREATE INDEX IF NOT EXISTS `index_parcelas_emprestimo_emprestimoPublicId` ON `parcelas_emprestimo` (`emprestimoPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_parcelas_emprestimo_lancamentoPublicId` ON `parcelas_emprestimo` (`lancamentoPublicId`)",
+        "CREATE INDEX IF NOT EXISTS `index_parcelas_emprestimo_emprestimoPublicId_numeroParcela` " +
+            "ON `parcelas_emprestimo` (`emprestimoPublicId`, `numeroParcela`)",
+        "CREATE INDEX IF NOT EXISTS `index_parcelas_emprestimo_status` ON `parcelas_emprestimo` (`status`)",
+        "CREATE INDEX IF NOT EXISTS `index_parcelas_emprestimo_dataVencimento` ON `parcelas_emprestimo` (`dataVencimento`)",
+        "CREATE INDEX IF NOT EXISTS `index_parcelas_emprestimo_atualizadoEm` ON `parcelas_emprestimo` (`atualizadoEm`)",
+        "CREATE INDEX IF NOT EXISTS `index_parcelas_emprestimo_excluidoEm` ON `parcelas_emprestimo` (`excluidoEm`)",
     )
 }

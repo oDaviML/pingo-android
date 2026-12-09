@@ -5,6 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.pingo.core.model.BeneficioVoucher
+import com.pingo.core.model.ClassificacaoFinanceiraLancamento
 import com.pingo.core.model.InstituicaoFinanceira
 import com.pingo.core.model.OrigemLancamento
 import com.pingo.core.model.StatusLancamento
@@ -56,6 +57,12 @@ import java.time.Instant
             childColumns = ["estornoDePublicId"],
             onDelete = ForeignKey.NO_ACTION,
         ),
+        ForeignKey(
+            entity = EmprestimoEntity::class,
+            parentColumns = ["publicId"],
+            childColumns = ["emprestimoPublicId"],
+            onDelete = ForeignKey.NO_ACTION,
+        ),
     ],
     indices = [
         Index("contaPublicId"),
@@ -71,6 +78,7 @@ import java.time.Instant
         Index("hashDuplicata"),
         Index("excluidoEm", "status", "tipo", "dataHora"),
         Index("estabelecimentoNormalizado"),
+        Index("emprestimoPublicId"),
     ],
 )
 data class LancamentoEntity(
@@ -105,4 +113,6 @@ data class LancamentoEntity(
     val beneficio: BeneficioVoucher? = null,
     val saldoObservadoCentavos: Long? = null,
     val contaPublicId: String? = null,
+    val emprestimoPublicId: String? = null,
+    val classificacaoFinanceira: ClassificacaoFinanceiraLancamento? = null,
 )

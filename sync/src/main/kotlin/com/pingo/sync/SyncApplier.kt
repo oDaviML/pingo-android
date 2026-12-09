@@ -8,10 +8,12 @@ import com.pingo.core.network.sync.AssinaturaSnapshotDto
 import com.pingo.core.network.sync.CategoriaSnapshotDto
 import com.pingo.core.network.sync.ConfiguracaoCartaoSnapshotDto
 import com.pingo.core.network.sync.ContaSnapshotDto
+import com.pingo.core.network.sync.EmprestimoSnapshotDto
 import com.pingo.core.network.sync.FaturaSnapshotDto
 import com.pingo.core.network.sync.InstrumentoSnapshotDto
 import com.pingo.core.network.sync.LancamentoSnapshotDto
 import com.pingo.core.network.sync.OcorrenciaRecorrenciaSnapshotDto
+import com.pingo.core.network.sync.ParcelaEmprestimoSnapshotDto
 import com.pingo.core.network.sync.PullChangesResult
 import com.pingo.core.network.sync.RecargaProgramadaVoucherSnapshotDto
 import com.pingo.core.network.sync.RecorrenciaSnapshotDto
@@ -29,10 +31,12 @@ internal class SyncApplier(private val database: PingoDatabase) {
             applyAssinaturas(result.assinaturas)
             applyFaturas(result.faturas)
             applyRecorrencias(result.recorrencias)
+            applyEmprestimos(result.emprestimos)
             applyLancamentos(result.lancamentos)
             applyReferenciasSaldoVoucher(result.referenciasSaldoVoucher)
             applyRecargasProgramadasVoucher(result.recargasProgramadasVoucher)
             applyOcorrenciasRecorrencia(result.ocorrenciasRecorrencia)
+            applyParcelasEmprestimo(result.parcelasEmprestimo)
         }
     }
 
@@ -142,6 +146,24 @@ internal class SyncApplier(private val database: PingoDatabase) {
             val local = database.ocorrenciaRecorrenciaDao().buscar(snapshot.publicId)
             if (local == null || !local.atualizadoEm.isAfter(snapshot.atualizadoEm.toInstantValue())) {
                 database.ocorrenciaRecorrenciaDao().upsert(snapshot.toEntity())
+            }
+        }
+    }
+
+    private suspend fun applyEmprestimos(snapshots: List<EmprestimoSnapshotDto>) {
+        for (snapshot in snapshots) {
+            val local = database.emprestimoDao().buscar(snapshot.publicId)
+            if (local == null || !local.atualizadoEm.isAfter(snapshot.atualizadoEm.toInstantValue())) {
+                database.emprestimoDao().upsert(snapshot.toEntity())
+            }
+        }
+    }
+
+    private suspend fun applyParcelasEmprestimo(snapshots: List<ParcelaEmprestimoSnapshotDto>) {
+        for (snapshot in snapshots) {
+            val local = database.parcelaEmprestimoDao().buscar(snapshot.publicId)
+            if (local == null || !local.atualizadoEm.isAfter(snapshot.atualizadoEm.toInstantValue())) {
+                database.parcelaEmprestimoDao().upsert(snapshot.toEntity())
             }
         }
     }

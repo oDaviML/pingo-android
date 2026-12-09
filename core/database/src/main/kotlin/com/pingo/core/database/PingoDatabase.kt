@@ -7,11 +7,13 @@ import com.pingo.core.database.dao.AssinaturaDao
 import com.pingo.core.database.dao.CategoriaDao
 import com.pingo.core.database.dao.ConfiguracaoCartaoDao
 import com.pingo.core.database.dao.ContaDao
+import com.pingo.core.database.dao.EmprestimoDao
 import com.pingo.core.database.dao.FaturaDao
 import com.pingo.core.database.dao.GestaoDeCategoriasDao
 import com.pingo.core.database.dao.InstrumentoDao
 import com.pingo.core.database.dao.LancamentoDao
 import com.pingo.core.database.dao.OcorrenciaRecorrenciaDao
+import com.pingo.core.database.dao.ParcelaEmprestimoDao
 import com.pingo.core.database.dao.RecargaProgramadaVoucherDao
 import com.pingo.core.database.dao.RecorrenciaDao
 import com.pingo.core.database.dao.ReferenciaSaldoVoucherDao
@@ -22,10 +24,12 @@ import com.pingo.core.database.entity.AssinaturaEntity
 import com.pingo.core.database.entity.CategoriaEntity
 import com.pingo.core.database.entity.ConfiguracaoCartaoEntity
 import com.pingo.core.database.entity.ContaEntity
+import com.pingo.core.database.entity.EmprestimoEntity
 import com.pingo.core.database.entity.FaturaEntity
 import com.pingo.core.database.entity.InstrumentoEntity
 import com.pingo.core.database.entity.LancamentoEntity
 import com.pingo.core.database.entity.OcorrenciaRecorrenciaEntity
+import com.pingo.core.database.entity.ParcelaEmprestimoEntity
 import com.pingo.core.database.entity.RecargaProgramadaVoucherEntity
 import com.pingo.core.database.entity.RecorrenciaEntity
 import com.pingo.core.database.entity.ReferenciaSaldoVoucherEntity
@@ -49,8 +53,10 @@ import com.pingo.core.database.entity.UsuarioEntity
         RecargaProgramadaVoucherEntity::class,
         RecorrenciaEntity::class,
         OcorrenciaRecorrenciaEntity::class,
+        EmprestimoEntity::class,
+        ParcelaEmprestimoEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 @TypeConverters(PingoTypeConverters::class)
@@ -85,8 +91,12 @@ abstract class PingoDatabase : RoomDatabase() {
 
     abstract fun ocorrenciaRecorrenciaDao(): OcorrenciaRecorrenciaDao
 
+    abstract fun emprestimoDao(): EmprestimoDao
+
+    abstract fun parcelaEmprestimoDao(): ParcelaEmprestimoDao
+
     companion object {
         const val NAME = "pingo.db"
-        const val VERSION = 7
+        const val VERSION = 8
     }
 }

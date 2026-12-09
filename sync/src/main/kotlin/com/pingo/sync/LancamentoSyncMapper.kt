@@ -33,6 +33,8 @@ internal fun LancamentoEntity.toChangeDto(): LancamentoChangeDto = LancamentoCha
     estabelecimentoNormalizado = estabelecimentoNormalizado,
     beneficio = beneficio?.toApiValue(),
     saldoObservadoCentavos = saldoObservadoCentavos,
+    emprestimoPublicId = emprestimoPublicId,
+    classificacaoFinanceira = classificacaoFinanceira?.toApiValue(),
 )
 
 internal fun LancamentoSnapshotDto.toEntity(local: LancamentoEntity? = null, fallbackContaPublicId: String? = null): LancamentoEntity =
@@ -68,4 +70,8 @@ internal fun LancamentoSnapshotDto.toEntity(local: LancamentoEntity? = null, fal
         estabelecimentoNormalizado = estabelecimentoNormalizado.resolver { local?.estabelecimentoNormalizado },
         beneficio = beneficio.resolver { local?.beneficio?.toApiValue() }?.let(::beneficioFromApi),
         saldoObservadoCentavos = saldoObservadoCentavos.resolver { local?.saldoObservadoCentavos },
+        emprestimoPublicId = emprestimoPublicId.resolver { local?.emprestimoPublicId },
+        classificacaoFinanceira = classificacaoFinanceira
+            .resolver { local?.classificacaoFinanceira?.toApiValue() }
+            ?.let(::classificacaoFinanceiraFromApi),
     )

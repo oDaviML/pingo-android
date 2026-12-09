@@ -66,3 +66,8 @@ enum class TemaDoApp {
     CLARO,
     ESCURO,
 }
+
+enum class ClassificacaoFinanceiraLancamento {
+    CREDITO_EMPRESTIMO,
+    DIVIDA_FINANCEIRA,
+}
