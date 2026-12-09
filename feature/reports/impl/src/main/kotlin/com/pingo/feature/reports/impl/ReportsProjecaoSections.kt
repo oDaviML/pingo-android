@@ -1,27 +1,28 @@
 package com.pingo.feature.reports.impl
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.pingo.core.designsystem.component.PingoBanner
 import com.pingo.core.designsystem.component.PingoBannerTone
+import com.pingo.core.designsystem.component.PingoButton
+import com.pingo.core.designsystem.component.PingoButtonType
 import com.pingo.core.designsystem.component.PingoCard
+import com.pingo.core.designsystem.component.PingoCheckbox
+import com.pingo.core.designsystem.component.PingoChoiceChip
+import com.pingo.core.designsystem.component.PingoCurrencyField
+import com.pingo.core.designsystem.component.PingoElevationLevel
+import com.pingo.core.designsystem.component.PingoText
+import com.pingo.core.designsystem.component.pingoElevation
+import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
+import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.emprestimo.MesProjetadoFluxoCaixa
 import com.pingo.core.model.emprestimo.PainelDividasFinanceiras
 import com.pingo.core.model.emprestimo.ProjecaoFluxoCaixa
@@ -53,32 +54,34 @@ fun SecaoDividasEProjecao(
 
 @Composable
 private fun PainelDividasCard(painel: PainelDividasFinanceiras, onAbrirEmprestimos: () -> Unit) {
-    PingoCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Dívidas financeiras vs consumo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Dívidas financeiras (mês)")
-                Text(Valores.formatar(painel.custoMensalDividasCentavos), fontWeight = FontWeight.Bold)
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Consumo do mês")
-                Text(Valores.formatar(painel.custoMensalConsumoCentavos))
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Total nominal restante")
-                Text(Valores.formatar(painel.totalNominalDividasCentavos))
-            }
-            painel.itensPriorizados.take(4).forEach { item ->
-                val cet = item.cetMensalPercentual?.let { " · CET $it%" } ?: ""
-                Text(
-                    "${item.titulo} (${item.origem}) · ${Valores.formatar(item.custoMensalCentavos)}/mês$cet",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            OutlinedButton(onClick = onAbrirEmprestimos, modifier = Modifier.fillMaxWidth()) {
-                Text("Gerenciar empréstimos")
-            }
+    val colors = PingoTheme.colors
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier.pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
+        contentPadding = PingoSpacing.lg,
+        gap = PingoSpacing.sm,
+    ) {
+        PingoText(text = "Dívidas financeiras vs consumo", style = PingoTheme.typography.subtitle)
+        LinhaValorRelatorio("Dívidas financeiras (mês)", Valores.formatar(painel.custoMensalDividasCentavos), colors.expense)
+        LinhaValorRelatorio("Consumo do mês", Valores.formatar(painel.custoMensalConsumoCentavos), colors.onBackground)
+        LinhaValorRelatorio("Total nominal restante", Valores.formatar(painel.totalNominalDividasCentavos), colors.onBackground)
+        painel.itensPriorizados.take(4).forEach { item ->
+            val cet = item.cetMensalPercentual?.let { " · CET $it%" } ?: ""
+            PingoText(
+                text = "${item.titulo} (${item.origem}) · ${Valores.formatar(item.custoMensalCentavos)}/mês$cet",
+                style = PingoTheme.typography.caption,
+                color = colors.onSurfaceVariant,
+            )
         }
+        PingoButton(text = "Gerenciar empréstimos", onClick = onAbrirEmprestimos, type = PingoButtonType.Tonal, fillWidth = true)
+    }
+}
+
+@Composable
+private fun LinhaValorRelatorio(rotulo: String, valor: String, cor: androidx.compose.ui.graphics.Color) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        PingoText(text = rotulo, style = PingoTheme.typography.bodySmall, color = PingoTheme.colors.onSurfaceVariant)
+        PingoText(text = valor, style = PingoTheme.typography.amount, color = cor)
     }
 }
 
@@ -90,35 +93,53 @@ private fun ProjecaoFluxoCaixaCard(
     onAlternarSalarioConsignado: (Boolean) -> Unit,
     onAtualizarDecimoTerceiro: (String) -> Unit,
 ) {
-    PingoCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Projeção dos próximos meses", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            projecao.primeiroMesDeficit?.let { mes ->
-                PingoBanner(
-                    title = "Atenção: déficit projetado em $mes",
-                    description = "O mês já nasce negativo antes de novos gastos.",
-                    tone = PingoBannerTone.Warning,
-                )
-            }
-            ControlesProjecao(
-                parametros = parametros,
-                onSelecionarHorizonte = onSelecionarHorizonte,
-                onAlternarSalarioConsignado = onAlternarSalarioConsignado,
-                onAtualizarDecimoTerceiro = onAtualizarDecimoTerceiro,
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier.pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
+        contentPadding = PingoSpacing.lg,
+        gap = PingoSpacing.md,
+    ) {
+        PingoText(text = "Projeção dos próximos meses", style = PingoTheme.typography.subtitle)
+        projecao.primeiroMesDeficit?.let { mes ->
+            PingoBanner(
+                title = "Atenção: déficit projetado em $mes",
+                description = "O mês já nasce negativo antes de novos gastos.",
+                tone = PingoBannerTone.Warning,
+                showTrailingChevron = false,
             )
-            projecao.meses.forEach { mes -> LinhaMesProjetado(mes) }
-            if (projecao.marcosAlivio.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text("Quando meu mês folga?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                projecao.marcosAlivio.forEach { marco ->
-                    Text(
-                        "${marco.mes} libera +${Valores.formatar(marco.valorLiberadoMensalCentavos)}/mês " +
-                            "(${marco.descricoesEncerradas.joinToString()})",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
+        }
+        ControlesProjecao(
+            parametros = parametros,
+            onSelecionarHorizonte = onSelecionarHorizonte,
+            onAlternarSalarioConsignado = onAlternarSalarioConsignado,
+            onAtualizarDecimoTerceiro = onAtualizarDecimoTerceiro,
+        )
+        projecao.meses.forEach { mes -> LinhaMesProjetado(mes) }
+        if (projecao.marcosAlivio.isNotEmpty()) {
+            BlocoMarcosAlivio(projecao)
+        }
+    }
+}
+
+@Composable
+private fun BlocoMarcosAlivio(projecao: ProjecaoFluxoCaixa) {
+    val colors = PingoTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(color = colors.incomeContainer, shape = RoundedCornerShape(PingoRadius.md))
+            .padding(PingoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
+    ) {
+        PingoText(text = "Quando meu mês folga?", style = PingoTheme.typography.label, color = colors.income)
+        projecao.marcosAlivio.forEach { marco ->
+            PingoText(
+                text = "${marco.mes} libera +${Valores.formatar(
+                    marco.valorLiberadoMensalCentavos,
+                )}/mês (${marco.descricoesEncerradas.joinToString()})",
+                style = PingoTheme.typography.caption,
+                color = colors.income,
+            )
         }
     }
 }
@@ -130,43 +151,33 @@ private fun ControlesProjecao(
     onAlternarSalarioConsignado: (Boolean) -> Unit,
     onAtualizarDecimoTerceiro: (String) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
         listOf(3, 6, 12).forEach { meses ->
-            FilterChip(
-                selected = parametros.horizonteMeses == meses,
-                onClick = { onSelecionarHorizonte(meses) },
-                label = { Text("${meses}m") },
-            )
+            PingoChoiceChip(text = "${meses}m", selected = parametros.horizonteMeses == meses, onClick = { onSelecionarHorizonte(meses) })
         }
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("Salário já vem com consignado descontado", style = MaterialTheme.typography.bodySmall)
-        Switch(
-            checked = parametros.salarioLiquidoJaDescontaConsignado,
-            onCheckedChange = onAlternarSalarioConsignado,
-        )
-    }
-    OutlinedTextField(
+    PingoCheckbox(
+        checked = parametros.salarioLiquidoJaDescontaConsignado,
+        onCheckedChange = onAlternarSalarioConsignado,
+        label = "Salário já vem com consignado descontado",
+    )
+    PingoCurrencyField(
         value = parametros.decimoTerceiroReais,
         onValueChange = onAtualizarDecimoTerceiro,
-        label = { Text("13º previsto em dez (R$, opcional)") },
-        modifier = Modifier.fillMaxWidth(),
+        label = "13º previsto em dez (opcional)",
     )
 }
 
 @Composable
 private fun LinhaMesProjetado(mes: MesProjetadoFluxoCaixa) {
-    val cor = if (mes.emDeficit) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    val colors = PingoTheme.colors
+    val cor = if (mes.emDeficit) colors.expense else colors.income
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("${mes.mes}", fontWeight = FontWeight.Medium)
-        Text(
-            "Saldo ${Valores.formatar(mes.saldoProjetadoCentavos)} · Acum. ${Valores.formatar(mes.caixaAcumuladoCentavos)}",
+        PingoText(text = "${mes.mes}", style = PingoTheme.typography.bodySmall)
+        PingoText(
+            text = "Saldo ${Valores.formatar(mes.saldoProjetadoCentavos)} · Acum. ${Valores.formatar(mes.caixaAcumuladoCentavos)}",
             color = cor,
-            style = MaterialTheme.typography.bodySmall,
+            style = PingoTheme.typography.bodySmall,
         )
     }
 }

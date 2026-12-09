@@ -6,15 +6,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,10 +29,17 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pingo.core.designsystem.component.AbaInferior
 import com.pingo.core.designsystem.component.PingoBottomBar
+import com.pingo.core.designsystem.component.PingoButton
+import com.pingo.core.designsystem.component.PingoButtonSize
+import com.pingo.core.designsystem.component.PingoButtonType
 import com.pingo.core.designsystem.component.PingoCard
+import com.pingo.core.designsystem.component.PingoElevationLevel
 import com.pingo.core.designsystem.component.PingoHomeTopBar
 import com.pingo.core.designsystem.component.PingoSkeletonList
+import com.pingo.core.designsystem.component.PingoStatusTag
 import com.pingo.core.designsystem.component.PingoText
+import com.pingo.core.designsystem.component.pingoElevation
+import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.OrigemLancamento
@@ -340,25 +347,36 @@ private fun BlocoChecklistConsignadoInicio(
         return
     }
     val primeiro = itens.first()
-    PingoCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PingoSpacing.sm)) {
-            PingoText(text = "Conferir Consignado CLT", style = PingoTheme.typography.subtitle)
-            PingoText(
-                text = "${primeiro.apelido} · Parcela ${primeiro.numeroParcela} (${Valores.formatar(primeiro.valorNominalCentavos)}) " +
-                    "em ${primeiro.dataVencimento}",
-                style = PingoTheme.typography.caption,
-                color = PingoTheme.colors.onSurfaceVariant,
+    val colors = PingoTheme.colors
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier.fillMaxWidth().pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
+        contentPadding = PingoSpacing.lg,
+        gap = PingoSpacing.sm,
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            PingoText(text = "Conferir Consignado CLT", style = PingoTheme.typography.subtitle, modifier = Modifier.weight(1f))
+            PingoStatusTag(label = "Pendente", containerColor = colors.warningContainer, contentColor = colors.onWarningContainer)
+        }
+        PingoText(
+            text = "${primeiro.apelido} · Parcela ${primeiro.numeroParcela} (${Valores.formatar(primeiro.valorNominalCentavos)}) " +
+                "em ${primeiro.dataVencimento}",
+            style = PingoTheme.typography.caption,
+            color = colors.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
+            PingoButton(
+                text = "Descontada em folha",
+                onClick = { onConfirmar(primeiro.parcelaPublicId) },
+                type = PingoButtonType.Primary,
+                size = PingoButtonSize.Small,
             )
-            androidx.compose.foundation.layout.Row(
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(PingoSpacing.sm),
-            ) {
-                OutlinedButton(onClick = { onConfirmar(primeiro.parcelaPublicId) }) {
-                    Text("Descontada em folha")
-                }
-                OutlinedButton(onClick = onAbrirEmprestimos) {
-                    Text("Ver empréstimos")
-                }
-            }
+            PingoButton(
+                text = "Ver empréstimos",
+                onClick = onAbrirEmprestimos,
+                type = PingoButtonType.Outline,
+                size = PingoButtonSize.Small,
+            )
         }
     }
 }

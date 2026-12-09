@@ -1,5 +1,6 @@
 package com.pingo.feature.transactions.impl
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,13 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,9 +18,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pingo.core.designsystem.component.PingoBottomSheet
+import com.pingo.core.designsystem.component.PingoButton
+import com.pingo.core.designsystem.component.PingoButtonType
+import com.pingo.core.designsystem.component.PingoCard
+import com.pingo.core.designsystem.component.PingoChoiceChip
+import com.pingo.core.designsystem.component.PingoCurrencyField
+import com.pingo.core.designsystem.component.PingoElevationLevel
+import com.pingo.core.designsystem.component.PingoText
+import com.pingo.core.designsystem.component.PingoTextField
+import com.pingo.core.designsystem.component.pingoElevation
+import com.pingo.core.designsystem.theme.PingoRadius
+import com.pingo.core.designsystem.theme.PingoSpacing
+import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.ClassificacaoFinanceiraLancamento
 import com.pingo.core.model.TipoLancamento
 
@@ -45,29 +54,26 @@ fun DetalheDoLancamentoScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().testTag("detalhe-$publicId")) {
-        Box(modifier = Modifier.weight(1f)) {
-            DetalheDoLancamentoContent(
-                state = state,
-                onEvent = viewModel::onEvent,
-                onVoltar = onBack,
+    Box(modifier = Modifier.fillMaxSize().background(PingoTheme.colors.background).testTag("detalhe-$publicId")) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f)) {
+                DetalheDoLancamentoContent(state = state, onEvent = viewModel::onEvent, onVoltar = onBack)
+            }
+            BarraClassificacaoEAntecipacao(
+                extraState = extraState,
+                onAlterarClassificacao = extraViewModel::alterarClassificacao,
+                onAbrirAntecipacao = { mostrarAntecipacao = true },
             )
         }
-        BarraClassificacaoEAntecipacao(
-            extraState = extraState,
-            onAlterarClassificacao = extraViewModel::alterarClassificacao,
-            onAbrirAntecipacao = { mostrarAntecipacao = true },
-        )
-    }
-
-    if (mostrarAntecipacao) {
-        AnteciparParcelasCartaoDialog(
-            onDismiss = { mostrarAntecipacao = false },
-            onConfirmar = { qtd, valor ->
-                extraViewModel.anteciparParcelasCartao(qtd, valor)
-                mostrarAntecipacao = false
-            },
-        )
+        if (mostrarAntecipacao) {
+            AnteciparParcelasCartaoSheet(
+                onDismiss = { mostrarAntecipacao = false },
+                onConfirmar = { qtd, valor ->
+                    extraViewModel.anteciparParcelasCartao(qtd, valor)
+                    mostrarAntecipacao = false
+                },
+            )
+        }
     }
 }
 
@@ -78,72 +84,78 @@ private fun BarraClassificacaoEAntecipacao(
     onAbrirAntecipacao: () -> Unit,
 ) {
     val lancamento = extraState.lancamento ?: return
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier
+            .padding(horizontal = PingoSpacing.xl, vertical = PingoSpacing.sm)
+            .pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
+        contentPadding = PingoSpacing.md,
+        gap = PingoSpacing.sm,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = lancamento.classificacaoFinanceira == null,
-                onClick = { onAlterarClassificacao(null) },
-                label = { Text("Normal") },
-            )
+        PingoText(text = "Classificação financeira", style = PingoTheme.typography.caption, color = PingoTheme.colors.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
+            PingoChoiceChip(text = "Normal", selected = lancamento.classificacaoFinanceira == null, onClick = {
+                onAlterarClassificacao(null)
+            })
             if (lancamento.tipo == TipoLancamento.RECEITA) {
-                FilterChip(
+                PingoChoiceChip(
+                    text = "Crédito empréstimo",
                     selected = lancamento.classificacaoFinanceira == ClassificacaoFinanceiraLancamento.CREDITO_EMPRESTIMO,
                     onClick = { onAlterarClassificacao(ClassificacaoFinanceiraLancamento.CREDITO_EMPRESTIMO) },
-                    label = { Text("Crédito empréstimo") },
                 )
             } else if (lancamento.tipo == TipoLancamento.DESPESA) {
-                FilterChip(
+                PingoChoiceChip(
+                    text = "Dívida financeira",
                     selected = lancamento.classificacaoFinanceira == ClassificacaoFinanceiraLancamento.DIVIDA_FINANCEIRA,
                     onClick = { onAlterarClassificacao(ClassificacaoFinanceiraLancamento.DIVIDA_FINANCEIRA) },
-                    label = { Text("Dívida financeira") },
                 )
             }
         }
         if (extraState.podeAnteciparParcelasCartao) {
-            OutlinedButton(onClick = onAbrirAntecipacao, modifier = Modifier.fillMaxWidth()) {
-                Text("Antecipar parcelas no cartão (com desconto)")
-            }
+            PingoButton(
+                text = "Antecipar parcelas no cartão (com desconto)",
+                onClick = onAbrirAntecipacao,
+                type = PingoButtonType.Tonal,
+                fillWidth = true,
+            )
         }
     }
 }
 
 @Composable
-private fun AnteciparParcelasCartaoDialog(onDismiss: () -> Unit, onConfirmar: (Int, Long) -> Unit) {
+private fun AnteciparParcelasCartaoSheet(onDismiss: () -> Unit, onConfirmar: (Int, Long) -> Unit) {
     var quantidade by remember { mutableStateOf("1") }
     var valorPago by remember { mutableStateOf("") }
-    AlertDialog(
+    PingoBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text("Antecipar últimas parcelas do cartão") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = quantidade,
-                    onValueChange = { quantidade = it },
-                    label = { Text("Parcelas finais") },
-                )
-                OutlinedTextField(
-                    value = valorPago,
-                    onValueChange = { valorPago = it },
-                    label = { Text("Valor com desconto (R$)") },
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val qtd = quantidade.toIntOrNull()
-                    val centavos = valorPago.replace(".", "").replace(",", ".").toDoubleOrNull()?.let {
-                        kotlin.math.round(it * 100.0).toLong()
-                    }
-                    if (qtd != null && centavos != null) {
-                        onConfirmar(qtd, centavos)
-                    }
-                },
-            ) { Text("Antecipar na fatura atual") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
-    )
+        title = "Antecipar parcelas do cartão",
+        subtitle = "Transfira as últimas parcelas para a fatura atual com desconto.",
+    ) {
+        PingoTextField(
+            value = quantidade,
+            onValueChange = { quantidade = it },
+            label = "Parcelas finais",
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
+        PingoCurrencyField(
+            value = valorPago,
+            onValueChange = { valorPago = it },
+            label = "Valor com desconto (R$)",
+        )
+        PingoButton(
+            text = "Antecipar na fatura atual",
+            onClick = {
+                val qtd = quantidade.toIntOrNull() ?: 0
+                val centavos = valorPago.replace(".", "").replace(",", ".").toDoubleOrNull()?.let {
+                    kotlin.math.round(it * 100.0).toLong()
+                } ?: 0L
+                if (qtd > 0 && centavos > 0L) {
+                    onConfirmar(qtd, centavos)
+                }
+            },
+            type = PingoButtonType.Primary,
+            fillWidth = true,
+        )
+        PingoButton(text = "Cancelar", onClick = onDismiss, type = PingoButtonType.Text, fillWidth = true)
+    }
 }

@@ -3,61 +3,81 @@ package com.pingo.feature.settings.impl.mcp
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pingo.core.designsystem.component.PingoBanner
+import com.pingo.core.designsystem.component.PingoBannerTone
+import com.pingo.core.designsystem.component.PingoTopBar
 import com.pingo.core.designsystem.icon.PingoIcons
-import kotlinx.coroutines.launch
+import com.pingo.core.designsystem.theme.PingoSpacing
+import com.pingo.core.designsystem.theme.PingoTheme
+import kotlinx.coroutines.delay
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AgentesMcpScreen(onBack: () -> Unit, viewModel: AgentesMcpViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    var mensagemCopiada by remember { mutableStateOf<String?>(null) }
     val copiarTexto: (String, String) -> Unit = { rotulo, texto ->
         copiarParaAreaDeTransferencia(context, rotulo, texto)
-        scope.launch { snackbarHostState.showSnackbar("$rotulo copiado.") }
+        mensagemCopiada = "$rotulo copiado."
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Agentes IA / MCP") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(PingoIcons.ArrowLeft, contentDescription = "Voltar") } },
+    LaunchedEffect(mensagemCopiada) {
+        if (mensagemCopiada != null) {
+            delay(3_000L)
+            mensagemCopiada = null
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(PingoTheme.colors.background).systemBarsPadding()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            PingoTopBar(
+                title = "Agentes IA / MCP",
+                onBack = onBack,
+                actionIcon = PingoIcons.Plus,
+                actionContentDescription = "Novo token MCP",
+                onAction = viewModel::abrirDialogoCriar,
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = viewModel::abrirDialogoCriar) {
-                Icon(PingoIcons.Plus, contentDescription = "Novo token MCP")
-            }
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { padding ->
-        AgentesMcpContent(
-            padding = padding,
-            state = state,
-            onSelecionarCliente = viewModel::selecionarCliente,
-            onCopiar = copiarTexto,
-            onRevogar = viewModel::solicitarRevogacao,
+            BannerCopia(mensagem = mensagemCopiada, onDismiss = { mensagemCopiada = null })
+            AgentesMcpContent(
+                modifier = Modifier.weight(1f),
+                state = state,
+                onSelecionarCliente = viewModel::selecionarCliente,
+                onCopiar = copiarTexto,
+                onNovoToken = viewModel::abrirDialogoCriar,
+                onRevogar = viewModel::solicitarRevogacao,
+            )
+        }
+        AgentesMcpDialogosHost(state = state, viewModel = viewModel, onCopiar = copiarTexto)
+    }
+}
+
+@Composable
+private fun BannerCopia(mensagem: String?, onDismiss: () -> Unit) {
+    mensagem?.let { msg ->
+        PingoBanner(
+            title = msg,
+            tone = PingoBannerTone.Info,
+            onClick = onDismiss,
+            showTrailingChevron = false,
+            modifier = Modifier.padding(horizontal = PingoSpacing.xl, vertical = PingoSpacing.xs),
         )
     }
-
-    AgentesMcpDialogosHost(state = state, viewModel = viewModel, onCopiar = copiarTexto)
 }
 
 @Composable

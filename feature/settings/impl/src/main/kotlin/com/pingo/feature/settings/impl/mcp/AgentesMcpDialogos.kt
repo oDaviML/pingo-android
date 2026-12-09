@@ -1,27 +1,31 @@
 package com.pingo.feature.settings.impl.mcp
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
+import com.pingo.core.designsystem.component.PingoBanner
+import com.pingo.core.designsystem.component.PingoBannerTone
+import com.pingo.core.designsystem.component.PingoBottomSheet
+import com.pingo.core.designsystem.component.PingoButton
+import com.pingo.core.designsystem.component.PingoButtonType
+import com.pingo.core.designsystem.component.PingoChoiceChip
+import com.pingo.core.designsystem.component.PingoDestructiveDialog
+import com.pingo.core.designsystem.component.PingoText
+import com.pingo.core.designsystem.component.PingoTextField
+import com.pingo.core.designsystem.theme.PingoRadius
+import com.pingo.core.designsystem.theme.PingoSpacing
+import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.network.CreateApiTokenResponseDto
 
 @Composable
@@ -29,53 +33,48 @@ internal fun CriarTokenMcpDialog(processando: Boolean, onDismiss: () -> Unit, on
     var nome by remember { mutableStateOf("") }
     var escrita by remember { mutableStateOf(false) }
     var validadeDias by remember { mutableStateOf<Int?>(90) }
-    AlertDialog(
+
+    PingoBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text("Novo token MCP") },
-        text = {
-            CriarTokenCampos(
-                nome = nome,
-                onNomeChange = { nome = it },
-                escrita = escrita,
-                onEscritaChange = { escrita = it },
-                validadeDias = validadeDias,
-                onValidadeChange = { validadeDias = it },
-            )
-        },
-        confirmButton = {
-            Button(enabled = !processando, onClick = { onConfirmar(nome, escrita, validadeDias) }) { Text("Gerar token") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
-    )
+        title = "Novo token MCP",
+        subtitle = "O segredo será exibido uma única vez após a criação.",
+    ) {
+        PingoTextField(value = nome, onValueChange = { nome = it }, label = "Rótulo do agente (ex.: Antigravity)")
+        SeletorPermissaoEValidade(
+            escrita = escrita,
+            onEscritaChange = { escrita = it },
+            validadeDias = validadeDias,
+            onValidadeChange = { validadeDias = it },
+        )
+        PingoButton(
+            text = "Gerar token",
+            onClick = { onConfirmar(nome, escrita, validadeDias) },
+            type = PingoButtonType.Primary,
+            enabled = !processando && nome.isNotBlank(),
+            loading = processando,
+            fillWidth = true,
+        )
+        PingoButton(text = "Cancelar", onClick = onDismiss, type = PingoButtonType.Text, fillWidth = true)
+    }
 }
 
 @Composable
-private fun CriarTokenCampos(
-    nome: String,
-    onNomeChange: (String) -> Unit,
+private fun SeletorPermissaoEValidade(
     escrita: Boolean,
     onEscritaChange: (Boolean) -> Unit,
     validadeDias: Int?,
     onValidadeChange: (Int?) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedTextField(
-            value = nome,
-            onValueChange = onNomeChange,
-            label = { Text("Rótulo do agente (ex.: Antigravity)") },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(if (escrita) "Leitura e escrita" else "Somente leitura", style = MaterialTheme.typography.bodyMedium)
-            Switch(checked = escrita, onCheckedChange = onEscritaChange)
+    Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
+        PingoText(text = "Permissão", style = PingoTheme.typography.bodySmall, color = PingoTheme.colors.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
+            PingoChoiceChip(text = "Somente leitura", selected = !escrita, onClick = { onEscritaChange(false) })
+            PingoChoiceChip(text = "Leitura e escrita", selected = escrita, onClick = { onEscritaChange(true) })
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(30 to "30d", 90 to "90d", 365 to "1a", null to "Sem").forEach { (dias, rotulo) ->
-                FilterChip(selected = validadeDias == dias, onClick = { onValidadeChange(dias) }, label = { Text(rotulo) })
+        PingoText(text = "Validade", style = PingoTheme.typography.bodySmall, color = PingoTheme.colors.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
+            listOf(30 to "30d", 90 to "90d", 365 to "1 ano", null to "Sem").forEach { (dias, rotulo) ->
+                PingoChoiceChip(text = rotulo, selected = validadeDias == dias, onClick = { onValidadeChange(dias) })
             }
         }
     }
@@ -83,27 +82,38 @@ private fun CriarTokenCampos(
 
 @Composable
 internal fun TokenCriadoDialog(criado: CreateApiTokenResponseDto, onCopiar: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    val colors = PingoTheme.colors
+    PingoBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text("Token gerado (copie agora)") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Por segurança, este token não será exibido novamente.", style = MaterialTheme.typography.bodySmall)
-                Text(criado.token, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                OutlinedButton(onClick = onCopiar, modifier = Modifier.fillMaxWidth()) { Text("Copiar token") }
-            }
-        },
-        confirmButton = { Button(onClick = onDismiss) { Text("Entendi") } },
-    )
+        title = "Token gerado",
+        subtitle = "Copie agora para configurar seu agente.",
+    ) {
+        PingoBanner(
+            title = "Por segurança, este segredo não será exibido novamente.",
+            tone = PingoBannerTone.Warning,
+            showTrailingChevron = false,
+        )
+        PingoText(
+            text = criado.token,
+            style = PingoTheme.typography.caption.copy(fontFamily = FontFamily.Monospace),
+            color = colors.onBackground,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(color = colors.surfaceVariant, shape = RoundedCornerShape(PingoRadius.md))
+                .padding(PingoSpacing.md),
+        )
+        PingoButton(text = "Copiar token", onClick = onCopiar, type = PingoButtonType.Tonal, fillWidth = true)
+        PingoButton(text = "Entendi", onClick = onDismiss, type = PingoButtonType.Primary, fillWidth = true)
+    }
 }
 
 @Composable
 internal fun RevogarTokenDialog(nome: String, onDismiss: () -> Unit, onConfirmar: () -> Unit) {
-    AlertDialog(
+    PingoDestructiveDialog(
+        title = "Revogar token",
+        description = "O agente \"$nome\" perderá acesso imediato à sua conta via MCP.",
+        confirmText = "Revogar",
+        onConfirm = onConfirmar,
         onDismissRequest = onDismiss,
-        title = { Text("Revogar token") },
-        text = { Text("O agente \"$nome\" perderá acesso imediato à sua conta via MCP.") },
-        confirmButton = { Button(onClick = onConfirmar) { Text("Revogar") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
     )
 }
