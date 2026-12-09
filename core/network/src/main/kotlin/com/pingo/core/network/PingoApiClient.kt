@@ -23,6 +23,12 @@ interface PingoApiClient {
     suspend fun recordConsent(version: String): ApiConsent
 
     suspend fun deleteAccount()
+
+    suspend fun listarTokensApi(): List<ApiTokenSummaryDto> = emptyList()
+
+    suspend fun criarTokenApi(request: CreateApiTokenRequestDto): CreateApiTokenResponseDto = throw UnsupportedOperationException()
+
+    suspend fun revogarTokenApi(publicId: String) = Unit
 }
 
 data class ApiConsent(val consentedAt: String?, val version: String?)
