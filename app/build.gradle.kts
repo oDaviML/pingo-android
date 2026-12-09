@@ -15,13 +15,13 @@ val localProperties = Properties().apply {
 
 fun localProperty(key: String, fallback: String): String = localProperties.getProperty(key) ?: System.getenv(key) ?: fallback
 
-val versaoDoBuild = providers.gradleProperty("pingo.versionName").orNull ?: "0.8.1"
+val versaoDoBuild = providers.gradleProperty("pingo.versionName").orNull ?: "0.8.2"
 
 android {
     namespace = "com.pingo"
     defaultConfig {
         applicationId = "com.pingo"
-        versionCode = 10
+        versionCode = 11
         versionName = versaoDoBuild
         buildConfigField("String", "AUTH0_DOMAIN", "\"${localProperty("pingo.auth0.domain", "")}\"")
         buildConfigField("String", "AUTH0_CLIENT_ID", "\"${localProperty("pingo.auth0.clientId", "")}\"")
