@@ -130,6 +130,7 @@ fun SettingsScreen(
     permissaoDeNotificacao: PermissaoDeNotificacaoSettings = rememberPermissaoDeNotificacaoSettings(),
     onLoggedOut: () -> Unit = onAccountDeleted,
     onAbrirCategoriasERegras: () -> Unit = {},
+    onAbrirAgentesMcp: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -152,6 +153,7 @@ fun SettingsScreen(
         onBack = onBack,
         onShowTerm = { showTerm = true },
         onAbrirCategoriasERegras = onAbrirCategoriasERegras,
+        onAbrirAgentesMcp = onAbrirAgentesMcp,
     )
 
     SettingsDialogs(showTerm = showTerm, onDismissTerm = { showTerm = false }, state = state, viewModel = viewModel)
@@ -168,6 +170,7 @@ private fun SettingsBody(
     onBack: () -> Unit,
     onShowTerm: () -> Unit,
     onAbrirCategoriasERegras: () -> Unit,
+    onAbrirAgentesMcp: () -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -186,7 +189,7 @@ private fun SettingsBody(
             ),
             aparencia = SettingsAparenciaUi(tema = state.tema, onAbrirTema = viewModel::abrirSheetTema),
             conta = SettingsContaUi(state.nomeUsuario, state.emailUsuario, viewModel::solicitarLogout),
-            seguranca = criarSegurancaUi(state, viewModel, context, onAbrirCategoriasERegras),
+            seguranca = criarSegurancaUi(state, viewModel, context, onAbrirCategoriasERegras, onAbrirAgentesMcp),
             privacidade = SettingsPrivacidadeUi(
                 telemetriaOptIn = state.telemetriaOptIn,
                 onToggleTelemetria = viewModel::alternarTelemetria,
@@ -278,6 +281,7 @@ private fun criarSegurancaUi(
     viewModel: SettingsViewModel,
     context: Context,
     onAbrirCategoriasERegras: () -> Unit,
+    onAbrirAgentesMcp: () -> Unit,
 ): SettingsSegurancaUi = SettingsSegurancaUi(
     biometriaAtiva = state.biometriaAtiva,
     disponibilidadeBiometria = state.disponibilidadeBiometria,
@@ -288,6 +292,7 @@ private fun criarSegurancaUi(
     onAbrirTempoBloqueio = viewModel::abrirSheetTempoBloqueio,
     onAbrirConfiguracoesSeguranca = { context.encontrarActivity()?.let(viewModel::abrirConfiguracoesDeSeguranca) },
     onAbrirCategoriasERegras = onAbrirCategoriasERegras,
+    onAbrirAgentesMcp = onAbrirAgentesMcp,
 )
 
 private fun criarSobreUi(state: SettingsUiState, viewModel: SettingsViewModel, context: Context): SettingsSobreUi = SettingsSobreUi(

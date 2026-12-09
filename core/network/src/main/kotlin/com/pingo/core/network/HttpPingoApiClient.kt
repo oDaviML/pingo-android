@@ -129,6 +129,42 @@ class HttpPingoApiClient @Inject constructor(
         Unit
     }
 
+    override suspend fun listarTokensApi(): List<ApiTokenSummaryDto> = withContext(dispatchers.io) {
+        val body = executeAuthenticated { token ->
+            Request.Builder()
+                .url("$baseUrl/account/tokens")
+                .header(AUTHORIZATION_HEADER, "Bearer $token")
+                .get()
+                .build()
+        }
+
+        json.decodeFromString(ListApiTokensResponseDto.serializer(), body).tokens
+    }
+
+    override suspend fun criarTokenApi(request: CreateApiTokenRequestDto): CreateApiTokenResponseDto = withContext(dispatchers.io) {
+        val body = executeAuthenticated { token ->
+            postJson(
+                url = "$baseUrl/account/tokens",
+                token = token,
+                body = json.encodeToString(CreateApiTokenRequestDto.serializer(), request),
+            )
+        }
+
+        json.decodeFromString(CreateApiTokenResponseDto.serializer(), body)
+    }
+
+    override suspend fun revogarTokenApi(publicId: String): Unit = withContext(dispatchers.io) {
+        executeAuthenticated { token ->
+            Request.Builder()
+                .url("$baseUrl/account/tokens/$publicId")
+                .header(AUTHORIZATION_HEADER, "Bearer $token")
+                .delete()
+                .build()
+        }
+
+        Unit
+    }
+
     private fun postJson(url: String, token: String, body: String): Request = Request.Builder()
         .url(url)
         .header(AUTHORIZATION_HEADER, "Bearer $token")

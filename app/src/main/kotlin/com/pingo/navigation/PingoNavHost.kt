@@ -52,6 +52,7 @@ import com.pingo.feature.review.impl.ReviewScreen
 import com.pingo.feature.settings.api.SettingsRoute
 import com.pingo.feature.settings.impl.CategoriasERegrasScreen
 import com.pingo.feature.settings.impl.SettingsScreen
+import com.pingo.feature.settings.impl.mcp.AgentesMcpScreen
 import com.pingo.feature.transactions.api.TransactionsRoute
 import com.pingo.feature.transactions.impl.DetalheDoLancamentoScreen
 import com.pingo.feature.transactions.impl.NovoLancamentoScreen
@@ -283,10 +284,14 @@ private fun NavGraphBuilder.telasDeApoio(navController: NavHostController) {
             onAccountDeleted = { navController.toOnboarding() },
             onLoggedOut = { navController.toOnboarding() },
             onAbrirCategoriasERegras = { navController.navigate(SettingsRoute.CATEGORIAS_E_REGRAS_ROUTE) },
+            onAbrirAgentesMcp = { navController.navigate(SettingsRoute.AGENTES_MCP_ROUTE) },
         )
     }
     composable(SettingsRoute.CATEGORIAS_E_REGRAS_ROUTE) {
         CategoriasERegrasScreen(onBack = { navController.popBackStack() })
+    }
+    composable(SettingsRoute.AGENTES_MCP_ROUTE) {
+        AgentesMcpScreen(onBack = { navController.popBackStack() })
     }
 }
 

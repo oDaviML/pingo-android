@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:notifications"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.compose.material3)
     testImplementation(project(":core:testing"))
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.ext.junit)

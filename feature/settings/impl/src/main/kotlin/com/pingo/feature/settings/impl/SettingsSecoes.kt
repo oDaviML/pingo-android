@@ -112,31 +112,8 @@ private fun ContaCabecalho(nome: String, email: String) {
 
 @Composable
 internal fun SegurancaCartao(seguranca: SettingsSegurancaUi) {
-    val shape = RoundedCornerShape(PingoRadius.xl)
     Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
-        PingoCard(
-            modifier = Modifier.pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
-            contentPadding = 0.dp,
-            gap = 0.dp,
-        ) {
-            ToggleSettingsRow(
-                icon = PingoIcons.Fingerprint,
-                title = "Biometria ao abrir o app",
-                subtitle = "Exige digital, facial ou senha do aparelho",
-                checked = seguranca.biometriaAtiva,
-                onCheckedChange = seguranca.onToggleBiometria,
-                testTag = "switch_biometria",
-            )
-            SettingsDivider()
-            SettingsRow("Bloquear após", seguranca.tempoBloqueio.rotulo, PingoIcons.Lock, seguranca.onAbrirTempoBloqueio)
-            SettingsDivider()
-            SettingsRow(
-                title = "Categorias e regras aprendidas",
-                subtitle = "Criar, editar, arquivar e limpar regras",
-                icon = PingoIcons.Tag,
-                onClick = seguranca.onAbrirCategoriasERegras,
-            )
-        }
+        SegurancaOpcoesCard(seguranca = seguranca)
         seguranca.mensagemSeguranca?.let { mensagem ->
             PingoBanner(
                 title = "Bloqueio por biometria",
@@ -145,6 +122,41 @@ internal fun SegurancaCartao(seguranca: SettingsSegurancaUi) {
                 onClick = if (seguranca.mostrarAtalhoCadastroBiometria) seguranca.onAbrirConfiguracoesSeguranca else null,
             )
         }
+    }
+}
+
+@Composable
+private fun SegurancaOpcoesCard(seguranca: SettingsSegurancaUi) {
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier.pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
+        contentPadding = 0.dp,
+        gap = 0.dp,
+    ) {
+        ToggleSettingsRow(
+            icon = PingoIcons.Fingerprint,
+            title = "Biometria ao abrir o app",
+            subtitle = "Exige digital, facial ou senha do aparelho",
+            checked = seguranca.biometriaAtiva,
+            onCheckedChange = seguranca.onToggleBiometria,
+            testTag = "switch_biometria",
+        )
+        SettingsDivider()
+        SettingsRow("Bloquear após", seguranca.tempoBloqueio.rotulo, PingoIcons.Lock, seguranca.onAbrirTempoBloqueio)
+        SettingsDivider()
+        SettingsRow(
+            title = "Categorias e regras aprendidas",
+            subtitle = "Criar, editar, arquivar e limpar regras",
+            icon = PingoIcons.Tag,
+            onClick = seguranca.onAbrirCategoriasERegras,
+        )
+        SettingsDivider()
+        SettingsRow(
+            title = "Agentes IA / MCP",
+            subtitle = "Tokens pessoais e configuração de clientes MCP",
+            icon = PingoIcons.Sparkles,
+            onClick = seguranca.onAbrirAgentesMcp,
+        )
     }
 }
 

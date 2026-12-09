@@ -88,6 +88,7 @@ data class SettingsSegurancaUi(
     val onAbrirTempoBloqueio: () -> Unit = {},
     val onAbrirConfiguracoesSeguranca: () -> Unit = {},
     val onAbrirCategoriasERegras: () -> Unit = {},
+    val onAbrirAgentesMcp: () -> Unit = {},
 )
 
 @Immutable
