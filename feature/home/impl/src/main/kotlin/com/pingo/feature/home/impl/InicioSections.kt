@@ -33,8 +33,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pingo.core.designsystem.component.CategoryAvatar
+import com.pingo.core.designsystem.component.PingoAutoSizeText
 import com.pingo.core.designsystem.component.PingoCard
 import com.pingo.core.designsystem.component.PingoDropAnimation
 import com.pingo.core.designsystem.component.PingoElevationLevel
@@ -101,11 +104,12 @@ private fun ConteudoDoSaldo(mesRotulo: String, saldoCentavos: Long, receitasCent
             style = PingoTheme.typography.overline,
             color = Color.White.copy(alpha = 0.8f),
         )
-        PingoText(
+        PingoAutoSizeText(
             text = valorDoSaldo(saldoCentavos),
             style = PingoTheme.typography.amountLarge,
             color = Color.White,
-            maxLines = 1,
+            minFontSize = 22.sp,
+            maxFontSize = PingoTheme.typography.amountLarge.fontSize,
             modifier = Modifier.testTag("saldo-do-mes"),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
@@ -150,27 +154,30 @@ private fun ResumoDaConta(rotulo: String, valor: String, icone: ImageVector, mod
     Row(
         modifier = modifier
             .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(PingoRadius.md))
-            .padding(horizontal = PingoSpacing.md, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm),
+            .padding(horizontal = PingoSpacing.sm, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PingoIcon(
             imageVector = icone,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
             tint = Color.White.copy(alpha = 0.9f),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             PingoText(
                 text = rotulo,
                 style = PingoTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.8f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            PingoText(
+            PingoAutoSizeText(
                 text = valor,
                 style = PingoTheme.typography.amount,
                 color = Color.White,
-                maxLines = 1,
+                minFontSize = 10.sp,
+                maxFontSize = 15.sp,
             )
         }
     }

@@ -65,6 +65,7 @@ fun DetalheDoLancamentoContent(
     modifier: Modifier = Modifier,
     zona: ZoneId = ZoneId.systemDefault(),
     agora: Instant = Instant.now(),
+    onAnteciparParcelas: (() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -82,6 +83,7 @@ fun DetalheDoLancamentoContent(
                     onEvent = onEvent,
                     zona = zona,
                     agora = agora,
+                    onAnteciparParcelas = onAnteciparParcelas,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -152,6 +154,7 @@ private fun CorpoDoDetalhe(
     onEvent: (DetalheDoLancamentoEvent) -> Unit,
     zona: ZoneId,
     agora: Instant,
+    onAnteciparParcelas: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -179,7 +182,7 @@ private fun CorpoDoDetalhe(
                 MensagemDoDetalhe(mensagem = state.mensagem, onEvent = onEvent)
             }
             state.origem?.let { origem -> CartaoDeOrigem(origem = origem, zona = zona, agora = agora) }
-            AcoesDoDetalhe(state = state, onEvent = onEvent)
+            AcoesDoDetalhe(state = state, onEvent = onEvent, onAnteciparParcelas = onAnteciparParcelas)
             Spacer(modifier = Modifier.height(PingoSpacing.lg))
         }
         if (state.tecladoVisivel) {
@@ -562,7 +565,11 @@ private fun LinhaDoPar(par: ParDaTransferenciaUi, zona: ZoneId) {
 }
 
 @Composable
-private fun AcoesDoDetalhe(state: DetalheDoLancamentoUiState, onEvent: (DetalheDoLancamentoEvent) -> Unit) {
+private fun AcoesDoDetalhe(
+    state: DetalheDoLancamentoUiState,
+    onEvent: (DetalheDoLancamentoEvent) -> Unit,
+    onAnteciparParcelas: (() -> Unit)?,
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(PingoSpacing.sm),
@@ -576,6 +583,7 @@ private fun AcoesDoDetalhe(state: DetalheDoLancamentoUiState, onEvent: (DetalheD
             modifier = Modifier.testTag("salvar-detalhe"),
         )
         BotaoDaTransferencia(state = state, onEvent = onEvent)
+        BotaoAnteciparParcelas(onAnteciparParcelas = onAnteciparParcelas)
         state.parcelamento?.let { parcelamento ->
             PingoButton(
                 text = "Excluir todas as ${parcelamento.totalParcelas} parcelas",
@@ -592,6 +600,19 @@ private fun AcoesDoDetalhe(state: DetalheDoLancamentoUiState, onEvent: (DetalheD
             type = PingoButtonType.Text,
             fillWidth = true,
             modifier = Modifier.testTag("excluir-lancamento"),
+        )
+    }
+}
+
+@Composable
+private fun BotaoAnteciparParcelas(onAnteciparParcelas: (() -> Unit)?) {
+    if (onAnteciparParcelas != null) {
+        PingoButton(
+            text = "Antecipar parcelas no cartão (com desconto)",
+            onClick = onAnteciparParcelas,
+            type = PingoButtonType.Tonal,
+            fillWidth = true,
+            modifier = Modifier.testTag("antecipar-parcelas-detalhe"),
         )
     }
 }

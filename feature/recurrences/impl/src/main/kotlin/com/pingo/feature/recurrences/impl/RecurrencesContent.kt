@@ -24,7 +24,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pingo.core.designsystem.component.PingoAutoSizeText
 import com.pingo.core.designsystem.component.PingoBanner
 import com.pingo.core.designsystem.component.PingoBannerTone
 import com.pingo.core.designsystem.component.PingoButton
@@ -277,12 +280,14 @@ private fun ResumoMetricBox(titulo: String, valor: String, cor: Color, modifier:
             style = PingoTheme.typography.caption,
             color = colors.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        PingoText(
+        PingoAutoSizeText(
             text = valor,
-            style = PingoTheme.typography.label,
+            style = PingoTheme.typography.label.copy(fontFeatureSettings = "tnum"),
             color = cor,
-            maxLines = 1,
+            minFontSize = 9.sp,
+            maxFontSize = 14.sp,
         )
     }
 }

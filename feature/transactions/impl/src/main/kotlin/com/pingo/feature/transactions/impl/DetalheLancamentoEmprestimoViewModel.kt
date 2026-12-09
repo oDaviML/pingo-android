@@ -8,7 +8,6 @@ import com.pingo.core.data.DadosAntecipacaoCartao
 import com.pingo.core.data.EmprestimoRepository
 import com.pingo.core.data.FaturaRepository
 import com.pingo.core.data.LancamentoRepository
-import com.pingo.core.model.ClassificacaoFinanceiraLancamento
 import com.pingo.core.model.Fatura
 import com.pingo.core.model.Lancamento
 import com.pingo.core.model.StatusFatura
@@ -19,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Clock
 import javax.inject.Inject
 
 @Immutable
@@ -35,7 +33,6 @@ class DetalheLancamentoEmprestimoViewModel @Inject constructor(
     private val lancamentoRepository: LancamentoRepository,
     private val emprestimoRepository: EmprestimoRepository,
     faturaRepository: FaturaRepository,
-    private val clock: Clock,
 ) : ViewModel() {
     private val publicId: String = savedStateHandle.get<String>(TransactionsRoute.ARG_PUBLIC_ID).orEmpty()
 
@@ -60,13 +57,6 @@ class DetalheLancamentoEmprestimoViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = DetalheFinanceiroExtraUiState(),
     )
-
-    fun alterarClassificacao(classificacao: ClassificacaoFinanceiraLancamento?) {
-        val atual = uiState.value.lancamento ?: return
-        viewModelScope.launch {
-            lancamentoRepository.salvar(atual.copy(classificacaoFinanceira = classificacao, atualizadoEm = clock.instant()))
-        }
-    }
 
     fun anteciparParcelasCartao(quantidadeUltimas: Int, valorPagoComDescontoCentavos: Long) {
         val atual = uiState.value.lancamento ?: return
