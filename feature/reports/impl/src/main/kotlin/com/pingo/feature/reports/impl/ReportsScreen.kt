@@ -17,8 +17,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +46,7 @@ import com.pingo.core.designsystem.component.PingoLargeTopBar
 import com.pingo.core.designsystem.component.PingoSkeletonBox
 import com.pingo.core.designsystem.component.PingoSkeletonList
 import com.pingo.core.designsystem.component.PingoText
+import com.pingo.core.designsystem.component.finance.PingoTabs
 import com.pingo.core.designsystem.icon.PingoIcons
 import com.pingo.core.designsystem.theme.PingoLayout
 import com.pingo.core.designsystem.theme.PingoRadius
@@ -62,23 +68,37 @@ fun ReportsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val projecaoState by projecaoViewModel.uiState.collectAsStateWithLifecycle()
 
-    ReportsContent(
-        state = state,
-        onEvent = viewModel::onEvent,
-        onSelecionarAba = onSelecionarAba,
-        onOpenNovo = onOpenNovo,
-        mostrarBarraInferior = mostrarBarraInferior,
-        onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
-        secaoExtra = {
-            SecaoDividasEProjecao(
-                state = projecaoState,
-                onSelecionarHorizonte = projecaoViewModel::selecionarHorizonte,
+    LaunchedEffect(state.mes) {
+        projecaoViewModel.selecionarMesReferencia(state.mes)
+    }
+    var mostrarPremissas by rememberSaveable { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        ReportsContent(
+            state = state,
+            onEvent = viewModel::onEvent,
+            onSelecionarAba = onSelecionarAba,
+            onOpenNovo = onOpenNovo,
+            mostrarBarraInferior = mostrarBarraInferior,
+            onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
+            secaoProjecoes = {
+                SecaoDividasEProjecao(
+                    state = projecaoState,
+                    onSelecionarHorizonte = projecaoViewModel::selecionarHorizonte,
+                    onAbrirPremissas = { mostrarPremissas = true },
+                    onAbrirEmprestimos = onAbrirEmprestimos,
+                )
+            },
+        )
+        if (mostrarPremissas) {
+            PremissasProjecaoSheet(
+                parametros = projecaoState.parametros,
                 onAlternarSalarioConsignado = projecaoViewModel::alternarSalarioLiquidoConsignado,
                 onAtualizarDecimoTerceiro = projecaoViewModel::atualizarDecimoTerceiro,
-                onAbrirEmprestimos = onAbrirEmprestimos,
+                onFechar = { mostrarPremissas = false },
             )
-        },
-    )
+        }
+    }
 }
 
 @Suppress("LongParameterList")
@@ -91,19 +111,15 @@ fun ReportsContent(
     onOpenNovo: (() -> Unit)? = null,
     mostrarBarraInferior: Boolean = true,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit = { _, _ -> },
-    secaoExtra: (@Composable () -> Unit)? = null,
+    secaoProjecoes: (@Composable () -> Unit)? = null,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(PingoTheme.colors.background),
-    ) {
+    Column(modifier = modifier.fillMaxSize().background(PingoTheme.colors.background)) {
         CorpoRelatorios(
             state = state,
             onEvent = onEvent,
             onOpenNovo = onOpenNovo,
             onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
-            secaoExtra = secaoExtra,
+            secaoProjecoes = secaoProjecoes,
             modifier = Modifier.weight(1f),
         )
         if (mostrarBarraInferior) {
@@ -115,6 +131,11 @@ fun ReportsContent(
         }
     }
 
+    ConfirmacaoCancelamentoDialog(state = state, onEvent = onEvent)
+}
+
+@Composable
+private fun ConfirmacaoCancelamentoDialog(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit) {
     state.confirmacaoCancelamento?.let { alvo ->
         PingoDestructiveDialog(
             title = "Cancelar assinatura?",
@@ -133,40 +154,62 @@ private fun CorpoRelatorios(
     onEvent: (ReportsEvent) -> Unit,
     onOpenNovo: (() -> Unit)?,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit,
-    secaoExtra: (@Composable () -> Unit)?,
+    secaoProjecoes: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-    ) {
+    var abaSelecionada by rememberSaveable { mutableIntStateOf(0) }
+
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         PingoLargeTopBar(title = "Relatórios")
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = PingoSpacing.xl),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = PingoSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(PingoSpacing.lg),
         ) {
-            SeletorDeMesRelatorios(state = state, onEvent = onEvent)
-            state.mensagemErroAcao?.let { mensagem ->
-                PingoBanner(
-                    title = mensagem,
-                    description = "Toque para dispensar.",
-                    tone = PingoBannerTone.Warning,
-                    onClick = { onEvent(ReportsEvent.DispensarMensagemErro) },
+            if (secaoProjecoes != null) {
+                PingoTabs(
+                    tabs = listOf("Visão Geral", "Projeções & Dívidas"),
+                    selectedIndex = abaSelecionada,
+                    onSelectTab = { abaSelecionada = it },
+                    modifier = Modifier.testTag("relatorios-tabs"),
                 )
             }
-            ConteudoPrincipalRelatorios(
-                state = state,
-                onEvent = onEvent,
-                onOpenNovo = onOpenNovo,
-                onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
-            )
-            secaoExtra?.invoke()
+            SeletorDeMesRelatorios(state = state, onEvent = onEvent)
+            if (abaSelecionada == 1 && secaoProjecoes != null) {
+                secaoProjecoes()
+            } else {
+                ConteudoVisaoGeralRelatorios(
+                    state = state,
+                    onEvent = onEvent,
+                    onOpenNovo = onOpenNovo,
+                    onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
+                )
+            }
             Spacer(modifier = Modifier.height(PingoSpacing.lg))
         }
     }
+}
+
+@Composable
+private fun ConteudoVisaoGeralRelatorios(
+    state: ReportsUiState,
+    onEvent: (ReportsEvent) -> Unit,
+    onOpenNovo: (() -> Unit)?,
+    onAbrirCategoriaNoMes: (String, YearMonth) -> Unit,
+) {
+    state.mensagemErroAcao?.let { mensagem ->
+        PingoBanner(
+            title = mensagem,
+            description = "Toque para dispensar.",
+            tone = PingoBannerTone.Warning,
+            onClick = { onEvent(ReportsEvent.DispensarMensagemErro) },
+        )
+    }
+    ConteudoPrincipalRelatorios(
+        state = state,
+        onEvent = onEvent,
+        onOpenNovo = onOpenNovo,
+        onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
+    )
 }
 
 @Composable
@@ -206,17 +249,10 @@ private fun ConteudoMesVazio(state: ReportsUiState, onEvent: (ReportsEvent) -> U
 @Composable
 private fun CarregandoRelatorios() {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("relatorios-carregando"),
+        modifier = Modifier.fillMaxWidth().testTag("relatorios-carregando"),
         verticalArrangement = Arrangement.spacedBy(PingoSpacing.lg),
     ) {
-        PingoSkeletonBox(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(176.dp),
-            cornerRadius = PingoRadius.xl,
-        )
+        PingoSkeletonBox(modifier = Modifier.fillMaxWidth().height(176.dp), cornerRadius = PingoRadius.xl)
         PingoSkeletonList(count = 4)
     }
 }
@@ -224,10 +260,7 @@ private fun CarregandoRelatorios() {
 @Composable
 private fun FalhaRelatorios(onTentarDeNovo: () -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("relatorios-erro")
-            .padding(vertical = PingoSpacing.xxl),
+        modifier = Modifier.fillMaxWidth().testTag("relatorios-erro").padding(vertical = PingoSpacing.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
     ) {
@@ -236,11 +269,7 @@ private fun FalhaRelatorios(onTentarDeNovo: () -> Unit) {
             style = PingoTheme.typography.body,
             color = PingoTheme.colors.onSurfaceVariant,
         )
-        PingoButton(
-            text = "Tentar de novo",
-            onClick = onTentarDeNovo,
-            type = PingoButtonType.Tonal,
-        )
+        PingoButton(text = "Tentar de novo", onClick = onTentarDeNovo, type = PingoButtonType.Tonal)
     }
 }
 
@@ -248,9 +277,7 @@ private fun FalhaRelatorios(onTentarDeNovo: () -> Unit) {
 private fun SeletorDeMesRelatorios(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit) {
     val rotulo = state.rotuloMes.ifEmpty { rotuloMesCompleto(state.mes) }
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("relatorios-seletor-mes"),
+        modifier = Modifier.fillMaxWidth().testTag("relatorios-seletor-mes"),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -296,13 +323,7 @@ private fun BotaoMesRelatorio(icone: ImageVector, descricao: String, tag: String
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(shape)
-                .background(color = fundo, shape = shape),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(modifier = Modifier.size(40.dp).clip(shape).background(color = fundo, shape = shape), contentAlignment = Alignment.Center) {
             PingoIcon(
                 imageVector = icone,
                 contentDescription = descricao,

@@ -29,6 +29,7 @@ data class ProjecaoParametros(
 
 @Immutable
 data class ReportsProjecaoUiState(
+    val mesReferencia: YearMonth = YearMonth.now(),
     val parametros: ProjecaoParametros = ProjecaoParametros(),
     val painelDividas: PainelDividasFinanceiras? = null,
     val projecao: ProjecaoFluxoCaixa? = null,
@@ -36,13 +37,14 @@ data class ReportsProjecaoUiState(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class ReportsProjecaoViewModel @Inject constructor(private val emprestimoProjecoes: EmprestimoProjecoes, private val clock: Clock) :
-    ViewModel() {
-    private val mesAtual = YearMonth.from(clock.instant().atZone(AgregadorDeRelatorioMensal.ZONA_SAO_PAULO))
+class ReportsProjecaoViewModel @Inject constructor(private val emprestimoProjecoes: EmprestimoProjecoes, clock: Clock) : ViewModel() {
+    private val mesReferencia = MutableStateFlow(
+        YearMonth.from(clock.instant().atZone(AgregadorDeRelatorioMensal.ZONA_SAO_PAULO)),
+    )
     private val parametros = MutableStateFlow(ProjecaoParametros())
 
-    val uiState: StateFlow<ReportsProjecaoUiState> = parametros
-        .flatMapLatest { params ->
+    val uiState: StateFlow<ReportsProjecaoUiState> = combine(mesReferencia, parametros) { mes, params -> mes to params }
+        .flatMapLatest { (mes, params) ->
             val decimoTerceiro = params.decimoTerceiroReais
                 .trim()
                 .replace(".", "")
@@ -51,15 +53,16 @@ class ReportsProjecaoViewModel @Inject constructor(private val emprestimoProjeco
                 ?.let { kotlin.math.round(it * 100.0).toLong() }
                 ?: 0L
             combine(
-                emprestimoProjecoes.observePainelDividas(mesAtual),
+                emprestimoProjecoes.observePainelDividas(mes),
                 emprestimoProjecoes.observeProjecaoFluxoCaixa(
-                    mesInicial = mesAtual,
+                    mesInicial = mes,
                     horizonteMeses = params.horizonteMeses,
                     salarioLiquidoJaDescontaConsignado = params.salarioLiquidoJaDescontaConsignado,
                     decimoTerceiroCentavos = decimoTerceiro,
                 ),
             ) { painel, projecao ->
                 ReportsProjecaoUiState(
+                    mesReferencia = mes,
                     parametros = params,
                     painelDividas = painel,
                     projecao = projecao,
@@ -69,8 +72,14 @@ class ReportsProjecaoViewModel @Inject constructor(private val emprestimoProjeco
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = ReportsProjecaoUiState(),
+            initialValue = ReportsProjecaoUiState(mesReferencia = mesReferencia.value),
         )
+
+    fun selecionarMesReferencia(mes: YearMonth) {
+        if (mesReferencia.value != mes) {
+            mesReferencia.value = mes
+        }
+    }
 
     fun selecionarHorizonte(meses: Int) {
         parametros.update { it.copy(horizonteMeses = meses.coerceIn(3, 12)) }

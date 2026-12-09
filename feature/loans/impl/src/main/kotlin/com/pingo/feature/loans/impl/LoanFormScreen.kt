@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -38,15 +38,24 @@ import com.pingo.core.designsystem.component.PingoCard
 import com.pingo.core.designsystem.component.PingoCheckbox
 import com.pingo.core.designsystem.component.PingoChoiceChip
 import com.pingo.core.designsystem.component.PingoCurrencyField
+import com.pingo.core.designsystem.component.PingoDateField
+import com.pingo.core.designsystem.component.PingoDatePickerDialog
 import com.pingo.core.designsystem.component.PingoElevationLevel
 import com.pingo.core.designsystem.component.PingoModalTopBar
 import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.PingoTextField
+import com.pingo.core.designsystem.component.formatarDataPingo
 import com.pingo.core.designsystem.component.pingoElevation
 import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.emprestimo.ModalidadeEmprestimo
+import java.time.LocalDate
+
+private enum class CampoDataEmprestimo {
+    CONTRATACAO,
+    PRIMEIRA_PARCELA,
+}
 
 @Composable
 fun LoanFormScreen(onVoltar: () -> Unit, viewModel: LoanFormViewModel = hiltViewModel()) {
@@ -75,49 +84,122 @@ fun LoanFormContent(
 ) {
     var mostrarImportacao by remember { mutableStateOf(false) }
     var textoContrato by remember { mutableStateOf("") }
+    var campoDataAberto by remember { mutableStateOf<CampoDataEmprestimo?>(null) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PingoTheme.colors.background)
-            .systemBarsPadding(),
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            PingoModalTopBar(
-                title = if (state.edicaoId == null) "Novo empréstimo" else "Editar empréstimo",
-                onClose = onVoltar,
-                actionLabel = "Salvar",
-                onAction = onSalvar,
-            )
-            LoanFormBody(
-                modifier = Modifier.weight(
-                    1f,
-                ).verticalScroll(rememberScrollState()).padding(horizontal = PingoSpacing.xl, vertical = PingoSpacing.sm),
-                state = state,
-                onAbrirImportacao = { mostrarImportacao = true },
-                onAtualizar = onAtualizar,
-                onSalvar = onSalvar,
-            )
-        }
-        if (mostrarImportacao) {
-            ImportarResumoContratoSheet(
-                texto = textoContrato,
-                onTextoChange = { textoContrato = it },
-                onDismiss = { mostrarImportacao = false },
-                onConfirmar = {
-                    onImportar(textoContrato)
-                    mostrarImportacao = false
-                },
-            )
-        }
+    Box(modifier = Modifier.fillMaxSize().background(PingoTheme.colors.background).systemBarsPadding()) {
+        LoanFormScaffold(
+            state = state,
+            onVoltar = onVoltar,
+            onAbrirImportacao = { mostrarImportacao = true },
+            onAbrirData = { campoDataAberto = it },
+            onAtualizar = onAtualizar,
+            onSalvar = onSalvar,
+        )
+        LoanFormOverlays(
+            state = state,
+            mostrarImportacao = mostrarImportacao,
+            textoContrato = textoContrato,
+            campoDataAberto = campoDataAberto,
+            onTextoChange = { textoContrato = it },
+            onFecharImportacao = { mostrarImportacao = false },
+            onConfirmarImportacao = {
+                onImportar(textoContrato)
+                mostrarImportacao = false
+            },
+            onFecharData = { campoDataAberto = null },
+            onAtualizar = onAtualizar,
+        )
     }
 }
+
+@Suppress("LongParameterList")
+@Composable
+private fun LoanFormScaffold(
+    state: LoanFormUiState,
+    onVoltar: () -> Unit,
+    onAbrirImportacao: () -> Unit,
+    onAbrirData: (CampoDataEmprestimo) -> Unit,
+    onAtualizar: ((LoanFormUiState) -> LoanFormUiState) -> Unit,
+    onSalvar: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        PingoModalTopBar(
+            title = if (state.edicaoId == null) "Novo empréstimo" else "Editar empréstimo",
+            onClose = onVoltar,
+            actionLabel = "Salvar",
+            onAction = onSalvar,
+        )
+        LoanFormBody(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = PingoSpacing.xl, vertical = PingoSpacing.sm),
+            state = state,
+            onAbrirImportacao = onAbrirImportacao,
+            onAbrirData = onAbrirData,
+            onAtualizar = onAtualizar,
+            onSalvar = onSalvar,
+        )
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun LoanFormOverlays(
+    state: LoanFormUiState,
+    mostrarImportacao: Boolean,
+    textoContrato: String,
+    campoDataAberto: CampoDataEmprestimo?,
+    onTextoChange: (String) -> Unit,
+    onFecharImportacao: () -> Unit,
+    onConfirmarImportacao: () -> Unit,
+    onFecharData: () -> Unit,
+    onAtualizar: ((LoanFormUiState) -> LoanFormUiState) -> Unit,
+) {
+    if (mostrarImportacao) {
+        ImportarResumoContratoSheet(
+            texto = textoContrato,
+            onTextoChange = onTextoChange,
+            onDismiss = onFecharImportacao,
+            onConfirmar = onConfirmarImportacao,
+        )
+    }
+    campoDataAberto?.let { campo ->
+        val hoje = remember { LocalDate.now() }
+        val inicial = when (campo) {
+            CampoDataEmprestimo.CONTRATACAO -> parseDataOu(state.dataContratacao, hoje)
+            CampoDataEmprestimo.PRIMEIRA_PARCELA -> parseDataOu(state.dataPrimeiraParcela, hoje.plusMonths(1))
+        }
+        PingoDatePickerDialog(
+            data = inicial,
+            hoje = hoje,
+            tituloCabecalho = if (campo == CampoDataEmprestimo.CONTRATACAO) "DATA DE CONTRATAÇÃO" else "DATA DA 1ª PARCELA",
+            permitirDatasFuturas = true,
+            onSelecionar = { escolhida ->
+                onAtualizar { atual ->
+                    when (campo) {
+                        CampoDataEmprestimo.CONTRATACAO -> atual.copy(dataContratacao = escolhida.toString())
+                        CampoDataEmprestimo.PRIMEIRA_PARCELA -> atual.copy(
+                            dataPrimeiraParcela = escolhida.toString(),
+                            diaVencimento = escolhida.dayOfMonth.toString(),
+                        )
+                    }
+                }
+                onFecharData()
+            },
+            onFechar = onFecharData,
+        )
+    }
+}
+
+private fun parseDataOu(texto: String, fallback: LocalDate): LocalDate = runCatching { LocalDate.parse(texto) }.getOrDefault(fallback)
 
 @Composable
 private fun LoanFormBody(
     modifier: Modifier,
     state: LoanFormUiState,
     onAbrirImportacao: () -> Unit,
+    onAbrirData: (CampoDataEmprestimo) -> Unit,
     onAtualizar: ((LoanFormUiState) -> LoanFormUiState) -> Unit,
     onSalvar: () -> Unit,
 ) {
@@ -141,7 +223,7 @@ private fun LoanFormBody(
             )
             SeletorModalidadeChips(selecionada = state.modalidade, onSelecionar = { m -> onAtualizar { it.copy(modalidade = m) } })
             LoanFormCamposValores(state = state, onAtualizar = onAtualizar)
-            LoanFormCamposDatasESwitches(state = state, onAtualizar = onAtualizar)
+            LoanFormCamposDatasESwitches(state = state, onAbrirData = onAbrirData, onAtualizar = onAtualizar)
         }
         state.erro?.let { erro ->
             PingoBanner(title = erro, tone = PingoBannerTone.Error, showTrailingChevron = false)
@@ -224,28 +306,31 @@ private fun LoanFormLinhaParcelasETaxas(state: LoanFormUiState, onAtualizar: ((L
 }
 
 @Composable
-private fun LoanFormCamposDatasESwitches(state: LoanFormUiState, onAtualizar: ((LoanFormUiState) -> LoanFormUiState) -> Unit) {
+private fun LoanFormCamposDatasESwitches(
+    state: LoanFormUiState,
+    onAbrirData: (CampoDataEmprestimo) -> Unit,
+    onAtualizar: ((LoanFormUiState) -> LoanFormUiState) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.md)) {
-        PingoTextField(
-            value = state.dataContratacao,
-            onValueChange = { v -> onAtualizar { it.copy(dataContratacao = v) } },
-            label = "Contratação (AAAA-MM-DD)",
+        PingoDateField(
+            label = "Data de contratação",
+            valueText = formatarDataPingo(state.dataContratacao, "Selecionar data"),
+            onClick = { onAbrirData(CampoDataEmprestimo.CONTRATACAO) },
+            fieldTag = "loan-data-contratacao",
         )
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
-            PingoTextField(
-                value = state.dataPrimeiraParcela,
-                onValueChange = { v -> onAtualizar { it.copy(dataPrimeiraParcela = v) } },
-                label = "1ª parcela (AAAA-MM-DD)",
-                modifier = Modifier.weight(1.5f),
-            )
-            PingoTextField(
-                value = state.diaVencimento,
-                onValueChange = { v -> onAtualizar { it.copy(diaVencimento = v) } },
-                label = "Dia",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-        }
+        PingoDateField(
+            label = "Data da 1ª parcela",
+            valueText = formatarDataPingo(state.dataPrimeiraParcela, "Selecionar 1ª parcela"),
+            onClick = { onAbrirData(CampoDataEmprestimo.PRIMEIRA_PARCELA) },
+            fieldTag = "loan-data-primeira-parcela",
+        )
+        PingoTextField(
+            value = state.diaVencimento,
+            onValueChange = { v -> onAtualizar { it.copy(diaVencimento = v) } },
+            label = "Dia de vencimento mensal",
+            supportingText = "Sugerido automaticamente pela data da 1ª parcela.",
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
         PingoCheckbox(
             checked = state.descontoEmFolha,
             onCheckedChange = { v -> onAtualizar { it.copy(descontoEmFolha = v) } },
@@ -270,18 +355,30 @@ private fun ImportarResumoContratoSheet(texto: String, onTextoChange: (String) -
         title = "Colar resumo do contrato",
         subtitle = "Cole o texto do contrato do banco para preencher os campos automaticamente.",
     ) {
-        BasicTextField(
-            value = texto,
-            onValueChange = onTextoChange,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 120.dp)
+                .height(180.dp)
                 .background(color = colors.surface, shape = shape)
                 .border(width = 1.5.dp, color = colors.outline, shape = shape)
+                .verticalScroll(rememberScrollState())
                 .padding(PingoSpacing.md),
-            textStyle = PingoTheme.typography.body.copy(color = colors.onBackground),
-            cursorBrush = SolidColor(colors.primary),
-        )
+        ) {
+            if (texto.isEmpty()) {
+                PingoText(
+                    text = "Cole aqui o resumo ou extrato do contrato enviado pelo banco...",
+                    style = PingoTheme.typography.body,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            BasicTextField(
+                value = texto,
+                onValueChange = onTextoChange,
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = PingoTheme.typography.body.copy(color = colors.onBackground),
+                cursorBrush = SolidColor(colors.primary),
+            )
+        }
         PingoButton(text = "Preencher campos", onClick = onConfirmar, type = PingoButtonType.Primary, fillWidth = true)
         PingoButton(text = "Cancelar", onClick = onDismiss, type = PingoButtonType.Text, fillWidth = true)
     }
