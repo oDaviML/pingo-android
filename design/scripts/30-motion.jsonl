@@ -147,7 +147,7 @@
 {"command":"text.create","params":{"parent":{"$step":144},"text":"Movimento"}}
 {"command":"style.apply","params":{"ids":[{"$step":146}],"style":"Headline"}}
 {"command":"variable.bind","params":{"ids":[{"$step":146}],"field":"fill","variable":"color/onBackground"}}
-{"command":"text.create","params":{"parent":{"$step":144},"text":"Animações curtas e informativas (150–400 ms). Nada pisca, nada quica forte. Com “Remover animações” do Android ativo, tudo vira corte seco ou fade de 100 ms."}}
+{"command":"text.create","params":{"parent":{"$step":144},"text":"Animações curtas e informativas (150 a 400 ms). Com Remover animações ativo no Android, tudo vira corte seco ou fade de 100 ms.","props":{"sizingH":"fill","textAutoResize":"height"}}}
 {"command":"style.apply","params":{"ids":[{"$step":149}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":149}],"field":"fill","variable":"color/onSurfaceVariant"}}
 {"command":"frame.create","params":{"name":"Group/Easing e duração","props":{"layout":"vertical","gap":16,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":144}}}
@@ -342,10 +342,10 @@
 {"command":"text.create","params":{"parent":{"$step":335},"text":"lista de lançamentos","width":320,"props":{"textAutoResize":"height"}}}
 {"command":"style.apply","params":{"ids":[{"$step":341}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":341}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":335},"text":"revela ação com resistência; passa de 40% e confirma; solta e volta com mola","width":480,"props":{"textAutoResize":"height"}}}
+{"command":"text.create","params":{"parent":{"$step":335},"text":"revela ação com resistência; passa de 40% e confirma; volta com mola","width":480,"props":{"textAutoResize":"height"}}}
 {"command":"style.apply","params":{"ids":[{"$step":344}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":344}],"field":"fill","variable":"color/onBackground"}}
-{"command":"text.create","params":{"parent":{"$step":335},"text":"— · spring/gentle","props":{"sizingH":"fill","textAutoResize":"height"}}}
+{"command":"text.create","params":{"parent":{"$step":335},"text":"gesto · spring/gentle","props":{"sizingH":"fill","textAutoResize":"height"}}}
 {"command":"style.apply","params":{"ids":[{"$step":347}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":347}],"field":"fill","variable":"color/primary"}}
 {"command":"frame.create","params":{"name":"Row","props":{"layout":"horizontal","gap":16,"padding":[12,20,12,20],"crossAlign":"center","sizingH":"fill","sizingV":"hug","strokeSides":[false,false,true,false],"strokeWeight":1},"parent":{"$step":242}}}

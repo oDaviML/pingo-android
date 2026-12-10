@@ -123,7 +123,11 @@ board() {
   local b=$R
   at "$b" "$x" "$y"
   txt "$b" "$title" Headline onBackground
-  txt "$b" "$desc" "Body Small" onSurfaceVariant
+  if [[ -n "$w" ]]; then
+    txt "$b" "$desc" "Body Small" onSurfaceVariant '{"props":{"sizingH":"fill","textAutoResize":"height"}}'
+  else
+    txt "$b" "$desc" "Body Small" onSurfaceVariant
+  fi
   R=$b
 }
 

@@ -1,9 +1,10 @@
-# ---------------- T-12 Recorrências ----------------
-H="13 T-12 · Recorrências"
+# ---------------- T-12 Plano · Recorrências & Assinaturas ----------------
+H="06 T-12 · Plano: Recorrências & Assinaturas"
 
-screen rec "$H" 1 "1 · Visão geral" "T-12.1 Recorrências — visão geral"
-appbar "$SC" Small "Recorrências"; link "$R" back
-body_hug "$SC" 14 20 4 24; B=$R
+screen rec "$H" 1 "1 · Recorrências & Assinaturas" "T-12.1 Plano: Recorrências e Assinaturas"
+appbar "$SC" Large "Plano"
+body_hug "$SC" 14 20 0 12; B=$R
+plano_tabs "$B" Recorrências; link "$R" plan_flow dissolve 150
 
 pad_card "$B" "Resumo previsto" 16 12; RS=$R
 txt "$RS" "PREVISTO NO MÊS" Overline onSurfaceVariant
@@ -54,10 +55,12 @@ divider "$AC"
 rec_row "$AC" Benefit Auto "Recarga VR" "1º dia útil · Caju VR · próx. 03/11" "+ R\$ 800,00" Assinaturas
 divider "$AC"
 inst "$AC" SubscriptionRow; props_of "$R" '{"Title":"Spotify","Detail":"≈ dia 21 · Nubank · crédito","Amount":"- R$ 21,90"}'; fillw "$R"
+divider "$AC"
+inst "$AC" SubscriptionRow; props_of "$R" '{"Title":"Netflix","Detail":"≈ dia 18 · Inter · crédito","Amount":"- R$ 44,90"}'; fillw "$R"
 
-button "$B" Primary Medium "Nova recorrência" true wide; link "$R" rec_new up 250
+bottom_nav "$SC" rec Plano rec_new
 
-screen rec_new "$H" 2 "2 · Nova recorrência" "T-12.2 Recorrências — nova recorrência"
+screen rec_new "$H" 2 "2 · Nova recorrência" "T-12.2 Recorrências: nova recorrência"
 appbar "$SC" Modal "Nova recorrência"; link "$R" rec up 250
 body_hug "$SC" 14 20 4 24; B=$R
 hrow "$B" "Tipo" 8; TP=$R
@@ -74,14 +77,20 @@ field "$B" Filled "Qual dia útil do mês?" "5" "Exclui fins de semana e feriado
 banner "$B" Info "Próximas datas previstas" "07/11/2026 · 05/12/2026 · 08/01/2027"
 select_field "$B" "Conta ou benefício" "Inter · conta" landmark
 select_field "$B" "Categoria" "Salário" tag
-txt "$B" "Como gerar o lançamento" Overline onSurfaceVariant
-pad_card "$B" "Modo" 14 10; MD=$R
-inst "$MD" Radio; props_of "$R" '{"State":"Selected","Label":"Automática — cria na data e concilia com notificação"}'; fillw "$R"
-inst "$MD" Radio; props_of "$R" '{"State":"Unselected","Label":"Lembrete — aguarda confirmação ou notificação"}'; fillw "$R"
+txt "$B" "Como lançar" Overline onSurfaceVariant
+hrow "$B" "Modo" 10; MD=$R
+frame "$MD" "ModoAuto" '{"layout":"vertical","gap":4,"padding":14,"cornerRadius":14,"sizingH":"fill","sizingV":"hug","strokeWeight":1.5,"strokeAlign":"inside"}'
+MA=$R; paint "$MA" fill primaryContainer; paint "$MA" stroke primary
+txt "$MA" "Automática" Label onPrimaryContainer
+txt "$MA" "Lança e concilia só" Caption onPrimaryContainer
+frame "$MD" "ModoLembrete" '{"layout":"vertical","gap":4,"padding":14,"cornerRadius":14,"sizingH":"fill","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"}'
+ML=$R; paint "$ML" fill surface; paint "$ML" stroke outlineVariant
+txt "$ML" "Lembrete" Label onBackground
+txt "$ML" "Pede confirmação" Caption onSurfaceVariant
 select_field "$B" "Início" "Novembro de 2026" calendar
 button "$B" Primary Medium "Salvar recorrência" false wide; link "$R" rec dissolve 150
 
-screen rec_detail "$H" 3 "3 · Detalhe e histórico" "T-12.3 Recorrências — detalhe e histórico"
+screen rec_detail "$H" 3 "3 · Detalhe e histórico" "T-12.3 Recorrências: detalhe e histórico"
 appbar "$SC" Small "Salário" action; link "$R" rec dissolve 150
 body_hug "$SC" 14 20 4 24; B=$R
 pad_card "$B" "Resumo" 18 10; DT=$R
@@ -119,7 +128,7 @@ do
   if [[ "$mes" != "Agosto 2026" ]]; then divider "$HC"; fi
 done
 
-screen rec_empty "$H" 4 "4 · Vazio" "T-12.4 Recorrências — vazio"
+screen rec_empty "$H" 4 "4 · Vazio" "T-12.4 Recorrências: vazio"
 appbar "$SC" Small "Recorrências"; link "$R" back
 body "$SC" 16 20 4 24; B=$R
 spacer "$B"

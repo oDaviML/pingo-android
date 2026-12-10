@@ -23,7 +23,7 @@ rev_header() {
   REV_ALL=$R
 }
 
-screen rev "$H" 1 "1 · Padrão" "T-06.1 Revisão — padrão"
+screen rev "$H" 1 "1 · Padrão" "T-06.1 Revisão: padrão"
 appbar "$SC" Small "Revisão de pendentes"; link "$R" home dissolve 150
 body_hug "$SC" 16 20 4 24; B=$R
 rev_header "$B"; link "$REV_ALL" rev_empty dissolve 150
@@ -31,7 +31,7 @@ review_card "$B" LowConfidence "Padaria do Zé" "- R\$ 42,90" "Compra aprovada R
 review_card "$B" Duplicate "Mercado do Bairro" "- R\$ 80,00" "Pix enviado R\$ 80,00 na conta Inter para Mercado do Bairro" Mercado
 review_card "$B" NewMerchant "ZPT*LOJA2231" "- R\$ 19,90" "Compra no débito R\$ 19,90 ZPT*LOJA2231" Outros
 
-sheet_screen rev_sheet "$H" 2 "2 · Trocar categoria" "T-06.2 Revisão — trocar categoria"
+sheet_screen rev_sheet "$H" 2 "2 · Trocar categoria" "T-06.2 Revisão: trocar categoria"
 BH=$R
 appbar "$BH" Small "Revisão de pendentes"
 body "$BH" 16 20 4 24; B=$R
@@ -45,7 +45,7 @@ for c in Mercado Transporte Moradia Saúde Lazer Assinaturas Educação Outros; 
 slot_add "$SHEET" "Checkbox/State=Unchecked"; props_of "$R" '{"State":"Checked","Label":"Sempre usar para este estabelecimento"}'; set_props "$R" '{"width":372}'
 link "$SHEET" rev dissolve 150
 
-screen rev_empty "$H" 3 "3 · Tudo em dia" "T-06.3 Revisão — tudo em dia"
+screen rev_empty "$H" 3 "3 · Tudo em dia" "T-06.3 Revisão: tudo em dia"
 appbar "$SC" Small "Revisão de pendentes"; link "$R" home dissolve 150
 body "$SC" 16 20 4 24; B=$R
 spacer "$B"
@@ -57,18 +57,10 @@ H="08 T-07 · Novo lançamento"
 
 pay_method_chips() {
   local parent="$1" selected="${2:-Conta}"
-  txt "$parent" "Forma de pagamento" "Body Small" onSurfaceVariant
-  hrow "$parent" "Forma de pagamento" 8; local ch=$R
-  set_props "$ch" '{"wrap":true,"crossGap":8}'
-  local st_acc="Unselected" st_cred="Unselected" st_deb="Unselected"
-  case "$selected" in
-    Conta) st_acc="Selected" ;;
-    Crédito) st_cred="Selected" ;;
-    Débito) st_deb="Selected" ;;
-  esac
-  inst "$ch" FilterChip; props_of "$R" "$(jq -cn --arg s "$st_acc" '{Kind:"Toggle", Label:"Conta (Pix/boleto)", State:$s}')"
-  inst "$ch" FilterChip; props_of "$R" "$(jq -cn --arg s "$st_cred" '{Kind:"Toggle", Label:"Crédito · 4321", State:$s}')"
-  inst "$ch" FilterChip; props_of "$R" "$(jq -cn --arg s "$st_deb" '{Kind:"Toggle", Label:"Débito", State:$s}')"
+  txt "$parent" "Forma de pagamento" Overline onSurfaceVariant
+  inst "$parent" PaymentMethodSelector
+  props_of "$R" "$(jq -cn --arg s "$selected" '{Selected:$s}')"
+  fillw "$R"
 }
 
 new_form() {
@@ -101,27 +93,27 @@ new_screen() {
   body_hug "$SC" 14 20 4 20; NB=$R
 }
 
-new_screen new 1 "1 · Vazio" "T-07.1 Novo lançamento — vazio"
+new_screen new 1 "1 · Vazio" "T-07.1 Novo lançamento: vazio"
 new_form "$NB" Despesa Empty "0,00" "Digite no teclado abaixo" "Escolher categoria"; link "$NEW_DATE" new_date dissolve 150
 field "$NB" Default "Estabelecimento ou descrição" "Opcional" " " store
 inst "$NB" NumericKeypad; fillw "$R"
 
-new_screen new_filled 2 "2 · Despesa" "T-07.2 Novo lançamento — despesa"
+new_screen new_filled 2 "2 · Despesa" "T-07.2 Novo lançamento: despesa"
 new_form "$NB" Despesa Filled "42,90" "Pronto para salvar" "Alimentação"
 field "$NB" Filled "Estabelecimento ou descrição" "Padaria do Zé" "Categoria sugerida pelo estabelecimento" store
 inst "$NB" NumericKeypad; fillw "$R"
 
-new_screen new_income 3 "3 · Receita" "T-07.3 Novo lançamento — receita"
+new_screen new_income 3 "3 · Receita" "T-07.3 Novo lançamento: receita"
 new_form "$NB" Receita Filled "5.200,00" "Pronto para salvar" "Salário"
 field "$NB" Filled "Descrição" "Salário mensal" " " pencil
 inst "$NB" NumericKeypad; fillw "$R"
 
-new_screen new_transfer 4 "4 · Transferência" "T-07.4 Novo lançamento — transferência"
+new_screen new_transfer 4 "4 · Transferência" "T-07.4 Novo lançamento: transferência"
 new_form "$NB" Transferência Filled "500,00" "Origem e destino precisam ser diferentes" ""
 field "$NB" Default "Descrição" "Opcional" " " pencil
 inst "$NB" NumericKeypad; fillw "$R"
 
-new_screen new_error 5 "5 · Validação" "T-07.5 Novo lançamento — erro de validação"
+new_screen new_error 5 "5 · Validação" "T-07.5 Novo lançamento: erro de validação"
 segmented "$NB" Despesa
 amount_field "$NB" Error "0,00" "O valor precisa ser maior que zero"
 field "$NB" Error "Conta" "Escolha uma conta" "Informe de onde saiu o dinheiro" landmark
@@ -129,7 +121,7 @@ select_field "$NB" "Data" "Hoje, 22 de outubro" calendar-days
 field "$NB" Default "Estabelecimento ou descrição" "Opcional" " " store
 inst "$NB" NumericKeypad; fillw "$R"
 
-sheet_screen new_date "$H" 6 "6 · Escolher data" "T-07.6 Novo lançamento — data"
+sheet_screen new_date "$H" 6 "6 · Escolher data" "T-07.6 Novo lançamento: data"
 BH=$R
 appbar "$BH" Modal "Novo lançamento"
 body "$BH" 14 20 4 20; B=$R
@@ -185,14 +177,14 @@ det_screen() {
   body_hug "$SC" 14 20 4 24; DB=$R
 }
 
-det_screen det 1 "1 · Capturado" "T-08.1 Detalhe — capturado"
+det_screen det 1 "1 · Capturado" "T-08.1 Detalhe: capturado"
 det_fields "$DB" captured
 origin_card "$DB" captured
 button "$DB" Primary Medium "Salvar alterações" false wide; link "$R" tx dissolve 150
 button "$DB" Outline Medium "Marcar como transferência" false wide; link "$R" det_transfer dissolve 150
 button "$DB" Text Medium "Excluir lançamento" false wide; link "$R" det_delete up 250
 
-det_screen det_manual 2 "2 · Manual (Pix/conta)" "T-08.2 Detalhe — manual"
+det_screen det_manual 2 "2 · Manual (Pix/conta)" "T-08.2 Detalhe: manual"
 amount_field "$DB" Filled "142,30" "Valor do lançamento"
 segmented "$DB" Despesa
 select_field "$DB" "Conta" "Itaú" landmark
@@ -204,7 +196,7 @@ origin_card "$DB" manual
 button "$DB" Primary Medium "Salvar alterações" false wide
 button "$DB" Text Medium "Excluir lançamento" false wide
 
-det_screen det_transfer 3 "3 · Transferência" "T-08.3 Detalhe — transferência"
+det_screen det_transfer 3 "3 · Transferência" "T-08.3 Detalhe: transferência"
 amount_field "$DB" Filled "500,00" "Valor transferido"
 segmented "$DB" Transferência
 select_field "$DB" "Origem" "Inter" landmark
@@ -218,7 +210,7 @@ banner "$DB" Info "Duas notificações, um lançamento" "O Pingo juntou a saída
 button "$DB" Primary Medium "Salvar alterações" false wide
 button "$DB" Outline Medium "Desfazer transferência" false wide; link "$R" det dissolve 150
 
-sheet_screen det_delete "$H" 4 "4 · Excluir" "T-08.4 Detalhe — confirmar exclusão"
+sheet_screen det_delete "$H" 4 "4 · Excluir" "T-08.4 Detalhe: confirmar exclusão"
 BH=$R
 appbar "$BH" Small "Detalhe do lançamento" action
 body "$BH" 14 20 4 24; B=$R

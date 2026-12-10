@@ -58,7 +58,7 @@ perm() {
   R=$p
 }
 
-onb onb1 1 1 "1 · Boas-vindas" "T-01.1 Onboarding — boas-vindas"
+onb onb1 1 1 "1 · Boas-vindas" "T-01.1 Onboarding: boas-vindas"
 spacer "$OB"
 hero "$OB" 1.9
 txt "$OB" "Seu dinheiro,\ngota a gota" Display onBackground "$CENTER"
@@ -68,7 +68,7 @@ actions "$OB"; AC=$R
 button "$AC" Primary Medium "Começar" false wide; link "$R" onb2
 button "$AC" Text Medium "Já tenho conta" false wide; link "$R" onb2
 
-onb onb2 2 2 "2 · Login com Google" "T-01.2 Onboarding — login Google"
+onb onb2 2 2 "2 · Login com Google" "T-01.2 Onboarding: login Google"
 spacer "$OB"
 hero "$OB" 1.2
 txt "$OB" "Entre com sua conta Google" Headline onBackground "$CENTER"
@@ -83,7 +83,7 @@ hrow "$OB" "Privacy hint" 8; PH=$R; set_props "$PH" '{"mainAlign":"center"}'
 iconi "$PH" lock
 txt "$PH" "Usamos a conta só para sincronizar e restaurar." Caption onSurfaceVariant
 
-onb onb3 3 3 "3 · Termo e LGPD" "T-01.3 Onboarding — termo LGPD"
+onb onb3 3 3 "3 · Termo e LGPD" "T-01.3 Onboarding: termo LGPD"
 txt "$OB" "Antes de começar" Headline onBackground
 txt "$OB" "O Pingo lê dados sensíveis. Veja com clareza o que acontece com eles." Body onSurfaceVariant "$WRAP"
 pad_card "$OB" "O que o Pingo faz" 20 18; PC=$R
@@ -97,7 +97,7 @@ spacer "$OB"
 actions "$OB"; AC=$R
 button "$AC" Primary Medium "Aceitar e continuar" false wide; link "$R" onb4
 
-onb onb4 4 4 "4 · Acesso às notificações" "T-01.4 Onboarding — acesso a notificações"
+onb onb4 4 4 "4 · Acesso às notificações" "T-01.4 Onboarding: acesso a notificações"
 txt "$OB" "Libere o acesso às notificações" Headline onBackground
 txt "$OB" "É assim que o Pingo vê suas compras. O Android pede essa permissão em Ajustes." Body onSurfaceVariant "$WRAP"
 perm "$OB" Pending "Acesso a notificações" "Falta ativar o Pingo nos Ajustes do Android"
@@ -116,7 +116,7 @@ actions "$OB"; AC=$R
 button "$AC" Primary Medium "Abrir ajustes" false wide; link "$R" onb5
 button "$AC" Text Medium "Agora não" false wide; link "$R" onb4d
 
-onb onb4d 4 5 "4b · Acesso negado" "T-01.4b Onboarding — acesso negado"
+onb onb4d 4 5 "4b · Acesso negado" "T-01.4b Onboarding: acesso negado"
 txt "$OB" "Tudo bem, você decide" Headline onBackground
 banner "$OB" Error "Sem acesso às notificações" "O Pingo vai funcionar só no modo manual até você liberar."
 perm "$OB" Denied "Acesso a notificações" "Sem isso o Pingo fica só no manual"
@@ -130,7 +130,7 @@ actions "$OB"; AC=$R
 button "$AC" Primary Medium "Tentar de novo" false wide; link "$R" onb4
 button "$AC" Outline Medium "Continuar só no manual" false wide; link "$R" onb5
 
-onb onb5 5 6 "5 · Notificações do Pingo" "T-01.5 Onboarding — permissão para notificar"
+onb onb5 5 6 "5 · Notificações do Pingo" "T-01.5 Onboarding: permissão para notificar"
 txt "$OB" "Deixe o Pingo avisar você" Headline onBackground
 txt "$OB" "Para confirmar uma compra na hora, sem abrir o app. Assim:" Body onSurfaceVariant "$WRAP"
 pad_card "$OB" "Exemplo de notificação" 16 10; PC=$R
@@ -150,7 +150,7 @@ actions "$OB"; AC=$R
 button "$AC" Primary Medium "Permitir notificações" false wide; link "$R" onb6
 button "$AC" Text Medium "Agora não" false wide; link "$R" onb6
 
-onb onb6 6 7 "6 · Bateria e início automático" "T-01.6 Onboarding — bateria e autostart"
+onb onb6 6 7 "6 · Bateria e início automático" "T-01.6 Onboarding: bateria e autostart"
 txt "$OB" "Mantenha a captura ligada" Headline onBackground
 txt "$OB" "Alguns celulares fecham apps em segundo plano. Escolha o seu para ver o ajuste certo." Body onSurfaceVariant "$WRAP"
 hrow "$OB" "Fabricantes" 8; FB=$R; set_props "$FB" '{"wrap":true}'
@@ -169,7 +169,7 @@ actions "$OB"; AC=$R
 button "$AC" Primary Medium "Abrir ajustes de bateria" false wide; link "$R" onb7
 button "$AC" Text Medium "Pular por enquanto" false wide; link "$R" onb7
 
-onb onb7 7 8 "7 · Escolher bancos" "T-01.7 Onboarding — bancos"
+onb onb7 7 8 "7 · Escolher bancos" "T-01.7 Onboarding: bancos"
 txt "$OB" "Quais bancos você usa?" Headline onBackground
 txt "$OB" "O Pingo cria as contas e instrumentos. Para cartões de crédito, informe fechamento e vencimento." Body onSurfaceVariant "$WRAP"
 card "$OB" "Bancos"; BK=$R
@@ -203,7 +203,7 @@ spacer "$OB"
 actions "$OB"; AC=$R
 button "$AC" Primary Medium "Continuar" false wide; link "$R" onb8
 
-onb onb8 8 9 "8 · Biometria" "T-01.8 Onboarding — biometria"
+onb onb8 8 9 "8 · Biometria" "T-01.8 Onboarding: biometria"
 spacer "$OB"
 frame "$OB" "Fingerprint" '{"layout":"vertical","mainAlign":"center","crossAlign":"center","sizingH":"fill","sizingV":"hug","fills":[]}'
 FP=$R
@@ -225,7 +225,7 @@ lock() {
   LB=$R
 }
 
-lock lock_bio 1 "Biometria" "Bloqueio — biometria"
+lock lock_bio 1 "Biometria" "Bloqueio: biometria"
 spacer "$LB"
 hero "$LB" 1.6
 txt "$LB" "Pingo bloqueado" Headline onBackground "$CENTER"
@@ -235,7 +235,7 @@ actions "$LB"; AC=$R
 button "$AC" Primary Medium "Usar biometria" false wide; link "$R" home
 button "$AC" Text Medium "Usar PIN" false wide; link "$R" lock_pin
 
-lock lock_pin 2 "PIN" "Bloqueio — PIN"
+lock lock_pin 2 "PIN" "Bloqueio: PIN"
 spacer "$LB"
 hero "$LB" 1.0
 txt "$LB" "Digite seu PIN" Headline onBackground "$CENTER"
@@ -247,7 +247,7 @@ spacer "$LB"
 inst "$LB" NumericKeypad; fillw "$R"
 link "$KP1" lock_pin_err
 
-lock lock_pin_err 3 "PIN incorreto" "Bloqueio — PIN incorreto"
+lock lock_pin_err 3 "PIN incorreto" "Bloqueio: PIN incorreto"
 spacer "$LB"
 hero "$LB" 1.0
 txt "$LB" "Digite seu PIN" Headline onBackground "$CENTER"

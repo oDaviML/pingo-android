@@ -4,7 +4,7 @@
 {"command":"text.create","params":{"parent":{"$step":1},"text":"Feedback e gráficos"}}
 {"command":"style.apply","params":{"ids":[{"$step":3}],"style":"Headline"}}
 {"command":"variable.bind","params":{"ids":[{"$step":3}],"field":"fill","variable":"color/onBackground"}}
-{"command":"text.create","params":{"parent":{"$step":1},"text":"Banners por tom, snackbar com Desfazer, diálogo de confirmação, badges, tag de status, progresso, skeleton, estados vazios com o mascote, tooltip e os gráficos dos relatórios."}}
+{"command":"text.create","params":{"parent":{"$step":1},"text":"Banners por tom, snackbar com Desfazer, diálogo de confirmação, badges, tag de status, progresso, skeleton, estados vazios com o mascote, tooltip e os gráficos dos relatórios.","props":{"sizingH":"fill","textAutoResize":"height"}}}
 {"command":"style.apply","params":{"ids":[{"$step":6}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":6}],"field":"fill","variable":"color/onSurfaceVariant"}}
 {"command":"frame.create","params":{"name":"Group/Banner","props":{"layout":"vertical","gap":16,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1}}}
@@ -267,8 +267,8 @@
 {"command":"component.combineVariants","params":{"ids":[{"$step":253},{"$step":256},{"$step":261}]}}
 {"command":"node.set","params":{"ids":[{"$step":266}],"name":"LinearProgress","layout":"horizontal","wrap":true,"gap":24,"crossGap":24,"padding":24,"crossAlign":"center","sizingH":"hug","sizingV":"hug","cornerRadius":16,"stroke":"#B794F6","strokeWeight":1,"dashes":[6,4]}}
 {"command":"frame.create","params":{"name":"Spinner","props":{"sizingH":"fixed","sizingV":"fixed","fills":[]},"parent":{"$step":248},"width":40,"height":40}}
-{"command":"node.create","params":{"type":"ellipse","parent":{"$step":268},"name":"Track","x":2,"y":2,"width":36,"height":36,"props":{"fills":[],"stroke":"#DCEAEC","strokeWeight":4}}}
-{"command":"node.create","params":{"type":"ellipse","parent":{"$step":268},"name":"Arc","x":2,"y":2,"width":36,"height":36,"props":{"fills":[],"stroke":"#088395","strokeWeight":4,"strokeCap":"round","arcStart":-90,"arcSweep":110,"arcInner":0.78}}}
+{"command":"node.create","params":{"type":"ellipse","parent":{"$step":268},"name":"Track","x":2,"y":2,"width":36,"height":36,"props":{"fills":[],"stroke":"#EBF0F2","strokeWeight":4}}}
+{"command":"node.create","params":{"type":"ellipse","parent":{"$step":268},"name":"Arc","x":2,"y":2,"width":36,"height":36,"props":{"fills":[],"stroke":"#0A7F91","strokeWeight":4,"strokeCap":"round","arcStart":-90,"arcSweep":110,"arcInner":0.78}}}
 {"command":"component.create","params":{"ids":[{"$step":268}]}}
 {"command":"frame.create","params":{"name":"Group/Skeleton","props":{"layout":"vertical","gap":16,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":1}}}
 {"command":"text.create","params":{"parent":{"$step":272},"text":"Skeleton"}}
@@ -403,11 +403,11 @@
 {"command":"frame.create","params":{"name":"DonutChart","props":{"layout":"horizontal","gap":24,"padding":20,"cornerRadius":20,"crossAlign":"center","sizingH":"fixed","sizingV":"hug"},"parent":{"$step":397},"width":412}}
 {"command":"variable.bind","params":{"ids":[{"$step":402}],"field":"fill","variable":"color/surface"}}
 {"command":"frame.create","params":{"name":"Ring","props":{"sizingH":"fixed","sizingV":"fixed","fills":[]},"parent":{"$step":402},"width":152,"height":152}}
-{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#09637E","arcStart":-90,"arcSweep":112.2,"arcInner":0.68}}}
-{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#088395","arcStart":25.20,"arcSweep":72.6,"arcInner":0.68}}}
-{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#7AB2B2","arcStart":100.80,"arcSweep":58.2,"arcInner":0.68}}}
-{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#C9802B","arcStart":162.00,"arcSweep":40.199999999999996,"arcInner":0.68}}}
-{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#B9D4D7","arcStart":205.20,"arcSweep":61.8,"arcInner":0.68}}}
+{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#074B5E","arcStart":-90,"arcSweep":112.2,"arcInner":0.68}}}
+{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#0A7F91","arcStart":25.20,"arcSweep":72.6,"arcInner":0.68}}}
+{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#6FA8AE","arcStart":100.80,"arcSweep":58.2,"arcInner":0.68}}}
+{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#C2781A","arcStart":162.00,"arcSweep":40.199999999999996,"arcInner":0.68}}}
+{"command":"node.create","params":{"type":"ellipse","parent":{"$step":404},"name":"Segment","x":0,"y":0,"width":152,"height":152,"props":{"fill":"#C7D4D9","arcStart":205.20,"arcSweep":61.8,"arcInner":0.68}}}
 {"command":"frame.create","params":{"name":"Center","props":{"layout":"vertical","gap":0,"mainAlign":"center","crossAlign":"center","sizingH":"fixed","sizingV":"fixed","fills":[]},"parent":{"$step":404},"width":152,"height":152}}
 {"command":"text.create","params":{"parent":{"$step":410},"text":"Despesas"}}
 {"command":"style.apply","params":{"ids":[{"$step":411}],"style":"Caption"}}
@@ -420,7 +420,7 @@
 {"command":"frame.create","params":{"name":"Item","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":417}}}
 {"command":"node.set","params":{"ids":[{"$step":419}],"sizingH":"fill"}}
 {"command":"frame.create","params":{"name":"Key","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":419},"width":10,"height":10}}
-{"command":"node.set","params":{"ids":[{"$step":421}],"fill":"#09637E"}}
+{"command":"node.set","params":{"ids":[{"$step":421}],"fill":"#074B5E"}}
 {"command":"text.create","params":{"parent":{"$step":419},"text":"Alimentação","props":{"sizingH":"fill"}}}
 {"command":"style.apply","params":{"ids":[{"$step":423}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":423}],"field":"fill","variable":"color/onBackground"}}
@@ -430,7 +430,7 @@
 {"command":"frame.create","params":{"name":"Item","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":417}}}
 {"command":"node.set","params":{"ids":[{"$step":429}],"sizingH":"fill"}}
 {"command":"frame.create","params":{"name":"Key","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":429},"width":10,"height":10}}
-{"command":"node.set","params":{"ids":[{"$step":431}],"fill":"#088395"}}
+{"command":"node.set","params":{"ids":[{"$step":431}],"fill":"#0A7F91"}}
 {"command":"text.create","params":{"parent":{"$step":429},"text":"Mercado","props":{"sizingH":"fill"}}}
 {"command":"style.apply","params":{"ids":[{"$step":433}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":433}],"field":"fill","variable":"color/onBackground"}}
@@ -440,7 +440,7 @@
 {"command":"frame.create","params":{"name":"Item","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":417}}}
 {"command":"node.set","params":{"ids":[{"$step":439}],"sizingH":"fill"}}
 {"command":"frame.create","params":{"name":"Key","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":439},"width":10,"height":10}}
-{"command":"node.set","params":{"ids":[{"$step":441}],"fill":"#7AB2B2"}}
+{"command":"node.set","params":{"ids":[{"$step":441}],"fill":"#6FA8AE"}}
 {"command":"text.create","params":{"parent":{"$step":439},"text":"Transporte","props":{"sizingH":"fill"}}}
 {"command":"style.apply","params":{"ids":[{"$step":443}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":443}],"field":"fill","variable":"color/onBackground"}}
@@ -450,7 +450,7 @@
 {"command":"frame.create","params":{"name":"Item","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":417}}}
 {"command":"node.set","params":{"ids":[{"$step":449}],"sizingH":"fill"}}
 {"command":"frame.create","params":{"name":"Key","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":449},"width":10,"height":10}}
-{"command":"node.set","params":{"ids":[{"$step":451}],"fill":"#C9802B"}}
+{"command":"node.set","params":{"ids":[{"$step":451}],"fill":"#C2781A"}}
 {"command":"text.create","params":{"parent":{"$step":449},"text":"Assinaturas","props":{"sizingH":"fill"}}}
 {"command":"style.apply","params":{"ids":[{"$step":453}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":453}],"field":"fill","variable":"color/onBackground"}}
@@ -460,7 +460,7 @@
 {"command":"frame.create","params":{"name":"Item","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":417}}}
 {"command":"node.set","params":{"ids":[{"$step":459}],"sizingH":"fill"}}
 {"command":"frame.create","params":{"name":"Key","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":459},"width":10,"height":10}}
-{"command":"node.set","params":{"ids":[{"$step":461}],"fill":"#B9D4D7"}}
+{"command":"node.set","params":{"ids":[{"$step":461}],"fill":"#C7D4D9"}}
 {"command":"text.create","params":{"parent":{"$step":459},"text":"Outros","props":{"sizingH":"fill"}}}
 {"command":"style.apply","params":{"ids":[{"$step":463}],"style":"Body Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":463}],"field":"fill","variable":"color/onBackground"}}
@@ -527,83 +527,161 @@
 {"command":"style.apply","params":{"ids":[{"$step":525}],"style":"Overline"}}
 {"command":"variable.bind","params":{"ids":[{"$step":525}],"field":"fill","variable":"color/onSurfaceVariant"}}
 {"command":"node.set","params":{"ids":[{"$step":525}],"textCase":"upper","letterSpacing":"8%"}}
-{"command":"frame.create","params":{"name":"IncomeExpenseBars","props":{"layout":"vertical","gap":16,"padding":20,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug"},"parent":{"$step":524},"width":412}}
+{"command":"frame.create","params":{"name":"IncomeExpenseBars","props":{"layout":"vertical","gap":14,"padding":18,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"},"parent":{"$step":524},"width":372}}
 {"command":"variable.bind","params":{"ids":[{"$step":529}],"field":"fill","variable":"color/surface"}}
-{"command":"frame.create","params":{"name":"Legend","props":{"layout":"horizontal","gap":16,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":529}}}
-{"command":"frame.create","params":{"name":"Key","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":531}}}
-{"command":"frame.create","params":{"name":"Dot","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":532},"width":10,"height":10}}
-{"command":"variable.bind","params":{"ids":[{"$step":533}],"field":"fill","variable":"color/income"}}
-{"command":"text.create","params":{"parent":{"$step":532},"text":"Receitas"}}
-{"command":"style.apply","params":{"ids":[{"$step":535}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":535}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"frame.create","params":{"name":"Key","props":{"layout":"horizontal","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":531}}}
-{"command":"frame.create","params":{"name":"Dot","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":538},"width":10,"height":10}}
-{"command":"variable.bind","params":{"ids":[{"$step":539}],"field":"fill","variable":"color/expense"}}
-{"command":"text.create","params":{"parent":{"$step":538},"text":"Despesas"}}
-{"command":"style.apply","params":{"ids":[{"$step":541}],"style":"Label Small"}}
-{"command":"variable.bind","params":{"ids":[{"$step":541}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"frame.create","params":{"name":"Plot","props":{"layout":"horizontal","gap":0,"mainAlign":"spaceBetween","crossAlign":"max","sizingH":"fill","sizingV":"fixed","fills":[],"strokeSides":[false,false,true,false],"strokeWeight":1},"parent":{"$step":529},"height":160}}
-{"command":"variable.bind","params":{"ids":[{"$step":544}],"field":"stroke","variable":"color/outlineVariant"}}
-{"command":"frame.create","params":{"name":"Month/mai","props":{"layout":"vertical","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":544}}}
-{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":4,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":546}}}
-{"command":"node.set","params":{"ids":[{"$step":547}],"crossAlign":"max"}}
-{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":547},"width":14,"height":120}}
+{"command":"variable.bind","params":{"ids":[{"$step":529}],"field":"stroke","variable":"color/outlineVariant"}}
+{"command":"frame.create","params":{"name":"Header","props":{"layout":"horizontal","gap":8,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":529}}}
+{"command":"node.set","params":{"ids":[{"$step":532}],"sizingH":"fill","mainAlign":"spaceBetween"}}
+{"command":"frame.create","params":{"name":"Legend","props":{"layout":"horizontal","gap":12,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":532}}}
+{"command":"frame.create","params":{"name":"Key","props":{"layout":"horizontal","gap":5,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":534}}}
+{"command":"frame.create","params":{"name":"Dot","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":535},"width":9,"height":9}}
+{"command":"variable.bind","params":{"ids":[{"$step":536}],"field":"fill","variable":"color/income"}}
+{"command":"text.create","params":{"parent":{"$step":535},"text":"Receitas"}}
+{"command":"style.apply","params":{"ids":[{"$step":538}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":538}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Key","props":{"layout":"horizontal","gap":5,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":534}}}
+{"command":"frame.create","params":{"name":"Dot","props":{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":541},"width":9,"height":9}}
+{"command":"variable.bind","params":{"ids":[{"$step":542}],"field":"fill","variable":"color/expense"}}
+{"command":"text.create","params":{"parent":{"$step":541},"text":"Despesas"}}
+{"command":"style.apply","params":{"ids":[{"$step":544}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":544}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"NetPill","props":{"layout":"horizontal","padding":[3,9,3,9],"cornerRadius":8,"sizingH":"hug","sizingV":"hug"},"parent":{"$step":532}}}
+{"command":"variable.bind","params":{"ids":[{"$step":547}],"field":"fill","variable":"color/incomeContainer"}}
+{"command":"text.create","params":{"parent":{"$step":547},"text":"Out: + R$ 2,5k"}}
+{"command":"style.apply","params":{"ids":[{"$step":549}],"style":"Label Small"}}
 {"command":"variable.bind","params":{"ids":[{"$step":549}],"field":"fill","variable":"color/income"}}
-{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":547},"width":14,"height":98}}
-{"command":"variable.bind","params":{"ids":[{"$step":551}],"field":"fill","variable":"color/expenseContainer"}}
-{"command":"frame.create","params":{"name":"Month/jun","props":{"layout":"vertical","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":544}}}
-{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":4,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":553}}}
-{"command":"node.set","params":{"ids":[{"$step":554}],"crossAlign":"max"}}
-{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":554},"width":14,"height":120}}
-{"command":"variable.bind","params":{"ids":[{"$step":556}],"field":"fill","variable":"color/income"}}
-{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":554},"width":14,"height":110}}
-{"command":"variable.bind","params":{"ids":[{"$step":558}],"field":"fill","variable":"color/expenseContainer"}}
-{"command":"frame.create","params":{"name":"Month/jul","props":{"layout":"vertical","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":544}}}
-{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":4,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":560}}}
-{"command":"node.set","params":{"ids":[{"$step":561}],"crossAlign":"max"}}
-{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":561},"width":14,"height":124}}
-{"command":"variable.bind","params":{"ids":[{"$step":563}],"field":"fill","variable":"color/income"}}
-{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":561},"width":14,"height":132}}
-{"command":"variable.bind","params":{"ids":[{"$step":565}],"field":"fill","variable":"color/expenseContainer"}}
-{"command":"frame.create","params":{"name":"Month/ago","props":{"layout":"vertical","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":544}}}
-{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":4,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":567}}}
-{"command":"node.set","params":{"ids":[{"$step":568}],"crossAlign":"max"}}
-{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":568},"width":14,"height":126}}
-{"command":"variable.bind","params":{"ids":[{"$step":570}],"field":"fill","variable":"color/income"}}
-{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":568},"width":14,"height":104}}
-{"command":"variable.bind","params":{"ids":[{"$step":572}],"field":"fill","variable":"color/expenseContainer"}}
-{"command":"frame.create","params":{"name":"Month/set","props":{"layout":"vertical","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":544}}}
-{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":4,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":574}}}
-{"command":"node.set","params":{"ids":[{"$step":575}],"crossAlign":"max"}}
-{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":575},"width":14,"height":128}}
-{"command":"variable.bind","params":{"ids":[{"$step":577}],"field":"fill","variable":"color/income"}}
-{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":575},"width":14,"height":116}}
-{"command":"variable.bind","params":{"ids":[{"$step":579}],"field":"fill","variable":"color/expenseContainer"}}
-{"command":"frame.create","params":{"name":"Month/out","props":{"layout":"vertical","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":544}}}
-{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":4,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":581}}}
-{"command":"node.set","params":{"ids":[{"$step":582}],"crossAlign":"max"}}
-{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":582},"width":14,"height":130}}
-{"command":"variable.bind","params":{"ids":[{"$step":584}],"field":"fill","variable":"color/income"}}
-{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":582},"width":14,"height":78}}
-{"command":"variable.bind","params":{"ids":[{"$step":586}],"field":"fill","variable":"color/expense"}}
-{"command":"frame.create","params":{"name":"Labels","props":{"layout":"horizontal","gap":0,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":529}}}
-{"command":"node.set","params":{"ids":[{"$step":588}],"sizingH":"fill","mainAlign":"spaceBetween","padding":[0,4,0,4]}}
-{"command":"text.create","params":{"parent":{"$step":588},"text":"mai"}}
-{"command":"style.apply","params":{"ids":[{"$step":590}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":590}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":588},"text":"jun"}}
-{"command":"style.apply","params":{"ids":[{"$step":593}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":593}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":588},"text":"jul"}}
-{"command":"style.apply","params":{"ids":[{"$step":596}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":596}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":588},"text":"ago"}}
-{"command":"style.apply","params":{"ids":[{"$step":599}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":599}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":588},"text":"set"}}
-{"command":"style.apply","params":{"ids":[{"$step":602}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":602}],"field":"fill","variable":"color/onSurfaceVariant"}}
-{"command":"text.create","params":{"parent":{"$step":588},"text":"out"}}
-{"command":"style.apply","params":{"ids":[{"$step":605}],"style":"Caption"}}
-{"command":"variable.bind","params":{"ids":[{"$step":605}],"field":"fill","variable":"color/primary"}}
+{"command":"frame.create","params":{"name":"ChartWrap","props":{"layout":"horizontal","gap":8,"crossAlign":"max","sizingH":"fill","sizingV":"hug","fills":[]},"parent":{"$step":529}}}
+{"command":"frame.create","params":{"name":"YAxis","props":{"layout":"vertical","mainAlign":"spaceBetween","crossAlign":"max","padding":[18,0,22,0],"sizingH":"fixed","sizingV":"fixed","fills":[]},"parent":{"$step":552},"width":24,"height":166}}
+{"command":"text.create","params":{"parent":{"$step":553},"text":"6k"}}
+{"command":"style.apply","params":{"ids":[{"$step":554}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":554}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":553},"text":"4k"}}
+{"command":"style.apply","params":{"ids":[{"$step":557}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":557}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":553},"text":"2k"}}
+{"command":"style.apply","params":{"ids":[{"$step":560}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":560}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":553},"text":"0"}}
+{"command":"style.apply","params":{"ids":[{"$step":563}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":563}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"PlotCol","props":{"layout":"vertical","gap":0,"sizingH":"fill","sizingV":"hug","fills":[]},"parent":{"$step":552}}}
+{"command":"frame.create","params":{"name":"Plot","props":{"layout":"horizontal","gap":4,"mainAlign":"spaceBetween","crossAlign":"max","padding":[6,4,0,4],"sizingH":"fill","sizingV":"fixed","fills":[],"strokeSides":[false,false,true,false],"strokeWeight":1},"parent":{"$step":566},"height":144}}
+{"command":"variable.bind","params":{"ids":[{"$step":567}],"field":"stroke","variable":"color/outlineVariant"}}
+{"command":"frame.create","params":{"name":"Month/mai","props":{"layout":"vertical","gap":5,"padding":[6,2,0,2],"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":567}}}
+{"command":"text.create","params":{"parent":{"$step":569},"text":"+1,1k"}}
+{"command":"style.apply","params":{"ids":[{"$step":570}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":570}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":3,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":569}}}
+{"command":"node.set","params":{"ids":[{"$step":573}],"crossAlign":"max"}}
+{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":573},"width":12,"height":96}}
+{"command":"variable.bind","params":{"ids":[{"$step":575}],"field":"fill","variable":"color/income"}}
+{"command":"node.set","params":{"ids":[{"$step":575}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":573},"width":12,"height":76}}
+{"command":"variable.bind","params":{"ids":[{"$step":578}],"field":"fill","variable":"color/expense"}}
+{"command":"node.set","params":{"ids":[{"$step":578}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Month/jun","props":{"layout":"vertical","gap":5,"padding":[6,2,0,2],"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":567}}}
+{"command":"text.create","params":{"parent":{"$step":581},"text":"+0,5k"}}
+{"command":"style.apply","params":{"ids":[{"$step":582}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":582}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":3,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":581}}}
+{"command":"node.set","params":{"ids":[{"$step":585}],"crossAlign":"max"}}
+{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":585},"width":12,"height":96}}
+{"command":"variable.bind","params":{"ids":[{"$step":587}],"field":"fill","variable":"color/income"}}
+{"command":"node.set","params":{"ids":[{"$step":587}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":585},"width":12,"height":86}}
+{"command":"variable.bind","params":{"ids":[{"$step":590}],"field":"fill","variable":"color/expense"}}
+{"command":"node.set","params":{"ids":[{"$step":590}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Month/jul","props":{"layout":"vertical","gap":5,"padding":[6,2,0,2],"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":567}}}
+{"command":"text.create","params":{"parent":{"$step":593},"text":"-0,4k"}}
+{"command":"style.apply","params":{"ids":[{"$step":594}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":594}],"field":"fill","variable":"color/expense"}}
+{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":3,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":593}}}
+{"command":"node.set","params":{"ids":[{"$step":597}],"crossAlign":"max"}}
+{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":597},"width":12,"height":100}}
+{"command":"variable.bind","params":{"ids":[{"$step":599}],"field":"fill","variable":"color/income"}}
+{"command":"node.set","params":{"ids":[{"$step":599}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":597},"width":12,"height":108}}
+{"command":"variable.bind","params":{"ids":[{"$step":602}],"field":"fill","variable":"color/expense"}}
+{"command":"node.set","params":{"ids":[{"$step":602}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Month/ago","props":{"layout":"vertical","gap":5,"padding":[6,2,0,2],"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":567}}}
+{"command":"text.create","params":{"parent":{"$step":605},"text":"+1,1k"}}
+{"command":"style.apply","params":{"ids":[{"$step":606}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":606}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":3,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":605}}}
+{"command":"node.set","params":{"ids":[{"$step":609}],"crossAlign":"max"}}
+{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":609},"width":12,"height":102}}
+{"command":"variable.bind","params":{"ids":[{"$step":611}],"field":"fill","variable":"color/income"}}
+{"command":"node.set","params":{"ids":[{"$step":611}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":609},"width":12,"height":82}}
+{"command":"variable.bind","params":{"ids":[{"$step":614}],"field":"fill","variable":"color/expense"}}
+{"command":"node.set","params":{"ids":[{"$step":614}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Month/set","props":{"layout":"vertical","gap":5,"padding":[6,2,0,2],"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":567}}}
+{"command":"text.create","params":{"parent":{"$step":617},"text":"+0,6k"}}
+{"command":"style.apply","params":{"ids":[{"$step":618}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":618}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":3,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":617}}}
+{"command":"node.set","params":{"ids":[{"$step":621}],"crossAlign":"max"}}
+{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":621},"width":12,"height":104}}
+{"command":"variable.bind","params":{"ids":[{"$step":623}],"field":"fill","variable":"color/income"}}
+{"command":"node.set","params":{"ids":[{"$step":623}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":621},"width":12,"height":92}}
+{"command":"variable.bind","params":{"ids":[{"$step":626}],"field":"fill","variable":"color/expense"}}
+{"command":"node.set","params":{"ids":[{"$step":626}],"opacity":0.55}}
+{"command":"frame.create","params":{"name":"Month/out","props":{"layout":"vertical","gap":5,"padding":[6,6,0,6],"cornerRadius":[10,10,0,0],"crossAlign":"center","sizingH":"hug","sizingV":"hug"},"parent":{"$step":567}}}
+{"command":"variable.bind","params":{"ids":[{"$step":629}],"field":"fill","variable":"color/surfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":629},"text":"+2,5k"}}
+{"command":"style.apply","params":{"ids":[{"$step":631}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":631}],"field":"fill","variable":"color/income"}}
+{"command":"frame.create","params":{"name":"Bars","props":{"layout":"horizontal","gap":3,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":629}}}
+{"command":"node.set","params":{"ids":[{"$step":634}],"crossAlign":"max"}}
+{"command":"frame.create","params":{"name":"Income","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":634},"width":12,"height":112}}
+{"command":"variable.bind","params":{"ids":[{"$step":636}],"field":"fill","variable":"color/income"}}
+{"command":"frame.create","params":{"name":"Expense","props":{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"},"parent":{"$step":634},"width":12,"height":66}}
+{"command":"variable.bind","params":{"ids":[{"$step":638}],"field":"fill","variable":"color/expense"}}
+{"command":"frame.create","params":{"name":"Labels","props":{"layout":"horizontal","gap":0,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[],"wrap":false},"parent":{"$step":566}}}
+{"command":"node.set","params":{"ids":[{"$step":640}],"sizingH":"fill","mainAlign":"spaceBetween","padding":[6,10,0,10]}}
+{"command":"text.create","params":{"parent":{"$step":640},"text":"mai"}}
+{"command":"style.apply","params":{"ids":[{"$step":642}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":642}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":640},"text":"jun"}}
+{"command":"style.apply","params":{"ids":[{"$step":645}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":645}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":640},"text":"jul"}}
+{"command":"style.apply","params":{"ids":[{"$step":648}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":648}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":640},"text":"ago"}}
+{"command":"style.apply","params":{"ids":[{"$step":651}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":651}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":640},"text":"set"}}
+{"command":"style.apply","params":{"ids":[{"$step":654}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":654}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":640},"text":"out"}}
+{"command":"style.apply","params":{"ids":[{"$step":657}],"style":"Label Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":657}],"field":"fill","variable":"color/primary"}}
+{"command":"frame.create","params":{"name":"SelectedSummary","props":{"layout":"horizontal","gap":8,"padding":[10,12,10,12],"cornerRadius":12,"sizingH":"fill","sizingV":"hug"},"parent":{"$step":529}}}
+{"command":"variable.bind","params":{"ids":[{"$step":660}],"field":"fill","variable":"color/surfaceVariant"}}
+{"command":"frame.create","params":{"name":"M/Receitas out","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":660}}}
+{"command":"node.set","params":{"ids":[{"$step":662}],"sizingH":"fill"}}
+{"command":"text.create","params":{"parent":{"$step":662},"text":"Receitas out"}}
+{"command":"style.apply","params":{"ids":[{"$step":664}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":664}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":662},"text":"+ R$ 6.200"}}
+{"command":"style.apply","params":{"ids":[{"$step":667}],"style":"Amount Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":667}],"field":"fill","variable":"color/income"}}
+{"command":"frame.create","params":{"name":"M/Despesas out","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":660}}}
+{"command":"node.set","params":{"ids":[{"$step":670}],"sizingH":"fill"}}
+{"command":"text.create","params":{"parent":{"$step":670},"text":"Despesas out"}}
+{"command":"style.apply","params":{"ids":[{"$step":672}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":672}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":670},"text":"- R$ 3.718"}}
+{"command":"style.apply","params":{"ids":[{"$step":675}],"style":"Amount Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":675}],"field":"fill","variable":"color/expense"}}
+{"command":"frame.create","params":{"name":"M/Sobra","props":{"layout":"vertical","gap":2,"sizingH":"hug","sizingV":"hug","fills":[]},"parent":{"$step":660}}}
+{"command":"node.set","params":{"ids":[{"$step":678}],"sizingH":"fill"}}
+{"command":"text.create","params":{"parent":{"$step":678},"text":"Sobra"}}
+{"command":"style.apply","params":{"ids":[{"$step":680}],"style":"Caption"}}
+{"command":"variable.bind","params":{"ids":[{"$step":680}],"field":"fill","variable":"color/onSurfaceVariant"}}
+{"command":"text.create","params":{"parent":{"$step":678},"text":"+ R$ 2.482"}}
+{"command":"style.apply","params":{"ids":[{"$step":683}],"style":"Amount Small"}}
+{"command":"variable.bind","params":{"ids":[{"$step":683}],"field":"fill","variable":"color/primary"}}
 {"command":"component.create","params":{"ids":[{"$step":529}]}}

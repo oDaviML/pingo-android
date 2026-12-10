@@ -1,6 +1,80 @@
-declare -A FR NAVID FABID NAVACT
+declare -A FR NAVID FABID FABDST NAVACT
 LINKS=()
 PROPSTEPS=0
+
+dark_mode() {
+  step variable.setMode "$(jq -cn --argjson r "$(ref "$1")" '{ids:[$r], collection:"Pingo", mode:"Dark"}')"
+}
+
+screen_dark() {
+  local key="$1" row="$2" order="$3" cap="$4" name="$5"
+  frame - "$name" '{"layout":"vertical","gap":0,"sizingH":"fixed","sizingV":"hug","minHeight":917,"clip":true,"cornerRadius":28,"strokeWeight":1,"strokeAlign":"inside"}' 412
+  SC=$R
+  FR[$key]=$SC
+  paint "$SC" fill background
+  paint "$SC" stroke outlineVariant
+  dark_mode "$SC"
+  tag_screen "$SC" "$row" "$order" "$cap"
+  inst "$SC" StatusBarDark
+  R=$SC
+}
+
+appbar_dark() {
+  inst "$1" TopAppBar
+  local a=$R
+  props_of "$a" "$(jq -cn --arg t "$2" '{Type:$t}')"
+  if [[ "$2" == HomeDark ]]; then props_of "$a" "$(jq -cn --arg n "$3" '{Name:$n}')"; else props_of "$a" "$(jq -cn --arg n "$3" '{Title:$n}')"; fi
+  R=$a
+}
+
+month_sel_dark() {
+  frame "$1" "MonthSelectorDark" '{"layout":"horizontal","mainAlign":"spaceBetween","crossAlign":"center","padding":[6,4,6,4],"sizingH":"fill","sizingV":"hug","fills":[]}'
+  local m=$R
+  frame "$m" "Prev" '{"layout":"horizontal","padding":8,"cornerRadius":10,"sizingH":"hug","sizingV":"hug"}'; paint "$R" fill surface; icon "$R" darkink chevron-left
+  row "$m" "Label" 6; local lb=$R
+  txt "$lb" "${2:-Outubro 2026}" Subtitle onBackground
+  icon "$lb" darkmuted chevron-down
+  frame "$m" "Next" '{"layout":"horizontal","padding":8,"cornerRadius":10,"sizingH":"hug","sizingV":"hug"}'; paint "$R" fill surface; icon "$R" darkink chevron-right
+  R=$m
+}
+
+bottom_nav_dark() {
+  local sc="$1" key="$2" active="$3" fab_dst="${4:-new}"
+  NAVACT[$key]="$active"
+  if [[ "$fab_dst" != "none" ]]; then
+    frame "$sc" "FAB dock" '{"layout":"horizontal","mainAlign":"max","padding":[0,16,12,16],"sizingH":"fill","sizingV":"hug","fills":[]}'
+    local fd=$R
+    inst "$fd" DropFAB
+    FABID[$key]=$R
+    FABDST[$key]="$fab_dst"
+  fi
+  frame "$sc" "Bottom nav" '{"layout":"vertical","gap":0,"sizingH":"fill","sizingV":"hug","strokeSides":[true,false,false,false],"strokeWeight":1,"strokeAlign":"inside"}'
+  local w=$R
+  paint "$w" fill surface
+  paint "$w" stroke outlineVariant
+  style_fx "$w" "Elevation/2"
+  frame "$w" "Bar" '{"layout":"horizontal","gap":0,"padding":[0,11,0,11],"mainAlign":"spaceBetween","crossAlign":"center","sizingH":"fill","sizingV":"hug","fills":[]}'
+  local bar=$R
+  local tab st
+  for tab in Início Extrato Plano Carteira Análises; do
+    inst "$bar" NavItemDark
+    local n=$R
+    st=Inactive
+    [[ "$tab" == "$active" ]] && st=Active
+    props_of "$n" "$(jq -cn --arg t "$tab" --arg s "$st" '{Tab:$t, State:$s}')"
+    NAVID["$key:$tab"]=$n
+  done
+  inst "$w" GestureBar
+  R=$w
+}
+
+plano_tabs() {
+  inst "$1" PlanoTabs
+  local p=$R
+  props_of "$p" "$(jq -cn --arg s "$2" '{Selected:$s}')"
+  fillw "$p"
+  R=$p
+}
 
 tag_screen() {
   set_props "$1" "$(jq -cn --arg r "$2" --arg o "$3" --arg c "$4" '{pluginData:{row:$r, order:$o, caption:$c}}')"
@@ -162,22 +236,24 @@ sheet_chip() {
 }
 
 bottom_nav() {
-  local sc="$1" key="$2" active="$3"
+  local sc="$1" key="$2" active="$3" fab_dst="${4:-new}"
   NAVACT[$key]="$active"
-  frame "$sc" "Bottom nav" '{"layout":"vertical","gap":0,"sizingH":"fill","sizingV":"hug"}'
+  if [[ "$fab_dst" != "none" ]]; then
+    frame "$sc" "FAB dock" '{"layout":"horizontal","mainAlign":"max","padding":[0,16,12,16],"sizingH":"fill","sizingV":"hug","fills":[]}'
+    local fd=$R
+    inst "$fd" DropFAB
+    FABID[$key]=$R
+    FABDST[$key]="$fab_dst"
+  fi
+  frame "$sc" "Bottom nav" '{"layout":"vertical","gap":0,"sizingH":"fill","sizingV":"hug","strokeSides":[true,false,false,false],"strokeWeight":1,"strokeAlign":"inside"}'
   local w=$R
   paint "$w" fill surface
+  paint "$w" stroke outlineVariant
   style_fx "$w" "Elevation/2"
-  frame "$w" "Bar" '{"layout":"horizontal","gap":0,"padding":[0,8,0,8],"mainAlign":"spaceBetween","crossAlign":"center","sizingH":"fill","sizingV":"hug","fills":[]}'
+  frame "$w" "Bar" '{"layout":"horizontal","gap":0,"padding":[0,11,0,11],"mainAlign":"spaceBetween","crossAlign":"center","sizingH":"fill","sizingV":"hug","fills":[]}'
   local bar=$R
   local tab st
-  for tab in Início Lançamentos FAB Contas Relatórios; do
-    if [[ "$tab" == FAB ]]; then
-      frame "$bar" "FAB slot" '{"layout":"horizontal","mainAlign":"center","crossAlign":"center","sizingH":"fixed","sizingV":"fixed","fills":[]}' 64 72
-      inst "$R" AddDrop
-      FABID[$key]=$R
-      continue
-    fi
+  for tab in Início Extrato Plano Carteira Análises; do
     inst "$bar" NavItem
     local n=$R
     st=Inactive
@@ -209,12 +285,14 @@ flush_links() {
 wire_nav() {
   local key tab dst
   for key in "${!NAVACT[@]}"; do
-    for tab in Início Lançamentos Contas Relatórios; do
+    for tab in Início Extrato Plano Carteira Análises; do
       [[ "$tab" == "${NAVACT[$key]}" ]] && continue
-      case "$tab" in Início) dst=home ;; Lançamentos) dst=tx ;; Contas) dst=acc ;; Relatórios) dst=rep ;; esac
+      case "$tab" in Início) dst=home ;; Extrato) dst=tx ;; Plano) dst=plan_flow ;; Carteira) dst=acc ;; Análises) dst=rep ;; esac
       link "${NAVID["$key:$tab"]}" "$dst" dissolve 150
     done
-    link "${FABID[$key]}" new up 250
+    if [[ -n "${FABID[$key]:-}" ]]; then
+      link "${FABID[$key]}" "${FABDST[$key]:-new}" up 250
+    fi
   done
 }
 

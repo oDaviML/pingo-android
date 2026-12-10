@@ -28,7 +28,7 @@ add_screen() {
   body_hug "$SC" 14 20 4 24; AB=$R
 }
 
-add_screen add_inst 1 "1 · Instituição" "T-09.1 Cadastro — instituição" "Nova conta"
+add_screen add_inst 1 "1 · Instituição" "T-09.1 Cadastro: instituição" "Nova conta"
 txt "$AB" "Qual é a instituição?" Headline onBackground
 txt "$AB" "Os 5 bancos suportados leem as notificações sozinhos. Outra serve para lançamentos manuais." Body onSurfaceVariant "$WRAP"
 card "$AB" "Instituições"; IC=$R
@@ -45,7 +45,7 @@ inst "$TP" FilterChip; props_of "$R" '{"Kind":"Toggle","Label":"Conta corrente",
 inst "$TP" FilterChip; props_of "$R" '{"Kind":"Toggle","Label":"Benefício","State":"Unselected"}'
 button "$AB" Primary Medium "Continuar" false wide; link "$R" add_credit
 
-add_screen add_credit 2 "2 · Cartão de crédito" "T-09.2 Cadastro — cartão de crédito" "Nubank pessoal"
+add_screen add_credit 2 "2 · Cartão de crédito" "T-09.2 Cadastro: cartão de crédito" "Nubank pessoal"
 hrow "$AB" "Header" 12; HD=$R
 inst "$HD" InstitutionAvatar; props_of "$R" '{"Bank":"Nubank"}'
 vcol "$HD" "Text" 0; HT=$R
@@ -66,7 +66,7 @@ button "$AB" Outline Medium "Adicionar outro instrumento" true wide
 button "$AB" Primary Medium "Salvar conta" false wide; link "$R" acc dissolve 150
 button "$AB" Text Medium "Excluir conta" false wide; link "$R" add_archive up 250
 
-sheet_screen add_day "$H" 3 "3 · Dia do mês" "T-09.3 Cadastro — dia de fechamento"
+sheet_screen add_day "$H" 3 "3 · Dia do mês" "T-09.3 Cadastro: dia de fechamento"
 BH=$R
 appbar "$BH" Modal "Nubank pessoal"
 body "$BH" 14 20 4 24; B=$R
@@ -76,7 +76,7 @@ select_field "$DY" "Fechamento" "Dia 3" ""
 select_field "$DY" "Vencimento" "Dia 10" ""
 overlay_inst "$BH" DayOfMonthPicker; link "$R" add_credit dissolve 150
 
-add_screen add_voucher 4 "4 · Voucher" "T-09.4 Cadastro — voucher" "Caju"
+add_screen add_voucher 4 "4 · Voucher" "T-09.4 Cadastro: voucher" "Caju"
 hrow "$AB" "Header" 12; HD=$R
 inst "$HD" InstitutionAvatar; props_of "$R" '{"Bank":"Caju"}'
 vcol "$HD" "Text" 0; HT=$R
@@ -100,7 +100,7 @@ txt "$RC_VOU" "1º dia útil · R\$ 800,00 · modo Automática" "Body Small" onB
 button "$RC_VOU" Outline Small "Gerenciar em Recorrências" false wide; link "$R" rec
 button "$AB" Primary Medium "Salvar conta" false wide; link "$R" acc dissolve 150
 
-add_screen add_error 5 "5 · Validação" "T-09.5 Cadastro — erro de validação" "Nubank pessoal"
+add_screen add_error 5 "5 · Validação" "T-09.5 Cadastro: erro de validação" "Nubank pessoal"
 field "$AB" Filled "Apelido do cartão" "Nubank Ultravioleta" " " credit-card
 hrow "$AB" "Dias" 12; DY=$R
 field "$DY" Filled "Fechamento (1 a 31)" "3" " "
@@ -119,7 +119,7 @@ dialog_beh_screen() {
   select_field "$DY" "Vencimento" "Dia 10" ""
 }
 
-dialog_beh_screen add_archive 6 "6 · Arquivar conta" "T-09.6 Cadastro — arquivar conta com lançamentos"
+dialog_beh_screen add_archive 6 "6 · Arquivar conta" "T-09.6 Cadastro: arquivar conta"
 dialog_screen "$BH" Archive "Arquivar esta conta?" "Ela tem 38 lançamentos. Sai das listas, mas o histórico continua nos relatórios."; link "$R" acc dissolve 150
 
 # ---------------- T-10 Status da captura ----------------
@@ -146,7 +146,7 @@ cap_counters() {
   stat_tile "$a" Unknown "$5" "Não entendidas"
 }
 
-screen cap_on "$H" 1 "1 · Ativa" "T-10.1 Status da captura — ativa"
+screen cap_on "$H" 1 "1 · Ativa" "T-10.1 Status da captura: ativa"
 appbar "$SC" Small "Status da captura"; link "$R" set dissolve 150
 body_hug "$SC" 16 20 4 24; B=$R
 pad_card "$B" "Estado" 18 12; PC=$R
@@ -159,7 +159,7 @@ cap_counters "$B" 184 12 37 3
 section "$B" "Última notificação por app"
 last_read "$B"
 section "$B" "Permissões"
-perm "$B" Granted "Acesso a notificações" "Ativo — lendo notificações dos bancos"
+perm "$B" Granted "Acesso a notificações" "Lendo notificações dos bancos"
 perm "$B" Granted "Sem restrição de bateria" "O Android não pausa a leitura"
 perm "$B" Granted "Início automático" "Retoma a captura ao ligar o celular"
 pad_card "$B" "Regras" 16 12; PC=$R
@@ -170,7 +170,7 @@ txt "$RT" "Versão 2026.10.3 · atualizadas há 2 dias" Caption onSurfaceVariant
 button "$RR" Outline Small "Atualizar regras" false
 button "$B" Outline Medium "Reconectar" false wide
 
-screen cap_off "$H" 2 "2 · Parada" "T-10.2 Status da captura — parada"
+screen cap_off "$H" 2 "2 · Parada" "T-10.2 Status da captura: parada"
 appbar "$SC" Small "Status da captura"; link "$R" home dissolve 150
 body_hug "$SC" 16 20 4 24; B=$R
 pad_card "$B" "Estado" 18 12; PC=$R
@@ -202,13 +202,24 @@ settings_body() {
   txt "$t" "Lucas Martins" "Body Strong" onBackground
   txt "$t" "lucas.martins@gmail.com" Caption onSurfaceVariant
   button "$AR" Text Small "Sair" false
+  section "$B" "Aparência"
+  card "$B" "Aparência"; local ca=$R
+  set_props "$ca" '{"strokeWeight":1,"strokeAlign":"inside"}'; paint "$ca" stroke outlineVariant
+  settings_row "$ca" Value "Tema do aplicativo" "" moon; props_of "$R" '{"Value":"Sistema"}'
+  section "$B" "Organização"
+  card "$B" "Organização"; local co=$R
+  set_props "$co" '{"strokeWeight":1,"strokeAlign":"inside"}'; paint "$co" stroke outlineVariant
+  settings_row "$co" Navigation "Categorias e regras" "14 regras aprendidas" tag; SET_RULES=$R
+  section "$B" "Integrações & IA"
+  card "$B" "Integrações"; local ci=$R
+  set_props "$ci" '{"strokeWeight":1,"strokeAlign":"inside"}'; paint "$ci" stroke outlineVariant
+  settings_row "$ci" Navigation "Agentes IA / MCP" "2 tokens ativos · Streamable HTTP" bot; SET_MCP=$R
   section "$B" "Segurança"
   card "$B" "Segurança"; local c=$R
+  set_props "$c" '{"strokeWeight":1,"strokeAlign":"inside"}'; paint "$c" stroke outlineVariant
   settings_row "$c" Switch "Biometria" "Pedir ao abrir o app" fingerprint
   divider "$c"
   settings_row "$c" Value "Bloquear após" "" lock; SET_LOCK=$R
-  divider "$c"
-  settings_row "$c" Navigation "Categorias e regras aprendidas" "14 regras" tag; SET_RULES=$R
   section "$B" "Notificações do Pingo"
   card "$B" "Notificações"; c=$R
   settings_row "$c" Switch "Revisar pela notificação" "Confirmar compras sem abrir o app" bell
@@ -230,15 +241,16 @@ settings_body() {
   button "$PC" Outline Medium "Procurar atualização do APK" true wide
 }
 
-screen set "$H" 1 "1 · Padrão" "T-11.1 Configurações — padrão"
+screen set "$H" 1 "1 · Padrão" "T-11.1 Configurações: padrão"
 appbar "$SC" Small "Configurações"; link "$R" home dissolve 150
 body_hug "$SC" 16 20 4 24; B=$R
 settings_body "$B"
 link "$SET_LOCK" set_lock up 250
 link "$SET_RULES" set_rules
+link "$SET_MCP" mcp
 link "$SET_DEL" set_delete up 250
 
-sheet_screen set_lock "$H" 2 "2 · Bloquear após" "T-11.2 Configurações — tempo para bloquear"
+sheet_screen set_lock "$H" 2 "2 · Bloquear após" "T-11.2 Configurações: tempo para bloquear"
 BH=$R
 appbar "$BH" Small "Configurações"
 body "$BH" 16 20 4 24; B=$R
@@ -252,7 +264,7 @@ for opt in "1 minuto|Selected" "5 minutos|Unselected" "15 minutos|Unselected" "N
 done
 link "$SHEET" set dissolve 150
 
-screen set_rules "$H" 3 "3 · Categorias e regras" "T-11.3 Configurações — categorias e regras"
+screen set_rules "$H" 3 "3 · Categorias e regras" "T-11.3 Configurações: categorias e regras"
 appbar "$SC" Small "Categorias e regras"; link "$R" set dissolve 150
 body_hug "$SC" 16 20 4 24; B=$R
 banner "$B" Info "14 regras aprendidas" "Quando você troca a categoria de um estabelecimento, o Pingo lembra da escolha."
@@ -275,7 +287,7 @@ for c in Alimentação Mercado Transporte Moradia Saúde Lazer Assinaturas Educa
   inst "$CH" FilterChip; props_of "$R" "$(jq -cn --arg l "$c" '{Kind:"Toggle", Label:$l, State:"Unselected"}')"
 done
 
-sheet_screen set_delete "$H" 4 "4 · Excluir conta" "T-11.4 Configurações — excluir conta e dados"
+sheet_screen set_delete "$H" 4 "4 · Excluir conta" "T-11.4 Configurações: excluir conta"
 BH=$R
 appbar "$BH" Small "Configurações"
 body "$BH" 16 20 4 24; B=$R
