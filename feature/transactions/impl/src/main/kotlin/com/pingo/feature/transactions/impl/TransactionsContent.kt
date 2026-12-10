@@ -52,6 +52,7 @@ import com.pingo.core.designsystem.theme.PingoLayout
 import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
+import com.pingo.core.model.StatusLancamento
 import com.pingo.core.ui.EstadoVazioCard
 import com.pingo.core.ui.LancamentoItem
 import com.pingo.core.ui.Valores
@@ -68,6 +69,7 @@ fun TransactionsContent(
     modifier: Modifier = Modifier,
     mostrarBarraInferior: Boolean = true,
     onVoltar: (() -> Unit)? = null,
+    onAbrirRevisao: (() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -80,11 +82,12 @@ fun TransactionsContent(
                 onEvent = onEvent,
                 onOpenDetalhe = onOpenDetalhe,
                 onVoltar = onVoltar,
+                onAbrirRevisao = onAbrirRevisao,
                 modifier = Modifier.weight(1f),
             )
             if (mostrarBarraInferior) {
                 PingoBottomBar(
-                    selecionada = AbaInferior.LANCAMENTOS,
+                    selecionada = AbaInferior.EXTRATO,
                     onSelecionar = onSelecionarAba,
                     onNovo = onOpenNovo,
                 )
@@ -113,10 +116,11 @@ private fun SecaoDaLista(
     onEvent: (TransactionsEvent) -> Unit,
     onOpenDetalhe: (String) -> Unit,
     onVoltar: (() -> Unit)?,
+    onAbrirRevisao: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        CabecalhoDaTela(state = state, onEvent = onEvent, onVoltar = onVoltar)
+        CabecalhoDaTela(state = state, onEvent = onEvent, onVoltar = onVoltar, onAbrirRevisao = onAbrirRevisao)
         Box(modifier = Modifier.weight(1f)) {
             ConteudoDaLista(state = state, onEvent = onEvent, onOpenDetalhe = onOpenDetalhe)
             state.mensagemDeExclusao?.let { mensagem ->
@@ -143,12 +147,17 @@ private fun SecaoDaLista(
 }
 
 @Composable
-private fun CabecalhoDaTela(state: TransactionsUiState, onEvent: (TransactionsEvent) -> Unit, onVoltar: (() -> Unit)?) {
+private fun CabecalhoDaTela(
+    state: TransactionsUiState,
+    onEvent: (TransactionsEvent) -> Unit,
+    onVoltar: (() -> Unit)?,
+    onAbrirRevisao: (() -> Unit)?,
+) {
     Column(modifier = Modifier.fillMaxWidth()) {
         if (onVoltar != null) {
-            PingoTopBar(title = "Lançamentos", onBack = onVoltar)
+            PingoTopBar(title = "Extrato", onBack = onVoltar)
         } else {
-            PingoLargeTopBar(title = "Lançamentos")
+            PingoLargeTopBar(title = "Extrato")
         }
         Column(
             modifier = Modifier
@@ -163,7 +172,11 @@ private fun CabecalhoDaTela(state: TransactionsUiState, onEvent: (TransactionsEv
                 onAbrirFiltros = { onEvent(TransactionsEvent.AbrirFiltros) },
                 onExportarCsv = { onEvent(TransactionsEvent.ExportarCsv) },
             )
-            ChipsDeFiltrosAtivos(state = state, onAbrirFiltros = { onEvent(TransactionsEvent.AbrirFiltros) })
+            ChipsDeFiltrosAtivos(
+                state = state,
+                onAbrirFiltros = { onEvent(TransactionsEvent.AbrirFiltros) },
+                onAbrirRevisao = onAbrirRevisao,
+            )
         }
     }
 }
@@ -332,8 +345,9 @@ private fun BotaoDeExportarCsv(onExportar: () -> Unit, forma: Shape) {
 }
 
 @Composable
-private fun ChipsDeFiltrosAtivos(state: TransactionsUiState, onAbrirFiltros: () -> Unit) {
+private fun ChipsDeFiltrosAtivos(state: TransactionsUiState, onAbrirFiltros: () -> Unit, onAbrirRevisao: (() -> Unit)?) {
     val itens = chipsDosFiltros(state)
+    val pendentesCount = state.dias.sumOf { dia -> dia.itens.count { it.lancamento.status == StatusLancamento.PENDENTE } }
 
     Row(
         modifier = Modifier
@@ -341,6 +355,9 @@ private fun ChipsDeFiltrosAtivos(state: TransactionsUiState, onAbrirFiltros: () 
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm),
     ) {
+        if (pendentesCount > 0 && onAbrirRevisao != null) {
+            ChipDeFiltroAtivo(rotulo = "Pendentes ($pendentesCount)", comSeta = false, onClick = onAbrirRevisao)
+        }
         itens.forEach { item ->
             ChipDeFiltroAtivo(rotulo = item.rotulo, comSeta = item.comSeta, onClick = onAbrirFiltros)
         }

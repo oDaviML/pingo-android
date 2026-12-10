@@ -1,5 +1,7 @@
 package com.pingo.feature.transactions.impl
 
+import com.pingo.core.designsystem.component.PingoPaymentMethodOption
+import com.pingo.core.designsystem.icon.PingoIcons
 import com.pingo.core.model.Conta
 import com.pingo.core.model.Instrumento
 import com.pingo.core.model.TipoConta
@@ -57,4 +59,30 @@ internal fun opcoesDeReceitaPara(contasAtivas: List<Conta>, instrumentosAtivos: 
 internal fun rotuloCurtoDoInstrumento(instrumento: Instrumento): String {
     val digitos = instrumento.ultimosDigitos?.let { " ••••$it" }.orEmpty()
     return "${instrumento.apelido}$digitos"
+}
+
+internal fun List<OpcaoFormaPagamento>.paraOpcoesSelector(): List<PingoPaymentMethodOption> = map { opcao ->
+    when {
+        opcao.instrumentoPublicId == null -> PingoPaymentMethodOption(
+            id = null,
+            label = "Conta",
+            subtitle = "Pix / boleto",
+            icon = PingoIcons.Landmark,
+            testTag = "forma-pagamento-conta",
+        )
+        opcao.ehCredito -> PingoPaymentMethodOption(
+            id = opcao.instrumentoPublicId,
+            label = "Crédito",
+            subtitle = opcao.rotulo,
+            icon = PingoIcons.CreditCard,
+            testTag = "forma-pagamento-${opcao.instrumentoPublicId}",
+        )
+        else -> PingoPaymentMethodOption(
+            id = opcao.instrumentoPublicId,
+            label = "Débito",
+            subtitle = opcao.rotulo,
+            icon = PingoIcons.Wallet,
+            testTag = "forma-pagamento-${opcao.instrumentoPublicId}",
+        )
+    }
 }

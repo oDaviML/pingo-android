@@ -60,16 +60,20 @@ import com.pingo.core.ui.iconeDaCategoria
 import java.time.ZoneId
 import kotlin.math.roundToLong
 
-private val SaldoGradienteInicio = Color(0xFF088395)
-private val SaldoGradienteFim = Color(0xFF09637E)
-
 @Composable
-internal fun SaldoDoMes(state: HomeUiState) {
+internal fun SaldoDoMes(state: HomeUiState, onAbrirFluxo: () -> Unit = {}) {
     val mes = state.mes ?: return
+    val colors = PingoTheme.colors
     val shape = RoundedCornerShape(PingoRadius.xl)
     val saldoAnimado = centavosAnimados(state.saldoCentavos)
     val receitasAnimadas = centavosAnimados(state.receitasCentavos)
     val despesasAnimadas = centavosAnimados(state.despesasCentavos)
+
+    val gradientColors = if (colors.isLight) {
+        listOf(Color(0xFF0A7F91), Color(0xFF074B5E))
+    } else {
+        listOf(Color(0xFF145968), Color(0xFF0C3A45))
+    }
 
     Box(
         modifier = Modifier
@@ -77,7 +81,7 @@ internal fun SaldoDoMes(state: HomeUiState) {
             .pingoElevation(level = PingoElevationLevel.Level2, shape = shape)
             .clip(shape)
             .background(
-                brush = Brush.linearGradient(colors = listOf(SaldoGradienteInicio, SaldoGradienteFim)),
+                brush = Brush.linearGradient(colors = gradientColors),
                 shape = shape,
             ),
     ) {
@@ -87,12 +91,19 @@ internal fun SaldoDoMes(state: HomeUiState) {
             saldoCentavos = saldoAnimado,
             receitasCentavos = receitasAnimadas,
             despesasCentavos = despesasAnimadas,
+            onAbrirFluxo = onAbrirFluxo,
         )
     }
 }
 
 @Composable
-private fun ConteudoDoSaldo(mesRotulo: String, saldoCentavos: Long, receitasCentavos: Long, despesasCentavos: Long) {
+private fun ConteudoDoSaldo(
+    mesRotulo: String,
+    saldoCentavos: Long,
+    receitasCentavos: Long,
+    despesasCentavos: Long,
+    onAbrirFluxo: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -126,6 +137,34 @@ private fun ConteudoDoSaldo(mesRotulo: String, saldoCentavos: Long, receitasCent
                 modifier = Modifier.weight(1f),
             )
         }
+        RodapeProjecaoSaldo(onAbrirFluxo = onAbrirFluxo)
+    }
+}
+
+@Composable
+private fun RodapeProjecaoSaldo(onAbrirFluxo: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(PingoRadius.md))
+            .clickable(role = Role.Button, onClick = onAbrirFluxo)
+            .background(Color.White.copy(alpha = 0.10f))
+            .padding(horizontal = PingoSpacing.md, vertical = PingoSpacing.sm)
+            .testTag("atalho-fluxo-saldo"),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PingoText(
+            text = "Ver projeção do mês no Plano",
+            style = PingoTheme.typography.caption,
+            color = Color.White.copy(alpha = 0.92f),
+        )
+        PingoIcon(
+            imageVector = PingoIcons.ChevronRight,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = Color.White.copy(alpha = 0.85f),
+        )
     }
 }
 
@@ -228,7 +267,7 @@ internal fun TopCategorias(state: HomeUiState, onVerRelatorio: () -> Unit = {}) 
     val shape = RoundedCornerShape(PingoRadius.xl)
     SectionHeader(
         title = "Top categorias",
-        actionLabel = "Ver relatório",
+        actionLabel = "Ver análises",
         onAction = onVerRelatorio,
     )
     PingoCard(

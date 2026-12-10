@@ -37,7 +37,7 @@ class HomeAtualizacaoTest {
     )
 
     @Test
-    fun `verifica atualizacao em segundo plano sem abrir modal automaticamente e abre ao tocar no icone`() = runTest {
+    fun `abre modal automaticamente uma vez por versao e nao reabre apos fechar com Depois`() = runTest {
         val controlador = FakeControladorDeAtualizacao(proximaVersao = info)
         val viewModel = HomeViewModel(
             acessoNotificacoes = FakeAcessoNotificacoes(concedido = true),
@@ -53,8 +53,15 @@ class HomeAtualizacaoTest {
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.temAtualizacaoDisponivel)
-        assertFalse(viewModel.uiState.value.mostrarSheetAtualizacao)
+        assertTrue(viewModel.uiState.value.mostrarSheetAtualizacao)
         assertEquals(1, controlador.verificacoesEmSegundoPlano)
+
+        viewModel.fecharAtualizacao()
+        assertFalse(viewModel.uiState.value.mostrarSheetAtualizacao)
+
+        viewModel.atualizarCaptura()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.mostrarSheetAtualizacao)
 
         viewModel.abrirAtualizacao()
         assertTrue(viewModel.uiState.value.mostrarSheetAtualizacao)

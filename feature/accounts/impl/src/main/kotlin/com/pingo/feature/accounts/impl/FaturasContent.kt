@@ -99,6 +99,15 @@ internal fun FaturasContent(
                 onFechar = { onEvent(FaturasEvent.FecharModalCompletarDatas) },
             )
         }
+        state.modalPagarFatura?.let { modal ->
+            PagarFaturaBottomSheet(
+                state = modal,
+                onAlterarValor = { onEvent(FaturasEvent.AlterarValorPagamento(it)) },
+                onAlternarRegistrarNoExtrato = { onEvent(FaturasEvent.AlternarRegistrarNoExtrato(it)) },
+                onConfirmar = { onEvent(FaturasEvent.ConfirmarPagamentoFatura) },
+                onFechar = { onEvent(FaturasEvent.FecharModalPagarFatura) },
+            )
+        }
     }
 }
 
@@ -250,7 +259,11 @@ private fun CorpoAbaFaturas(
         if (ciclo == null) {
             EstadoVazioDaAba(aba = state.abaSelecionada)
         } else {
-            CardResumoCiclo(ciclo = ciclo, hoje = state.hoje)
+            CardResumoCiclo(
+                ciclo = ciclo,
+                hoje = state.hoje,
+                onPagarFatura = { onEvent(FaturasEvent.AbrirPagarFatura) },
+            )
             SecaoLancamentosCiclo(
                 itens = state.lancamentosDoCicloSelecionado,
                 zona = state.zona,
@@ -299,11 +312,12 @@ private fun EstadoVazioDaAba(aba: AbaFaturas) {
 }
 
 @Composable
-private fun CardResumoCiclo(ciclo: CicloDeFaturaDetalhado, hoje: java.time.LocalDate) {
+private fun CardResumoCiclo(ciclo: CicloDeFaturaDetalhado, hoje: java.time.LocalDate, onPagarFatura: () -> Unit) {
     val colors = PingoTheme.colors
     val shape = RoundedCornerShape(PingoRadius.xl)
     val destaqueAviso = ciclo.status == StatusFatura.FECHADA || ciclo.vencida
     val corDestaque = if (destaqueAviso) colors.warning else colors.primary
+    val podePagar = ciclo.faturaPublicId != null && ciclo.status != StatusFatura.PAGA && ciclo.totalCentavos > 0L
 
     PingoCard(
         modifier = Modifier
@@ -322,6 +336,15 @@ private fun CardResumoCiclo(ciclo: CicloDeFaturaDetalhado, hoje: java.time.Local
             PingoLinearProgress(progress = calcularProgressoCiclo(ciclo.dataFechamento, hoje), color = corDestaque)
         }
         RodapeResumoCiclo(ciclo = ciclo, corDestaque = corDestaque)
+        if (podePagar) {
+            PingoButton(
+                text = "Marcar fatura como paga",
+                onClick = onPagarFatura,
+                type = PingoButtonType.Primary,
+                fillWidth = true,
+                modifier = Modifier.testTag("botao-marcar-fatura-paga"),
+            )
+        }
     }
 }
 

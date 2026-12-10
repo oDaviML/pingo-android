@@ -35,7 +35,12 @@ import com.pingo.core.model.voucher.MotivoRevisaoRecarga
 import com.pingo.core.ui.Valores
 
 @Composable
-internal fun PainelDeResolucaoVoucher(painel: ResolucaoDeVoucherDaRevisao, ocupado: Boolean, onEvent: (ReviewEvent) -> Unit) {
+internal fun PainelDeResolucaoVoucher(
+    painel: ResolucaoDeVoucherDaRevisao,
+    ocupado: Boolean,
+    onEvent: (ReviewEvent) -> Unit,
+    onDividirRecargaVoucher: ((String) -> Unit)? = null,
+) {
     val reducedMotion = rememberReducedMotion()
     val titulo = when (painel.motivo) {
         MotivoRevisaoRecarga.BENEFICIO_AMBIGUO -> "Qual benefício recebeu?"
@@ -59,12 +64,36 @@ internal fun PainelDeResolucaoVoucher(painel: ResolucaoDeVoucherDaRevisao, ocupa
             verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
         ) {
             ExplicacaoDoMotivo(painel.motivo)
+            BotaoDividirVoucherSeElegivel(painel = painel, ocupado = ocupado, onEvent = onEvent, onDividir = onDividirRecargaVoucher)
             SecaoDeVouchers(painel = painel, onEvent = onEvent)
             if (painel.voucherSelecionadoPublicId != null) {
                 SecaoDeOcorrenciasEDecisao(painel = painel, onEvent = onEvent)
             }
         }
         AcoesDoPainelDeVoucher(painel = painel, ocupado = ocupado, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun BotaoDividirVoucherSeElegivel(
+    painel: ResolucaoDeVoucherDaRevisao,
+    ocupado: Boolean,
+    onEvent: (ReviewEvent) -> Unit,
+    onDividir: ((String) -> Unit)?,
+) {
+    val elegivel = painel.motivo == MotivoRevisaoRecarga.BENEFICIO_AMBIGUO && painel.vouchersElegiveis.size >= 2
+    if (elegivel && onDividir != null) {
+        PingoButton(
+            text = "Dividir entre benefícios (VA/VT/VR)",
+            onClick = {
+                onEvent(ReviewEvent.FecharResolucaoVoucher)
+                onDividir(painel.lancamentoPublicId)
+            },
+            type = PingoButtonType.Tonal,
+            fillWidth = true,
+            enabled = !ocupado,
+            modifier = Modifier.testTag("dividir-recarga-voucher"),
+        )
     }
 }
 

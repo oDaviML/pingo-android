@@ -17,13 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,13 +35,13 @@ import com.pingo.core.designsystem.component.PingoBannerTone
 import com.pingo.core.designsystem.component.PingoBottomBar
 import com.pingo.core.designsystem.component.PingoButton
 import com.pingo.core.designsystem.component.PingoButtonType
-import com.pingo.core.designsystem.component.PingoDestructiveDialog
 import com.pingo.core.designsystem.component.PingoIcon
+import com.pingo.core.designsystem.component.PingoIconButton
+import com.pingo.core.designsystem.component.PingoIconButtonStyle
 import com.pingo.core.designsystem.component.PingoLargeTopBar
 import com.pingo.core.designsystem.component.PingoSkeletonBox
 import com.pingo.core.designsystem.component.PingoSkeletonList
 import com.pingo.core.designsystem.component.PingoText
-import com.pingo.core.designsystem.component.finance.PingoTabs
 import com.pingo.core.designsystem.icon.PingoIcons
 import com.pingo.core.designsystem.theme.PingoLayout
 import com.pingo.core.designsystem.theme.PingoRadius
@@ -61,44 +56,20 @@ fun ReportsScreen(
     onOpenNovo: (() -> Unit)? = null,
     mostrarBarraInferior: Boolean = true,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit = { _, _ -> },
-    onAbrirEmprestimos: () -> Unit = {},
+    onExportarCsv: (() -> Unit)? = null,
     viewModel: ReportsViewModel = hiltViewModel(),
-    projecaoViewModel: ReportsProjecaoViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val projecaoState by projecaoViewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.mes) {
-        projecaoViewModel.selecionarMesReferencia(state.mes)
-    }
-    var mostrarPremissas by rememberSaveable { mutableStateOf(false) }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        ReportsContent(
-            state = state,
-            onEvent = viewModel::onEvent,
-            onSelecionarAba = onSelecionarAba,
-            onOpenNovo = onOpenNovo,
-            mostrarBarraInferior = mostrarBarraInferior,
-            onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
-            secaoProjecoes = {
-                SecaoDividasEProjecao(
-                    state = projecaoState,
-                    onSelecionarHorizonte = projecaoViewModel::selecionarHorizonte,
-                    onAbrirPremissas = { mostrarPremissas = true },
-                    onAbrirEmprestimos = onAbrirEmprestimos,
-                )
-            },
-        )
-        if (mostrarPremissas) {
-            PremissasProjecaoSheet(
-                parametros = projecaoState.parametros,
-                onAlternarSalarioConsignado = projecaoViewModel::alternarSalarioLiquidoConsignado,
-                onAtualizarDecimoTerceiro = projecaoViewModel::atualizarDecimoTerceiro,
-                onFechar = { mostrarPremissas = false },
-            )
-        }
-    }
+    ReportsContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onSelecionarAba = onSelecionarAba,
+        onOpenNovo = onOpenNovo,
+        mostrarBarraInferior = mostrarBarraInferior,
+        onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
+        onExportarCsv = onExportarCsv,
+    )
 }
 
 @Suppress("LongParameterList")
@@ -111,7 +82,7 @@ fun ReportsContent(
     onOpenNovo: (() -> Unit)? = null,
     mostrarBarraInferior: Boolean = true,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit = { _, _ -> },
-    secaoProjecoes: (@Composable () -> Unit)? = null,
+    onExportarCsv: (() -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxSize().background(PingoTheme.colors.background)) {
         CorpoRelatorios(
@@ -119,32 +90,16 @@ fun ReportsContent(
             onEvent = onEvent,
             onOpenNovo = onOpenNovo,
             onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
-            secaoProjecoes = secaoProjecoes,
+            onExportarCsv = onExportarCsv,
             modifier = Modifier.weight(1f),
         )
         if (mostrarBarraInferior) {
             PingoBottomBar(
-                selecionada = AbaInferior.RELATORIOS,
+                selecionada = AbaInferior.ANALISES,
                 onSelecionar = onSelecionarAba,
                 onNovo = onOpenNovo,
             )
         }
-    }
-
-    ConfirmacaoCancelamentoDialog(state = state, onEvent = onEvent)
-}
-
-@Composable
-private fun ConfirmacaoCancelamentoDialog(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit) {
-    state.confirmacaoCancelamento?.let { alvo ->
-        PingoDestructiveDialog(
-            title = "Cancelar assinatura?",
-            description = "Você deixará de acompanhar ${alvo.estabelecimento} como assinatura. " +
-                "Os lançamentos já registrados serão preservados.",
-            confirmText = "Remover assinatura",
-            onConfirm = { onEvent(ReportsEvent.ConfirmarCancelamentoAssinatura) },
-            onDismissRequest = { onEvent(ReportsEvent.DispensarCancelamentoAssinatura) },
-        )
     }
 }
 
@@ -154,36 +109,35 @@ private fun CorpoRelatorios(
     onEvent: (ReportsEvent) -> Unit,
     onOpenNovo: (() -> Unit)?,
     onAbrirCategoriaNoMes: (String, YearMonth) -> Unit,
-    secaoProjecoes: (@Composable () -> Unit)?,
+    onExportarCsv: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    var abaSelecionada by rememberSaveable { mutableIntStateOf(0) }
-
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        PingoLargeTopBar(title = "Relatórios")
+        PingoLargeTopBar(
+            title = "Análises",
+            actions = onExportarCsv?.let { exportar ->
+                {
+                    PingoIconButton(
+                        icon = PingoIcons.Download,
+                        contentDescription = "Exportar CSV",
+                        onClick = exportar,
+                        style = PingoIconButtonStyle.Surface,
+                        modifier = Modifier.testTag("analises-exportar-csv"),
+                    )
+                }
+            },
+        )
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = PingoSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(PingoSpacing.lg),
         ) {
-            if (secaoProjecoes != null) {
-                PingoTabs(
-                    tabs = listOf("Visão Geral", "Projeções & Dívidas"),
-                    selectedIndex = abaSelecionada,
-                    onSelectTab = { abaSelecionada = it },
-                    modifier = Modifier.testTag("relatorios-tabs"),
-                )
-            }
             SeletorDeMesRelatorios(state = state, onEvent = onEvent)
-            if (abaSelecionada == 1 && secaoProjecoes != null) {
-                secaoProjecoes()
-            } else {
-                ConteudoVisaoGeralRelatorios(
-                    state = state,
-                    onEvent = onEvent,
-                    onOpenNovo = onOpenNovo,
-                    onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
-                )
-            }
+            ConteudoVisaoGeralRelatorios(
+                state = state,
+                onEvent = onEvent,
+                onOpenNovo = onOpenNovo,
+                onAbrirCategoriaNoMes = onAbrirCategoriaNoMes,
+            )
             Spacer(modifier = Modifier.height(PingoSpacing.lg))
         }
     }
@@ -222,28 +176,26 @@ private fun ConteudoPrincipalRelatorios(
     when {
         state.carregando -> CarregandoRelatorios()
         state.falha -> FalhaRelatorios(onTentarDeNovo = { onEvent(ReportsEvent.TentarDeNovo) })
-        state.mesVazio -> ConteudoMesVazio(state = state, onEvent = onEvent, onOpenNovo = onOpenNovo)
+        state.mesVazio -> ConteudoMesVazio(onOpenNovo = onOpenNovo)
         else -> {
             SecaoDespesasPorCategoria(state = state, onAbrirCategoriaNoMes = onAbrirCategoriaNoMes)
             SecaoComparativoMensal(state = state, onAbrirCategoriaNoMes = onAbrirCategoriaNoMes)
             SecaoPorCategoria(state = state, onAbrirCategoriaNoMes = onAbrirCategoriaNoMes)
             SecaoEvolucaoSeisMeses(state = state, onSelecionarMes = { mes -> onEvent(ReportsEvent.SelecionarMes(mes)) })
-            SecaoAssinaturas(state = state, onEvent = onEvent)
         }
     }
 }
 
 @Composable
-private fun ConteudoMesVazio(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit, onOpenNovo: (() -> Unit)?) {
+private fun ConteudoMesVazio(onOpenNovo: (() -> Unit)?) {
     Spacer(modifier = Modifier.height(PingoSpacing.md))
     EstadoVazioCard(
         titulo = "Sem dados neste mês",
-        descricao = "Os relatórios aparecem quando houver lançamentos no período.",
+        descricao = "As análises aparecem quando houver lançamentos no período.",
         acaoTexto = if (onOpenNovo != null) "Lançar manualmente" else null,
         onAcao = onOpenNovo,
         modifier = Modifier.testTag("relatorios-vazio"),
     )
-    SecaoAssinaturas(state = state, onEvent = onEvent)
 }
 
 @Composable

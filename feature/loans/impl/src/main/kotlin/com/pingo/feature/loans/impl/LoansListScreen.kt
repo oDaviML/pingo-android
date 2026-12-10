@@ -48,6 +48,7 @@ fun LoansListScreen(
     onNovo: () -> Unit,
     onSimulador: () -> Unit,
     onAbrirDetalhe: (String) -> Unit,
+    mostrarTopBar: Boolean = true,
     viewModel: LoansListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,9 +59,11 @@ fun LoansListScreen(
         onSimulador = onSimulador,
         onAbrirDetalhe = onAbrirDetalhe,
         onMarcarFolha = viewModel::marcarConferidoEmFolha,
+        mostrarTopBar = mostrarTopBar,
     )
 }
 
+@Suppress("LongParameterList")
 @Composable
 fun LoansListContent(
     state: LoansListUiState,
@@ -69,20 +72,23 @@ fun LoansListContent(
     onSimulador: () -> Unit,
     onAbrirDetalhe: (String) -> Unit,
     onMarcarFolha: (String) -> Unit,
+    mostrarTopBar: Boolean = true,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(PingoTheme.colors.background)
-            .systemBarsPadding(),
+            .then(if (mostrarTopBar) Modifier.systemBarsPadding() else Modifier),
     ) {
-        PingoTopBar(
-            title = "Empréstimos",
-            onBack = onVoltar,
-            actionIcon = PingoIcons.Plus,
-            actionContentDescription = "Novo empréstimo",
-            onAction = onNovo,
-        )
+        if (mostrarTopBar) {
+            PingoTopBar(
+                title = "Empréstimos",
+                onBack = onVoltar,
+                actionIcon = PingoIcons.Plus,
+                actionContentDescription = "Novo empréstimo",
+                onAction = onNovo,
+            )
+        }
         if (state.carregando) {
             PingoSkeletonList(count = 4, modifier = Modifier.padding(PingoSpacing.xl))
         } else {

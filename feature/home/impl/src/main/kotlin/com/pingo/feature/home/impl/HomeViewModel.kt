@@ -131,6 +131,7 @@ class HomeViewModel @Inject constructor(
     private val saldosVoucher = MutableStateFlow<EstadoBlocoFinanceiro<List<SaldoVoucherInicio>>>(EstadoBlocoFinanceiro.Carregando)
     private val proximasRecorrencias = MutableStateFlow<List<ProximaRecorrenciaInicio>>(emptyList())
     private var mostrarSheetAtualizacao = false
+    private var versaoAutoAberta: String? = null
     private var estadoAtualizacao: EstadoAtualizacaoDoApp = controladorDeAtualizacao.estado.value
     private var capturaAutomatica = acessoNotificacoes.concedido()
     private var situacao = if (capturaAutomatica) SituacaoDaCaptura.ATIVA else SituacaoDaCaptura.PARADA
@@ -197,6 +198,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             controladorDeAtualizacao.estado.collect { estado ->
                 estadoAtualizacao = estado
+                abrirModalAtualizacaoSeNovaVersao(estado)
                 recompor()
             }
         }
@@ -225,6 +227,18 @@ class HomeViewModel @Inject constructor(
     fun fecharAtualizacao() {
         mostrarSheetAtualizacao = false
         recompor()
+    }
+
+    private fun abrirModalAtualizacaoSeNovaVersao(estado: EstadoAtualizacaoDoApp) {
+        val versaoDisponivel = when (estado) {
+            is EstadoAtualizacaoDoApp.Disponivel -> estado.info.versao
+            is EstadoAtualizacaoDoApp.ProntoParaInstalar -> estado.info.versao
+            else -> null
+        }
+        if (versaoDisponivel != null && versaoDisponivel != versaoAutoAberta) {
+            versaoAutoAberta = versaoDisponivel
+            mostrarSheetAtualizacao = true
+        }
     }
 
     fun verificarAtualizacao() {

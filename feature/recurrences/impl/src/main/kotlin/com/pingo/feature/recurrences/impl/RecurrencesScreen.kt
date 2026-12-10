@@ -11,6 +11,7 @@ fun RecurrencesScreen(
     onNovaRecorrencia: () -> Unit,
     onAbrirDetalhe: (String) -> Unit,
     onAbrirConta: (String) -> Unit,
+    mostrarTopBar: Boolean = true,
     viewModel: RecurrencesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -22,5 +23,6 @@ fun RecurrencesScreen(
         onNovaRecorrencia = onNovaRecorrencia,
         onAbrirDetalhe = onAbrirDetalhe,
         onAbrirConta = onAbrirConta,
+        mostrarTopBar = mostrarTopBar,
     )
 }

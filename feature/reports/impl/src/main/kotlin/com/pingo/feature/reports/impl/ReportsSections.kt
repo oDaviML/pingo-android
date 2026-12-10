@@ -25,6 +25,7 @@ import com.pingo.core.designsystem.component.PingoElevationLevel
 import com.pingo.core.designsystem.component.PingoLinearProgress
 import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.SectionHeader
+import com.pingo.core.designsystem.component.chart.PingoChartSummaryMetric
 import com.pingo.core.designsystem.component.chart.PingoComparisonRow
 import com.pingo.core.designsystem.component.chart.PingoDonutChart
 import com.pingo.core.designsystem.component.chart.PingoIncomeExpenseBars
@@ -35,6 +36,7 @@ import com.pingo.core.designsystem.theme.PingoLayout
 import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
+import com.pingo.core.ui.Valores
 import com.pingo.core.ui.iconeDaCategoria
 import java.time.YearMonth
 
@@ -190,8 +192,18 @@ private fun ResumoLinhaCategoria(categoria: CategoriaRelatorioUi) {
 internal fun SecaoEvolucaoSeisMeses(state: ReportsUiState, onSelecionarMes: (YearMonth) -> Unit) {
     if (state.serieSeisMeses.isEmpty()) return
 
+    val colors = PingoTheme.colors
     val shape = RoundedCornerShape(PingoRadius.xl)
     val points = state.serieSeisMeses.map { it.point }
+    val resumo = listOf(
+        PingoChartSummaryMetric("Entradas", Valores.formatar(state.totalReceitasCentavos), colors.income),
+        PingoChartSummaryMetric("Despesas", Valores.formatar(state.totalDespesasCentavos), colors.expense),
+        PingoChartSummaryMetric(
+            "Saldo",
+            formatarSaldoAssinado(state.saldoMensalCentavos),
+            if (state.saldoMensalCentavos < 0L) colors.expense else colors.income,
+        ),
+    )
     SectionHeader(title = "Receitas × despesas")
     PingoCard(
         modifier = Modifier
@@ -200,6 +212,9 @@ internal fun SecaoEvolucaoSeisMeses(state: ReportsUiState, onSelecionarMes: (Yea
     ) {
         PingoIncomeExpenseBars(
             points = points,
+            headerBadgeText = state.rotuloMes,
+            headerBadgePositive = state.saldoMensalCentavos >= 0L,
+            summaryMetrics = resumo,
             onSelectMonth = { index ->
                 state.serieSeisMeses.getOrNull(index)?.let { ponto ->
                     onSelecionarMes(ponto.mes)

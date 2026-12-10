@@ -1,6 +1,8 @@
 package com.pingo.feature.recurrences.impl
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,13 +13,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.pingo.core.data.recorrencia.CampoDeRecorrencia
 import com.pingo.core.designsystem.component.PingoBanner
 import com.pingo.core.designsystem.component.PingoBannerTone
@@ -29,6 +35,7 @@ import com.pingo.core.designsystem.component.PingoSkeletonList
 import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.PingoTextField
 import com.pingo.core.designsystem.component.PingoTopBar
+import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.TipoLancamento
@@ -343,26 +350,54 @@ private fun SecaoModoEInicio(state: RecorrenciaFormUiState, onEvent: (Recorrenci
 @Composable
 private fun SelecaoModoRecorrencia(modo: ModoRecorrencia, onSelecionar: (ModoRecorrencia) -> Unit) {
     PingoText(text = "Como registrar", style = PingoTheme.typography.bodySmall, color = PingoTheme.colors.onSurfaceVariant)
-    Row(horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
-        PingoChoiceChip(
-            text = "Lembrete",
-            selected = modo == ModoRecorrencia.LEMBRETE,
-            onClick = { onSelecionar(ModoRecorrencia.LEMBRETE) },
-            modifier = Modifier.testTag("modo-lembrete"),
-        )
-        PingoChoiceChip(
-            text = "Automática",
-            selected = modo == ModoRecorrencia.AUTOMATICA,
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm),
+    ) {
+        ModoRecorrenciaCard(
+            titulo = "Automática",
+            subtitulo = "Lança e concilia só",
+            selecionado = modo == ModoRecorrencia.AUTOMATICA,
             onClick = { onSelecionar(ModoRecorrencia.AUTOMATICA) },
-            modifier = Modifier.testTag("modo-automatica"),
+            modifier = Modifier.weight(1f).testTag("modo-automatica"),
+        )
+        ModoRecorrenciaCard(
+            titulo = "Lembrete",
+            subtitulo = "Pede confirmação",
+            selecionado = modo == ModoRecorrencia.LEMBRETE,
+            onClick = { onSelecionar(ModoRecorrencia.LEMBRETE) },
+            modifier = Modifier.weight(1f).testTag("modo-lembrete"),
         )
     }
-    val textoExplicacao = if (modo == ModoRecorrencia.AUTOMATICA) {
-        "Cria o lançamento confirmado automaticamente no dia previsto."
-    } else {
-        "Avisa na central de recorrências até 7 dias antes para você confirmar ou conciliar."
+}
+
+@Composable
+private fun ModoRecorrenciaCard(
+    titulo: String,
+    subtitulo: String,
+    selecionado: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PingoTheme.colors
+    val shape = RoundedCornerShape(PingoRadius.md)
+    val fundo = if (selecionado) colors.primaryContainer else colors.surfaceVariant
+    val borda = if (selecionado) colors.primary else colors.outlineVariant
+    val corTitulo = if (selecionado) colors.onPrimaryContainer else colors.onBackground
+    val corSubtitulo = if (selecionado) colors.onPrimaryContainer.copy(alpha = 0.8f) else colors.onSurfaceVariant
+
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(fundo)
+            .border(width = if (selecionado) 1.5.dp else 1.dp, color = borda, shape = shape)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = PingoSpacing.md, vertical = PingoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        PingoText(text = titulo, style = PingoTheme.typography.label, color = corTitulo, maxLines = 1)
+        PingoText(text = subtitulo, style = PingoTheme.typography.caption, color = corSubtitulo, maxLines = 2)
     }
-    PingoText(text = textoExplicacao, style = PingoTheme.typography.caption, color = PingoTheme.colors.onSurfaceVariant)
 }
 
 @Composable

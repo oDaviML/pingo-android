@@ -48,15 +48,15 @@ internal fun letrasDaInstituicao(instituicao: InstituicaoFinanceira): String = w
 
 internal fun descricaoDaPermissao(item: ItemDePermissao, concedida: Boolean): String = when (item) {
     ItemDePermissao.ACESSO_A_NOTIFICACOES -> if (concedida) {
-        "Ativo — lendo notificações dos bancos"
+        "Ativo · lendo notificações dos bancos"
     } else {
-        "Desativado — o Pingo não consegue ler"
+        "Desativado · o Pingo não consegue ler"
     }
 
     ItemDePermissao.NOTIFICACOES_DO_PINGO -> if (concedida) {
-        "Ativadas — você recebe os avisos"
+        "Ativadas · você recebe os avisos"
     } else {
-        "Desativadas — sem avisos de revisão"
+        "Desativadas · sem avisos de revisão"
     }
 
     ItemDePermissao.BATERIA -> if (concedida) {

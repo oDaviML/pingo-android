@@ -24,8 +24,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pingo.core.designsystem.component.AbaInferior
+import com.pingo.core.designsystem.component.PingoBentoStatCard
 import com.pingo.core.designsystem.component.PingoBottomBar
 import com.pingo.core.designsystem.component.PingoButton
+import com.pingo.core.designsystem.component.PingoButtonSize
 import com.pingo.core.designsystem.component.PingoButtonType
 import com.pingo.core.designsystem.component.PingoCard
 import com.pingo.core.designsystem.component.PingoElevationLevel
@@ -41,8 +43,11 @@ import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.InstituicaoFinanceira
+import com.pingo.core.model.fatura.EstadoFaturaCartao
+import com.pingo.core.model.organizacao.IndicadorDeInstrumento
 import com.pingo.core.ui.AvatarDaInstituicao
 import com.pingo.core.ui.EstadoVazioCard
+import com.pingo.core.ui.Valores
 import com.pingo.core.ui.contas.nomeDeExibicao
 import com.pingo.core.ui.contas.rotuloDeExibicao
 
@@ -58,7 +63,8 @@ internal fun AccountsContent(
     mostrarBarraInferior: Boolean = true,
     onAbrirFaturas: (String) -> Unit = {},
     onAbrirRecorrencias: () -> Unit = {},
-    onAbrirEmprestimos: () -> Unit = {},
+    @Suppress("UNUSED_PARAMETER") onAbrirEmprestimos: () -> Unit = {},
+    onRatearRecarga: () -> Unit = {},
     onEvent: (AccountsEvent) -> Unit = {},
 ) {
     Box(
@@ -76,7 +82,7 @@ internal fun AccountsContent(
             mostrarBarraInferior = mostrarBarraInferior,
             onAbrirFaturas = onAbrirFaturas,
             onAbrirRecorrencias = onAbrirRecorrencias,
-            onAbrirEmprestimos = onAbrirEmprestimos,
+            onRatearRecarga = onRatearRecarga,
             onEvent = onEvent,
         )
         ModaisDeContas(state = state, onEvent = onEvent)
@@ -95,7 +101,7 @@ private fun CorpoPrincipalContas(
     mostrarBarraInferior: Boolean,
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
-    onAbrirEmprestimos: () -> Unit,
+    onRatearRecarga: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -104,7 +110,7 @@ private fun CorpoPrincipalContas(
                 .weight(1f)
                 .fillMaxWidth(),
         ) {
-            PingoLargeTopBar(title = "Contas")
+            PingoLargeTopBar(title = "Carteira")
 
             Box(
                 modifier = Modifier
@@ -122,7 +128,7 @@ private fun CorpoPrincipalContas(
                         onAbrirConta = onAbrirConta,
                         onAbrirFaturas = onAbrirFaturas,
                         onAbrirRecorrencias = onAbrirRecorrencias,
-                        onAbrirEmprestimos = onAbrirEmprestimos,
+                        onRatearRecarga = onRatearRecarga,
                         onEvent = onEvent,
                     )
                 }
@@ -131,7 +137,7 @@ private fun CorpoPrincipalContas(
 
         if (mostrarBarraInferior) {
             PingoBottomBar(
-                selecionada = AbaInferior.CONTAS,
+                selecionada = AbaInferior.CARTEIRA,
                 onSelecionar = onSelecionarAba,
                 onNovo = onOpenNovo,
             )
@@ -228,17 +234,19 @@ private fun ListaDeContas(
     onAbrirConta: (String) -> Unit,
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
-    onAbrirEmprestimos: () -> Unit,
+    onRatearRecarga: () -> Unit,
     onEvent: (AccountsEvent) -> Unit,
 ) {
+    val todosIndicadores = state.grupos.flatMap { it.contas }.flatMap { it.indicadores }
+    val temMultiplosVouchers = todosIndicadores.count { it is IndicadorDeInstrumento.Voucher } >= 2
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
     ) {
-        AtalhoRecorrenciasCard(state = state, onAbrirRecorrencias = onAbrirRecorrencias)
-        AtalhoEmprestimosCard(onAbrirEmprestimos = onAbrirEmprestimos)
+        BentoResumoCarteira(indicadores = todosIndicadores, onRatearRecarga = onRatearRecarga, temMultiplosVouchers = temMultiplosVouchers)
         state.grupos.forEach { grupo ->
             SectionHeader(title = grupo.instituicao.nomeDeExibicao())
             grupo.contas.forEach { item ->
@@ -266,91 +274,72 @@ private fun ListaDeContas(
             type = PingoButtonType.Outline,
             fillWidth = true,
         )
-        Spacer(modifier = Modifier.height(PingoSpacing.lg))
+        Spacer(modifier = Modifier.height(72.dp))
     }
 }
 
 @Composable
-private fun AtalhoEmprestimosCard(onAbrirEmprestimos: () -> Unit) {
-    val shape = RoundedCornerShape(PingoRadius.xl)
-    PingoCard(
-        modifier = Modifier
-            .testTag("atalho-emprestimos")
-            .heightIn(min = PingoLayout.minTouchTarget)
-            .pingoElevation(level = PingoElevationLevel.Level1, shape = shape)
-            .clip(shape)
-            .clickable(role = Role.Button, onClick = onAbrirEmprestimos),
-        contentPadding = PingoSpacing.md,
-        gap = 0.dp,
+private fun BentoResumoCarteira(indicadores: List<IndicadorDeInstrumento>, onRatearRecarga: () -> Unit, temMultiplosVouchers: Boolean) {
+    val creditos = indicadores.filterIsInstance<IndicadorDeInstrumento.Credito>()
+    val vouchers = indicadores.filterIsInstance<IndicadorDeInstrumento.Voucher>()
+
+    if (creditos.isNotEmpty() || vouchers.isNotEmpty()) {
+        BentoCardsCarteiraRow(creditos = creditos, vouchers = vouchers, onRatearRecarga = onRatearRecarga)
+    }
+    if (temMultiplosVouchers) {
+        PingoButton(
+            text = "Ratear recarga de benefícios",
+            onClick = onRatearRecarga,
+            type = PingoButtonType.Tonal,
+            size = PingoButtonSize.Small,
+            fillWidth = true,
+            modifier = Modifier.testTag("botao-ratear-recarga"),
+        )
+    }
+}
+
+@Composable
+private fun BentoCardsCarteiraRow(
+    creditos: List<IndicadorDeInstrumento.Credito>,
+    vouchers: List<IndicadorDeInstrumento.Voucher>,
+    onRatearRecarga: () -> Unit,
+) {
+    val colors = PingoTheme.colors
+    val totalFaturas = creditos.sumOf { (it.estadoFatura as? EstadoFaturaCartao.Configurada)?.totalCentavos ?: 0L }
+    val totalVouchers = vouchers.sumOf { it.saldoCentavos }
+
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag("bento-resumo-carteira"),
+        horizontalArrangement = Arrangement.spacedBy(PingoSpacing.md),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                PingoText(text = "Empréstimos e Consignado", style = PingoTheme.typography.subtitle)
-                PingoText(
-                    text = "Parcelas, antecipação com desconto e simulador",
-                    style = PingoTheme.typography.caption,
-                    color = PingoTheme.colors.onSurfaceVariant,
-                )
-            }
-            PingoIcon(
-                imageVector = PingoIcons.ChevronRight,
-                contentDescription = "Abrir empréstimos",
-                tint = PingoTheme.colors.onSurfaceVariant,
+        if (creditos.isNotEmpty()) {
+            PingoBentoStatCard(
+                icon = PingoIcons.CreditCard,
+                iconTint = colors.expense,
+                iconContainer = colors.expenseContainer,
+                badgeText = "${creditos.size} cartão(ões)",
+                badgeColor = colors.expense,
+                title = "Faturas",
+                value = Valores.formatar(totalFaturas),
+                subtitle = "Total em aberto",
+                onClick = {},
+                modifier = Modifier.weight(1f),
             )
         }
-    }
-}
-
-@Composable
-private fun AtalhoRecorrenciasCard(state: AccountsUiState, onAbrirRecorrencias: () -> Unit) {
-    val shape = RoundedCornerShape(PingoRadius.xl)
-    val subtitulo = when {
-        state.recorrenciasPendentesCount > 0 ->
-            "${state.recorrenciasAtivasCount} ativa(s) · ${state.recorrenciasPendentesCount} pendente(s)"
-        state.recorrenciasAtivasCount > 0 -> "${state.recorrenciasAtivasCount} recorrência(s) ativa(s)"
-        else -> "Salário, contas fixas, benefícios e assinaturas"
-    }
-    PingoCard(
-        modifier = Modifier
-            .testTag("atalho-recorrencias")
-            .heightIn(min = PingoLayout.minTouchTarget)
-            .pingoElevation(level = PingoElevationLevel.Level1, shape = shape)
-            .clip(shape)
-            .clickable(role = Role.Button, onClick = onAbrirRecorrencias),
-        contentPadding = PingoSpacing.md,
-        gap = 0.dp,
-    ) {
-        LinhaAtalhoRecorrencias(subtitulo = subtitulo)
-    }
-}
-
-@Composable
-private fun LinhaAtalhoRecorrencias(subtitulo: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(PingoSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PingoIcon(
-            imageVector = PingoIcons.Repeat,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = PingoTheme.colors.brand,
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            PingoText(text = "Recorrências", style = PingoTheme.typography.bodyStrong, color = PingoTheme.colors.onBackground)
-            PingoText(text = subtitulo, style = PingoTheme.typography.caption, color = PingoTheme.colors.onSurfaceVariant)
+        if (vouchers.isNotEmpty()) {
+            PingoBentoStatCard(
+                icon = PingoIcons.Wallet,
+                iconTint = colors.income,
+                iconContainer = colors.incomeContainer,
+                badgeText = "${vouchers.size} ativo(s)",
+                badgeColor = colors.income,
+                title = "Benefícios",
+                value = Valores.formatar(totalVouchers),
+                subtitle = vouchers.mapNotNull { it.instrumento.beneficio?.name }.distinct().joinToString(" · "),
+                onClick = onRatearRecarga,
+                modifier = Modifier.weight(1f),
+            )
         }
-        PingoIcon(
-            imageVector = PingoIcons.ChevronRight,
-            contentDescription = "Abrir recorrências",
-            modifier = Modifier.size(20.dp),
-            tint = PingoTheme.colors.onSurfaceVariant,
-        )
     }
 }
 

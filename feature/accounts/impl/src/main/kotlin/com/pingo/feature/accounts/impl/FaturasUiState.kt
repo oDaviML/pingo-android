@@ -20,6 +20,24 @@ enum class AbaFaturas(val indice: Int, val rotulo: String) {
 }
 
 @Immutable
+data class ModalPagarFaturaUiState(
+    val faturaPublicId: String,
+    val tituloFatura: String,
+    val nomeContaOrigem: String,
+    val totalFaturaCentavos: Long,
+    val valorTexto: String,
+    val registrarNoExtrato: Boolean = true,
+    val salvando: Boolean = false,
+    val erro: String? = null,
+) {
+    val valorCentavos: Long?
+        get() = parsearCentavosMoeda(valorTexto)?.takeIf { it > 0L }
+
+    val podeConfirmar: Boolean
+        get() = !salvando && valorCentavos != null
+}
+
+@Immutable
 data class LancamentoDaFaturaUi(val lancamento: Lancamento, val categoria: Categoria?)
 
 @Immutable
@@ -29,6 +47,7 @@ data class FaturasUiState(
     val naoEncontrada: Boolean = false,
     val instrumentoPublicId: String = "",
     val tituloCartao: String = "Faturas",
+    val nomeConta: String = "",
     val instituicao: InstituicaoFinanceira = InstituicaoFinanceira.OUTRA,
     val ultimosDigitos: String? = null,
     val configuracaoIncompleta: Boolean = false,
@@ -42,6 +61,7 @@ data class FaturasUiState(
     val hoje: LocalDate = LocalDate.now(),
     val zona: ZoneId = ZoneId.systemDefault(),
     val modalCompletarDatas: ModalCompletarDatasUiState? = null,
+    val modalPagarFatura: ModalPagarFaturaUiState? = null,
 ) {
     val ciclosDaAbaAtual: List<CicloDeFaturaDetalhado>
         get() = when (abaSelecionada) {

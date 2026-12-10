@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pingo.core.data.CategoriaRepository
 import com.pingo.core.data.fatura.CompletarDatasDoCartaoUseCase
+import com.pingo.core.data.fatura.PagarFaturaUseCase
 import com.pingo.core.data.fatura.ResultadoCompletarDatasCartao
+import com.pingo.core.data.fatura.ResultadoPagamentoFatura
 import com.pingo.core.data.projecao.ContasFinanceiroProjection
 import com.pingo.core.model.Categoria
 import com.pingo.core.model.InstituicaoFinanceira
@@ -28,16 +30,32 @@ import java.time.LocalDate
 import java.time.ZonedDateTime
 import javax.inject.Inject
 
+@Suppress("TooManyFunctions")
 @HiltViewModel
 class FaturasViewModel internal constructor(
     private val instrumentoPublicId: String,
     private val contasFinanceiroProjection: ContasFinanceiroProjection,
     private val categoriaRepository: CategoriaRepository,
     private val completarDatas: suspend (String, Int, Int) -> ResultadoCompletarDatasCartao,
+    private val pagarFatura: suspend (String, Long, Boolean) -> ResultadoPagamentoFatura,
     private val clock: Clock,
 ) : ViewModel() {
-    @Inject
-    constructor(
+    internal constructor(
+        instrumentoPublicId: String,
+        contasFinanceiroProjection: ContasFinanceiroProjection,
+        categoriaRepository: CategoriaRepository,
+        completarDatas: suspend (String, Int, Int) -> ResultadoCompletarDatasCartao,
+        clock: Clock,
+    ) : this(
+        instrumentoPublicId = instrumentoPublicId,
+        contasFinanceiroProjection = contasFinanceiroProjection,
+        categoriaRepository = categoriaRepository,
+        completarDatas = completarDatas,
+        pagarFatura = { _, _, _ -> ResultadoPagamentoFatura.NaoEncontrada },
+        clock = clock,
+    )
+
+    internal constructor(
         savedStateHandle: SavedStateHandle,
         contasFinanceiroProjection: ContasFinanceiroProjection,
         categoriaRepository: CategoriaRepository,
@@ -48,6 +66,24 @@ class FaturasViewModel internal constructor(
         contasFinanceiroProjection = contasFinanceiroProjection,
         categoriaRepository = categoriaRepository,
         completarDatas = { id, fechamento, vencimento -> completarDatasDoCartaoUseCase(id, fechamento, vencimento) },
+        pagarFatura = { _, _, _ -> ResultadoPagamentoFatura.NaoEncontrada },
+        clock = clock,
+    )
+
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        contasFinanceiroProjection: ContasFinanceiroProjection,
+        categoriaRepository: CategoriaRepository,
+        completarDatasDoCartaoUseCase: CompletarDatasDoCartaoUseCase,
+        pagarFaturaUseCase: PagarFaturaUseCase,
+        clock: Clock,
+    ) : this(
+        instrumentoPublicId = savedStateHandle.get<String>(AccountsRoute.ARG_INSTRUMENTO_ID).orEmpty(),
+        contasFinanceiroProjection = contasFinanceiroProjection,
+        categoriaRepository = categoriaRepository,
+        completarDatas = { id, fechamento, vencimento -> completarDatasDoCartaoUseCase(id, fechamento, vencimento) },
+        pagarFatura = { faturaId, valor, registrar -> pagarFaturaUseCase(faturaId, valor, registrar) },
         clock = clock,
     )
 
@@ -80,6 +116,11 @@ class FaturasViewModel internal constructor(
             is FaturasEvent.AlterarVencimentoModal -> atualizarModalDatas { it.copy(vencimentoDia = event.valor, erro = null) }
             FaturasEvent.FecharModalCompletarDatas -> mutableUiState.update { it.copy(modalCompletarDatas = null) }
             FaturasEvent.SalvarDatasCartao -> salvarDatasCartao()
+            FaturasEvent.AbrirPagarFatura -> abrirPagarFatura()
+            is FaturasEvent.AlterarValorPagamento -> atualizarModalPagamento { it.copy(valorTexto = event.valor, erro = null) }
+            is FaturasEvent.AlternarRegistrarNoExtrato -> atualizarModalPagamento { it.copy(registrarNoExtrato = event.registrar) }
+            FaturasEvent.ConfirmarPagamentoFatura -> confirmarPagamentoFatura()
+            FaturasEvent.FecharModalPagarFatura -> mutableUiState.update { it.copy(modalPagarFatura = null) }
         }
     }
 
@@ -122,6 +163,7 @@ class FaturasViewModel internal constructor(
                 falha = false,
                 naoEncontrada = false,
                 tituloCartao = titulo,
+                nomeConta = faturas.conta?.apelido?.takeIf { it.isNotBlank() } ?: titulo,
                 instituicao = faturas.conta?.instituicao ?: InstituicaoFinanceira.OUTRA,
                 ultimosDigitos = faturas.instrumento.ultimosDigitos,
                 configuracaoIncompleta = faturas.configuracaoIncompleta,
@@ -186,6 +228,51 @@ class FaturasViewModel internal constructor(
                     atualizarModalDatas { it.copy(salvando = false, erro = "Cartão não encontrado.") }
                 null ->
                     atualizarModalDatas { it.copy(salvando = false, erro = "Não foi possível salvar as datas. Tente de novo.") }
+            }
+        }
+    }
+
+    private fun abrirPagarFatura() {
+        val atual = mutableUiState.value
+        val ciclo = atual.cicloSelecionado ?: return
+        val faturaId = ciclo.faturaPublicId ?: return
+        val mesTitulo = FormatacaoFinanceiraContas.formatarMesAnoCurto(ciclo.competencia)
+        mutableUiState.update {
+            it.copy(
+                modalPagarFatura = ModalPagarFaturaUiState(
+                    faturaPublicId = faturaId,
+                    tituloFatura = "${atual.tituloCartao} · $mesTitulo",
+                    nomeContaOrigem = atual.nomeConta.ifBlank { atual.tituloCartao },
+                    totalFaturaCentavos = ciclo.totalCentavos,
+                    valorTexto = formatarCentavosParaCampo(ciclo.totalCentavos),
+                ),
+            )
+        }
+    }
+
+    private fun atualizarModalPagamento(transformar: (ModalPagarFaturaUiState) -> ModalPagarFaturaUiState) {
+        mutableUiState.update { estado ->
+            estado.copy(modalPagarFatura = estado.modalPagarFatura?.let(transformar))
+        }
+    }
+
+    private fun confirmarPagamentoFatura() {
+        val modal = mutableUiState.value.modalPagarFatura ?: return
+        val valorCentavos = modal.valorCentavos ?: return
+        if (!modal.podeConfirmar) {
+            return
+        }
+        viewModelScope.launch {
+            atualizarModalPagamento { it.copy(salvando = true, erro = null) }
+            val resultado = runCatching { pagarFatura(modal.faturaPublicId, valorCentavos, modal.registrarNoExtrato) }
+            when (resultado.getOrNull()) {
+                is ResultadoPagamentoFatura.Paga -> mutableUiState.update { it.copy(modalPagarFatura = null) }
+                ResultadoPagamentoFatura.ValorInvalido ->
+                    atualizarModalPagamento { it.copy(salvando = false, erro = "Informe um valor maior que zero.") }
+                ResultadoPagamentoFatura.NaoEncontrada ->
+                    atualizarModalPagamento { it.copy(salvando = false, erro = "Fatura não encontrada.") }
+                null ->
+                    atualizarModalPagamento { it.copy(salvando = false, erro = "Não foi possível registrar o pagamento.") }
             }
         }
     }

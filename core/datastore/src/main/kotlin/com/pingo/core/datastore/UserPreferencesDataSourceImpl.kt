@@ -230,6 +230,33 @@ class UserPreferencesDataSourceImpl internal constructor(private val dataStore: 
         }
     }
 
+    override val cajuRateioPadrao: Flow<Map<String, Long>> = dataStore.data.map { preferences ->
+        decodificarRateio(preferences[Keys.CAJU_RATEIO_PADRAO])
+    }
+
+    override suspend fun setCajuRateioPadrao(rateio: Map<String, Long>) {
+        dataStore.edit { preferences ->
+            val limpo = rateio.filterValues { it > 0L }
+            if (limpo.isEmpty()) {
+                preferences.remove(Keys.CAJU_RATEIO_PADRAO)
+            } else {
+                preferences[Keys.CAJU_RATEIO_PADRAO] = limpo.entries.joinToString(";") { (id, valor) -> "$id=$valor" }
+            }
+        }
+    }
+
+    private fun decodificarRateio(bruto: String?): Map<String, Long> {
+        if (bruto.isNullOrBlank()) {
+            return emptyMap()
+        }
+        return bruto.split(';').mapNotNull { item ->
+            val partes = item.split('=')
+            val chaveValida = partes.size == 2 && partes[0].isNotBlank()
+            val valor = if (chaveValida) partes[1].toLongOrNull() else null
+            if (valor != null && valor > 0L) partes[0] to valor else null
+        }.toMap()
+    }
+
     override suspend fun clear() {
         dataStore.edit { preferences -> preferences.clear() }
     }
@@ -258,6 +285,7 @@ class UserPreferencesDataSourceImpl internal constructor(private val dataStore: 
             val TEMA_DO_APP = stringPreferencesKey("tema_do_app")
             val EMAIL_USUARIO = stringPreferencesKey("email_usuario")
             val NOME_USUARIO = stringPreferencesKey("nome_usuario")
+            val CAJU_RATEIO_PADRAO = stringPreferencesKey("caju_rateio_padrao")
         }
     }
 }

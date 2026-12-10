@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.pingo.core.designsystem.component.PingoBanner
 import com.pingo.core.designsystem.component.PingoBannerTone
@@ -98,7 +97,7 @@ private fun McpConfigCard(
         PingoText(text = "Conexão Streamable HTTP", style = PingoTheme.typography.bodyStrong)
         PingoText(
             text = state.urlMcp,
-            style = PingoTheme.typography.caption.copy(fontFamily = FontFamily.Monospace),
+            style = PingoTheme.typography.mono,
             color = colors.onPrimaryContainer,
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,7 +107,7 @@ private fun McpConfigCard(
         McpClientesChips(selecionado = state.clienteSelecionado, onSelecionar = onSelecionarCliente)
         PingoText(
             text = state.snippetAtual,
-            style = PingoTheme.typography.caption.copy(fontFamily = FontFamily.Monospace),
+            style = PingoTheme.typography.mono,
             color = colors.onBackground,
             modifier = Modifier
                 .fillMaxWidth()
@@ -155,7 +154,7 @@ private fun ApiTokenItemCard(token: ApiTokenSummaryDto, onRevogar: () -> Unit) {
                 PingoText(text = token.nome, style = PingoTheme.typography.bodyStrong)
                 PingoText(
                     text = "${token.tokenPrefixo} · $escopos",
-                    style = PingoTheme.typography.caption.copy(fontFamily = FontFamily.Monospace),
+                    style = PingoTheme.typography.mono,
                     color = colors.onSurfaceVariant,
                 )
                 PingoStatusTag(

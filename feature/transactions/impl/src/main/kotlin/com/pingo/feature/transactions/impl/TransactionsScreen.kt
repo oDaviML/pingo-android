@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pingo.core.designsystem.component.AbaInferior
 import java.io.File
 
+@Suppress("LongParameterList")
 @Composable
 fun TransactionsScreen(
     onOpenDetalhe: (String) -> Unit,
@@ -20,6 +21,7 @@ fun TransactionsScreen(
     viewModel: TransactionsViewModel = hiltViewModel(),
     mostrarBarraInferior: Boolean = true,
     onVoltar: (() -> Unit)? = null,
+    onAbrirRevisao: (() -> Unit)? = null,
     compartilharCsv: ((ExportacaoCsvPronta) -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -42,6 +44,7 @@ fun TransactionsScreen(
         onSelecionarAba = onSelecionarAba,
         mostrarBarraInferior = mostrarBarraInferior,
         onVoltar = onVoltar,
+        onAbrirRevisao = onAbrirRevisao,
     )
 }
 

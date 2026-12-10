@@ -18,4 +18,14 @@ sealed interface FaturasEvent {
     data object SalvarDatasCartao : FaturasEvent
 
     data object FecharModalCompletarDatas : FaturasEvent
+
+    data object AbrirPagarFatura : FaturasEvent
+
+    data class AlterarValorPagamento(val valor: String) : FaturasEvent
+
+    data class AlternarRegistrarNoExtrato(val registrar: Boolean) : FaturasEvent
+
+    data object ConfirmarPagamentoFatura : FaturasEvent
+
+    data object FecharModalPagarFatura : FaturasEvent
 }

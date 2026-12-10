@@ -34,7 +34,12 @@ data class PingoIncomeExpensePoint(
     val incomeFormatted: String,
     val expenseFormatted: String,
     val isHighlighted: Boolean = false,
+    val netLabel: String? = null,
+    val isDeficit: Boolean = false,
 )
+
+@Immutable
+data class PingoChartSummaryMetric(val label: String, val value: String, val valueColor: Color? = null)
 
 @Immutable
 data class PingoSubscriptionRowUi(

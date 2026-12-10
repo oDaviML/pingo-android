@@ -22,7 +22,7 @@ import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
 
-private val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+private val SheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
 @Composable
 fun PingoSheetHandle(modifier: Modifier = Modifier) {
@@ -64,7 +64,7 @@ fun PingoBottomSheet(
             modifier = modifier
                 .fillMaxWidth()
                 .pingoElevation(level = PingoElevationLevel.Level3, shape = SheetShape, offsetY = (-8).dp)
-                .background(color = colors.surface, shape = SheetShape)
+                .background(color = colors.surfaceElevated, shape = SheetShape)
                 .clickable(interactionSource = interactionSource, indication = null, onClick = {})
                 .padding(start = PingoSpacing.xl, end = PingoSpacing.xl, top = PingoSpacing.md, bottom = PingoSpacing.xxl),
             verticalArrangement = Arrangement.spacedBy(PingoSpacing.lg),
