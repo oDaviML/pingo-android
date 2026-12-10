@@ -21,11 +21,7 @@ import java.time.YearMonth
 import javax.inject.Inject
 
 @Immutable
-data class ProjecaoParametros(
-    val horizonteMeses: Int = 6,
-    val salarioLiquidoJaDescontaConsignado: Boolean = true,
-    val decimoTerceiroReais: String = "",
-)
+data class ProjecaoParametros(val horizonteMeses: Int = 6)
 
 @Immutable
 data class ReportsProjecaoUiState(
@@ -45,20 +41,13 @@ class ReportsProjecaoViewModel @Inject constructor(private val emprestimoProjeco
 
     val uiState: StateFlow<ReportsProjecaoUiState> = combine(mesReferencia, parametros) { mes, params -> mes to params }
         .flatMapLatest { (mes, params) ->
-            val decimoTerceiro = params.decimoTerceiroReais
-                .trim()
-                .replace(".", "")
-                .replace(",", ".")
-                .toDoubleOrNull()
-                ?.let { kotlin.math.round(it * 100.0).toLong() }
-                ?: 0L
             combine(
                 emprestimoProjecoes.observePainelDividas(mes),
                 emprestimoProjecoes.observeProjecaoFluxoCaixa(
                     mesInicial = mes,
                     horizonteMeses = params.horizonteMeses,
-                    salarioLiquidoJaDescontaConsignado = params.salarioLiquidoJaDescontaConsignado,
-                    decimoTerceiroCentavos = decimoTerceiro,
+                    salarioLiquidoJaDescontaConsignado = true,
+                    decimoTerceiroCentavos = 0L,
                 ),
             ) { painel, projecao ->
                 ReportsProjecaoUiState(
@@ -83,13 +72,5 @@ class ReportsProjecaoViewModel @Inject constructor(private val emprestimoProjeco
 
     fun selecionarHorizonte(meses: Int) {
         parametros.update { it.copy(horizonteMeses = meses.coerceIn(3, 12)) }
-    }
-
-    fun alternarSalarioLiquidoConsignado(jaDesconta: Boolean) {
-        parametros.update { it.copy(salarioLiquidoJaDescontaConsignado = jaDesconta) }
-    }
-
-    fun atualizarDecimoTerceiro(texto: String) {
-        parametros.update { it.copy(decimoTerceiroReais = texto) }
     }
 }

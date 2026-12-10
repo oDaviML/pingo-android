@@ -29,6 +29,7 @@ import com.pingo.core.designsystem.component.PingoButtonSize
 import com.pingo.core.designsystem.component.PingoChoiceChip
 import com.pingo.core.designsystem.component.PingoIconButton
 import com.pingo.core.designsystem.component.PingoIconButtonStyle
+import com.pingo.core.designsystem.component.PingoPaymentMethodSelector
 import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.icon.PingoIcons
 import com.pingo.core.designsystem.theme.PingoRadius
@@ -189,7 +190,7 @@ private fun CampoContaDespesaNovo(state: NovoLancamentoUiState, onEvent: (NovoLa
 
 @Composable
 private fun FormasDePagamentoChips(state: NovoLancamentoUiState, onEvent: (NovoLancamentoEvent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
         PingoText(
             text = "Forma de pagamento",
             style = PingoTheme.typography.bodySmall,
@@ -199,20 +200,11 @@ private fun FormasDePagamentoChips(state: NovoLancamentoUiState, onEvent: (NovoL
                 PingoTheme.colors.onSurfaceVariant
             },
         )
-        androidx.compose.foundation.layout.FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
-            verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
-        ) {
-            state.formasPagamento.forEach { opcao ->
-                val selecionada = state.formaPagamento?.instrumentoPublicId == opcao.instrumentoPublicId
-                PingoChoiceChip(
-                    text = opcao.rotulo,
-                    selected = selecionada,
-                    onClick = { onEvent(NovoLancamentoEvent.SelecionarFormaPagamento(opcao.instrumentoPublicId)) },
-                )
-            }
-        }
+        PingoPaymentMethodSelector(
+            options = state.formasPagamento.paraOpcoesSelector(),
+            selectedId = state.formaPagamento?.instrumentoPublicId,
+            onSelect = { id -> onEvent(NovoLancamentoEvent.SelecionarFormaPagamento(id)) },
+        )
     }
 }
 

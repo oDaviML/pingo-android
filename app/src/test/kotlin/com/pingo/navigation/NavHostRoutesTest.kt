@@ -33,6 +33,8 @@ class NavHostRoutesTest {
             AccountsRoute.NOVA_ROUTE,
             AccountsRoute.EDITAR_ROUTE,
             AccountsRoute.FATURAS_ROUTE,
+            AccountsRoute.RATEAR_RECARGA_ROUTE,
+            PlanRoute.ROUTE,
             ReportsRoute.ROUTE,
             ReviewRoute.ROUTE,
             CaptureStatusRoute.ROUTE,
@@ -71,17 +73,41 @@ class NavHostRoutesTest {
     }
 
     @Test
-    fun abaParaRotaMapeiaApenasAsQuatroAbasPrincipais() {
+    fun ratearRecargaRouteMontaQueryQuandoHaLancamento() {
+        assertEquals("accounts/ratear-recarga", AccountsRoute.ratearRecarga())
+        assertEquals("accounts/ratear-recarga?lancamentoId=lanc-9", AccountsRoute.ratearRecarga("lanc-9"))
+    }
+
+    @Test
+    fun abaParaRotaMapeiaApenasAsCincoAbasPrincipais() {
         assertEquals(AbaInferior.INICIO, abaParaRota(HomeRoute.ROUTE))
-        assertEquals(AbaInferior.LANCAMENTOS, abaParaRota(TransactionsRoute.ROUTE))
-        assertEquals(AbaInferior.CONTAS, abaParaRota(AccountsRoute.ROUTE))
-        assertEquals(AbaInferior.RELATORIOS, abaParaRota(ReportsRoute.ROUTE))
+        assertEquals(AbaInferior.EXTRATO, abaParaRota(TransactionsRoute.ROUTE))
+        assertEquals(AbaInferior.PLANO, abaParaRota(PlanRoute.ROUTE))
+        assertEquals(AbaInferior.CARTEIRA, abaParaRota(AccountsRoute.ROUTE))
+        assertEquals(AbaInferior.ANALISES, abaParaRota(ReportsRoute.ROUTE))
         assertEquals(null, abaParaRota(TransactionsRoute.NOVO_ROUTE))
         assertEquals(null, abaParaRota(TransactionsRoute.DETALHE_ROUTE))
         assertEquals(null, abaParaRota(TransactionsRoute.POR_CATEGORIA_ROUTE))
         assertEquals(null, abaParaRota(AccountsRoute.FATURAS_ROUTE))
+        assertEquals(null, abaParaRota(AccountsRoute.RATEAR_RECARGA_ROUTE))
         assertEquals(null, abaParaRota(ReviewRoute.ROUTE))
         assertEquals(null, abaParaRota(SettingsRoute.ROUTE))
         assertEquals(null, abaParaRota(null))
+    }
+
+    @Test
+    fun fabContextualMapeiaCadaAbaESubAbaDoPlano() {
+        assertEquals(TransactionsRoute.NOVO_ROUTE, destinoFabContextual(AbaInferior.INICIO, PlanSubTab.FLUXO).second)
+        assertEquals(TransactionsRoute.NOVO_ROUTE, destinoFabContextual(AbaInferior.EXTRATO, PlanSubTab.FLUXO).second)
+        assertEquals(TransactionsRoute.NOVO_ROUTE, destinoFabContextual(AbaInferior.PLANO, PlanSubTab.FLUXO).second)
+        assertEquals(
+            com.pingo.feature.recurrences.api.RecurrencesRoute.NOVA_ROUTE,
+            destinoFabContextual(AbaInferior.PLANO, PlanSubTab.RECORRENCIAS).second,
+        )
+        assertEquals(
+            com.pingo.feature.loans.api.LoansRoute.NOVO_ROUTE,
+            destinoFabContextual(AbaInferior.PLANO, PlanSubTab.EMPRESTIMOS).second,
+        )
+        assertEquals(AccountsRoute.NOVA_ROUTE, destinoFabContextual(AbaInferior.CARTEIRA, PlanSubTab.FLUXO).second)
     }
 }

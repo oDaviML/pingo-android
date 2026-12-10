@@ -69,7 +69,7 @@ class CaptureStatusContentTest {
         composeRule.onAllNodesWithText("Nunca").assertCountEquals(4)
 
         composeRule.onNodeWithText("Acesso a notificações").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Ativo — lendo notificações dos bancos").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Ativo · lendo notificações dos bancos").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Notificações do Pingo").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Restrição de bateria").performScrollTo().assertIsDisplayed()
 
@@ -104,7 +104,7 @@ class CaptureStatusContentTest {
 
         composeRule.onNodeWithText("Captura parada").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Sem acesso às notificações").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Desativado — o Pingo não consegue ler").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Desativado · o Pingo não consegue ler").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Versão desconhecida · nunca atualizadas").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("Corrigir").performScrollTo().performClick()

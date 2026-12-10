@@ -35,23 +35,28 @@ import com.pingo.core.designsystem.component.PingoButtonSize
 import com.pingo.core.designsystem.component.PingoButtonType
 import com.pingo.core.designsystem.component.PingoCard
 import com.pingo.core.designsystem.component.PingoChoiceChip
+import com.pingo.core.designsystem.component.PingoDestructiveDialog
 import com.pingo.core.designsystem.component.PingoIcon
 import com.pingo.core.designsystem.component.PingoSkeletonList
 import com.pingo.core.designsystem.component.PingoStatusTag
 import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.PingoTopBar
 import com.pingo.core.designsystem.component.SectionHeader
+import com.pingo.core.designsystem.component.chart.PingoSubscriptionSuggestionCard
+import com.pingo.core.designsystem.component.chart.PingoSubscriptionSuggestionUi
 import com.pingo.core.designsystem.icon.PingoIcons
 import com.pingo.core.designsystem.theme.PingoRadius
 import com.pingo.core.designsystem.theme.PingoSpacing
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.model.TipoLancamento
+import com.pingo.core.model.assinatura.SugestaoDeAssinatura
 import com.pingo.core.model.recorrencia.ItemCentralRecorrencia
 import com.pingo.core.model.recorrencia.OcorrenciaPendenteUi
 import com.pingo.core.model.recorrencia.ResumoCentralRecorrencias
 import com.pingo.core.ui.EstadoVazioCard
 import com.pingo.core.ui.Valores
 
+@Suppress("LongParameterList")
 @Composable
 fun RecurrencesContent(
     state: RecurrencesUiState,
@@ -61,20 +66,23 @@ fun RecurrencesContent(
     onAbrirDetalhe: (String) -> Unit,
     onAbrirConta: (String) -> Unit,
     modifier: Modifier = Modifier,
+    mostrarTopBar: Boolean = true,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(PingoTheme.colors.background)
-            .systemBarsPadding(),
-    ) {
-        PingoTopBar(
-            title = "Recorrências",
-            onBack = onVoltar,
-            actionIcon = PingoIcons.Plus,
-            actionContentDescription = "Nova recorrência",
-            onAction = onNovaRecorrencia,
-        )
+    val rootModifier = modifier
+        .fillMaxSize()
+        .background(PingoTheme.colors.background)
+        .then(if (mostrarTopBar) Modifier.systemBarsPadding() else Modifier)
+
+    Column(modifier = rootModifier) {
+        if (mostrarTopBar) {
+            PingoTopBar(
+                title = "Recorrências",
+                onBack = onVoltar,
+                actionIcon = PingoIcons.Plus,
+                actionContentDescription = "Nova recorrência",
+                onAction = onNovaRecorrencia,
+            )
+        }
 
         when {
             state.carregando -> PingoSkeletonList(count = SKELETON_COUNT, modifier = Modifier.padding(PingoSpacing.lg))
@@ -87,6 +95,16 @@ fun RecurrencesContent(
                 onAbrirConta = onAbrirConta,
             )
         }
+    }
+
+    state.confirmacaoCancelamento?.let { alvo ->
+        PingoDestructiveDialog(
+            title = "Cancelar assinatura?",
+            description = "Você deixará de acompanhar ${alvo.titulo} como assinatura. Os lançamentos registrados continuam salvos.",
+            confirmText = "Remover assinatura",
+            onConfirm = { onEvent(RecurrencesEvent.ConfirmarCancelamentoAssinatura) },
+            onDismissRequest = { onEvent(RecurrencesEvent.DispensarCancelamentoAssinatura) },
+        )
     }
 }
 
@@ -131,6 +149,11 @@ private fun ConteudoCentralRecorrencias(
             onEvent = onEvent,
             onAbrirDetalhe = onAbrirDetalhe,
         )
+        itensSugestoesAssinatura(
+            sugestoes = state.sugestoesAssinatura,
+            onConfirmar = { onEvent(RecurrencesEvent.ConfirmarSugestaoAssinatura(it)) },
+            onRecusar = { onEvent(RecurrencesEvent.RecusarSugestaoAssinatura(it)) },
+        )
         item(key = "filtros-recorrencias") {
             FiltrosRecorrenciaRow(
                 selecionado = state.filtroSelecionado,
@@ -141,6 +164,9 @@ private fun ConteudoCentralRecorrencias(
             itensFiltrados = state.itensFiltrados,
             onAbrirDetalhe = onAbrirDetalhe,
             onAbrirConta = onAbrirConta,
+            onSolicitarCancelamentoAssinatura = { id, titulo ->
+                onEvent(RecurrencesEvent.SolicitarCancelamentoAssinatura(id, titulo))
+            },
         )
     }
 }
@@ -176,10 +202,37 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itensPendentesCentral
     }
 }
 
+private fun androidx.compose.foundation.lazy.LazyListScope.itensSugestoesAssinatura(
+    sugestoes: List<SugestaoDeAssinatura>,
+    onConfirmar: (SugestaoDeAssinatura) -> Unit,
+    onRecusar: (SugestaoDeAssinatura) -> Unit,
+) {
+    if (sugestoes.isEmpty()) {
+        return
+    }
+    item(key = "cabecalho-sugestoes-assinatura") {
+        SectionHeader(title = "Assinaturas detectadas (${sugestoes.size})")
+    }
+    items(sugestoes, key = { "sugestao-${it.chave.instrumentoPublicId}-${it.chave.estabelecimentoNormalizado}" }) { sugestao ->
+        PingoSubscriptionSuggestionCard(
+            state = PingoSubscriptionSuggestionUi(
+                merchant = sugestao.estabelecimentoExibicao,
+                instrumentName = "Cobrança recorrente",
+                amountFormatted = Valores.formatar(sugestao.valorReferenciaCentavos),
+                tagLabel = if (sugestao.porCategoria) "Assinatura · Mensal" else "Parece assinatura · Mensal",
+                nextChargeLabel = "Próxima cobrança: ${formatarDataCurta(sugestao.proximaCobrancaEstimada)}",
+            ),
+            onConfirm = { onConfirmar(sugestao) },
+            onDismiss = { onRecusar(sugestao) },
+        )
+    }
+}
+
 private fun androidx.compose.foundation.lazy.LazyListScope.itensListaCentral(
     itensFiltrados: List<ItemCentralRecorrencia>,
     onAbrirDetalhe: (String) -> Unit,
     onAbrirConta: (String) -> Unit,
+    onSolicitarCancelamentoAssinatura: (String, String) -> Unit,
 ) {
     if (itensFiltrados.isEmpty()) {
         item(key = "filtro-vazio") {
@@ -193,7 +246,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itensListaCentral(
         }
     } else {
         items(itensFiltrados, key = { it.id }) { item ->
-            ItemCentralRecorrenciaCard(item = item, onAbrirDetalhe = onAbrirDetalhe, onAbrirConta = onAbrirConta)
+            ItemCentralRecorrenciaCard(
+                item = item,
+                onAbrirDetalhe = onAbrirDetalhe,
+                onAbrirConta = onAbrirConta,
+                onSolicitarCancelamentoAssinatura = onSolicitarCancelamentoAssinatura,
+            )
         }
     }
 }
@@ -386,7 +444,12 @@ private fun FiltrosRecorrenciaRow(selecionado: FiltroRecorrencia, onSelecionar: 
 }
 
 @Composable
-private fun ItemCentralRecorrenciaCard(item: ItemCentralRecorrencia, onAbrirDetalhe: (String) -> Unit, onAbrirConta: (String) -> Unit) {
+private fun ItemCentralRecorrenciaCard(
+    item: ItemCentralRecorrencia,
+    onAbrirDetalhe: (String) -> Unit,
+    onAbrirConta: (String) -> Unit,
+    onSolicitarCancelamentoAssinatura: (String, String) -> Unit,
+) {
     when (item) {
         is ItemCentralRecorrencia.Manual -> ManualRecorrenciaRow(
             item = item,
@@ -396,7 +459,10 @@ private fun ItemCentralRecorrenciaCard(item: ItemCentralRecorrencia, onAbrirDeta
             item = item,
             onClick = { onAbrirConta(item.instrumento.contaPublicId) },
         )
-        is ItemCentralRecorrencia.AssinaturaConfirmada -> AssinaturaRecorrenciaRow(item = item)
+        is ItemCentralRecorrencia.AssinaturaConfirmada -> AssinaturaRecorrenciaRow(
+            item = item,
+            onClick = { onSolicitarCancelamentoAssinatura(item.assinatura.publicId, item.titulo) },
+        )
     }
 }
 
@@ -490,13 +556,16 @@ private fun CabecalhoItemRecorrencia(
 }
 
 @Composable
-private fun AssinaturaRecorrenciaRow(item: ItemCentralRecorrencia.AssinaturaConfirmada) {
+private fun AssinaturaRecorrenciaRow(item: ItemCentralRecorrencia.AssinaturaConfirmada, onClick: () -> Unit) {
     val colors = PingoTheme.colors
     val proxima = item.proximaData?.let { " · Próxima ${formatarDataCurta(it)}" }.orEmpty()
     val subtitulo = "${descreverVinculo(item.conta, item.instrumento)} · Mensal$proxima"
 
     PingoCard(
-        modifier = Modifier.testTag("item-assinatura-${item.assinatura.publicId}"),
+        modifier = Modifier
+            .clip(RoundedCornerShape(PingoRadius.xl))
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag("item-assinatura-${item.assinatura.publicId}"),
         gap = PingoSpacing.sm,
     ) {
         Row(

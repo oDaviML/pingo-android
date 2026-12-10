@@ -126,6 +126,40 @@ internal fun SegurancaCartao(seguranca: SettingsSegurancaUi) {
 }
 
 @Composable
+internal fun OrganizacaoCartao(onAbrirCategoriasERegras: () -> Unit) {
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier.pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
+        contentPadding = 0.dp,
+        gap = 0.dp,
+    ) {
+        SettingsRow(
+            title = "Categorias e regras aprendidas",
+            subtitle = "Criar, editar, arquivar e limpar regras",
+            icon = PingoIcons.Tag,
+            onClick = onAbrirCategoriasERegras,
+        )
+    }
+}
+
+@Composable
+internal fun IntegracoesCartao(onAbrirAgentesMcp: () -> Unit) {
+    val shape = RoundedCornerShape(PingoRadius.xl)
+    PingoCard(
+        modifier = Modifier.pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
+        contentPadding = 0.dp,
+        gap = 0.dp,
+    ) {
+        SettingsRow(
+            title = "Agentes IA / MCP",
+            subtitle = "Tokens pessoais e configuração de clientes MCP",
+            icon = PingoIcons.Bot,
+            onClick = onAbrirAgentesMcp,
+        )
+    }
+}
+
+@Composable
 private fun SegurancaOpcoesCard(seguranca: SettingsSegurancaUi) {
     val shape = RoundedCornerShape(PingoRadius.xl)
     PingoCard(
@@ -143,20 +177,6 @@ private fun SegurancaOpcoesCard(seguranca: SettingsSegurancaUi) {
         )
         SettingsDivider()
         SettingsRow("Bloquear após", seguranca.tempoBloqueio.rotulo, PingoIcons.Lock, seguranca.onAbrirTempoBloqueio)
-        SettingsDivider()
-        SettingsRow(
-            title = "Categorias e regras aprendidas",
-            subtitle = "Criar, editar, arquivar e limpar regras",
-            icon = PingoIcons.Tag,
-            onClick = seguranca.onAbrirCategoriasERegras,
-        )
-        SettingsDivider()
-        SettingsRow(
-            title = "Agentes IA / MCP",
-            subtitle = "Tokens pessoais e configuração de clientes MCP",
-            icon = PingoIcons.Sparkles,
-            onClick = seguranca.onAbrirAgentesMcp,
-        )
     }
 }
 

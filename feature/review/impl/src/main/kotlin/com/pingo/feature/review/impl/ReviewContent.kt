@@ -41,6 +41,7 @@ fun ReviewContent(
     onCorrigir: (String) -> Unit,
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
+    onDividirRecargaVoucher: ((String) -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -72,12 +73,16 @@ fun ReviewContent(
             )
         }
 
-        PaineisDaRevisao(state = state, onEvent = onEvent)
+        PaineisDaRevisao(
+            state = state,
+            onEvent = onEvent,
+            onDividirRecargaVoucher = onDividirRecargaVoucher,
+        )
     }
 }
 
 @Composable
-private fun PaineisDaRevisao(state: ReviewUiState, onEvent: (ReviewEvent) -> Unit) {
+private fun PaineisDaRevisao(state: ReviewUiState, onEvent: (ReviewEvent) -> Unit, onDividirRecargaVoucher: ((String) -> Unit)?) {
     state.painelDeCategoria?.let { painel ->
         PainelDeTrocaDeCategoriaDaRevisao(painel = painel, onEvent = onEvent)
     }
@@ -87,7 +92,12 @@ private fun PaineisDaRevisao(state: ReviewUiState, onEvent: (ReviewEvent) -> Uni
     }
 
     state.painelDeVoucher?.let { painel ->
-        PainelDeResolucaoVoucher(painel = painel, ocupado = state.ocupado, onEvent = onEvent)
+        PainelDeResolucaoVoucher(
+            painel = painel,
+            ocupado = state.ocupado,
+            onEvent = onEvent,
+            onDividirRecargaVoucher = onDividirRecargaVoucher,
+        )
     }
 }
 

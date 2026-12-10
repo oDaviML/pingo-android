@@ -1,12 +1,13 @@
 package com.pingo.feature.reports.impl
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,21 +24,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.pingo.core.designsystem.component.PingoBanner
-import com.pingo.core.designsystem.component.PingoBannerTone
-import com.pingo.core.designsystem.component.PingoBottomSheet
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pingo.core.designsystem.component.PingoButton
 import com.pingo.core.designsystem.component.PingoButtonType
 import com.pingo.core.designsystem.component.PingoCard
-import com.pingo.core.designsystem.component.PingoCheckbox
 import com.pingo.core.designsystem.component.PingoChoiceChip
-import com.pingo.core.designsystem.component.PingoCurrencyField
+import com.pingo.core.designsystem.component.PingoDeficitAlertCard
 import com.pingo.core.designsystem.component.PingoElevationLevel
 import com.pingo.core.designsystem.component.PingoLinearProgress
 import com.pingo.core.designsystem.component.PingoStatusTag
 import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.component.SectionHeader
+import com.pingo.core.designsystem.component.chart.PingoChartSummaryMetric
 import com.pingo.core.designsystem.component.chart.PingoDonutChart
 import com.pingo.core.designsystem.component.chart.PingoDonutSlice
 import com.pingo.core.designsystem.component.chart.PingoIncomeExpenseBars
@@ -55,33 +57,52 @@ import com.pingo.core.ui.Valores
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val LOCALE_PT = Locale("pt", "BR")
+private val LOCALE_PT = Locale.forLanguageTag("pt-BR")
 private val MES_CURTO_FORMAT = DateTimeFormatter.ofPattern("MMM", LOCALE_PT)
 private val MES_LONGO_FORMAT = DateTimeFormatter.ofPattern("MMMM yyyy", LOCALE_PT)
 
 @Composable
-fun SecaoDividasEProjecao(
-    state: ReportsProjecaoUiState,
-    onSelecionarHorizonte: (Int) -> Unit,
-    onAbrirPremissas: () -> Unit,
+fun FluxoDeCaixaPlanoScreen(
     onAbrirEmprestimos: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ReportsProjecaoViewModel = hiltViewModel(),
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = PingoSpacing.xl, vertical = PingoSpacing.md)
+            .testTag("plano-fluxo-conteudo"),
+        verticalArrangement = Arrangement.spacedBy(PingoSpacing.lg),
+    ) {
+        SecaoDividasEProjecao(
+            state = state,
+            onSelecionarHorizonte = viewModel::selecionarHorizonte,
+            onAbrirEmprestimos = onAbrirEmprestimos,
+        )
+        Spacer(modifier = Modifier.height(72.dp))
+    }
+}
+
+@Composable
+fun SecaoDividasEProjecao(state: ReportsProjecaoUiState, onSelecionarHorizonte: (Int) -> Unit, onAbrirEmprestimos: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.lg)) {
-        state.painelDividas?.let { painel ->
-            SecaoComprometimentoDoMes(painel = painel, onAbrirEmprestimos = onAbrirEmprestimos)
-        }
         state.projecao?.let { projecao ->
             SecaoFuturoDoOrcamento(
                 parametros = state.parametros,
                 projecao = projecao,
                 onSelecionarHorizonte = onSelecionarHorizonte,
-                onAbrirPremissas = onAbrirPremissas,
             )
             if (projecao.marcosAlivio.isNotEmpty()) {
                 SecaoMarcosAlivio(marcos = projecao.marcosAlivio)
             }
+        }
+        state.painelDividas?.let { painel ->
+            SecaoComprometimentoDoMes(painel = painel, onAbrirEmprestimos = onAbrirEmprestimos)
         }
     }
 }
@@ -95,7 +116,7 @@ private fun SecaoComprometimentoDoMes(painel: PainelDividasFinanceiras, onAbrirE
         EstadoVazioCard(
             titulo = "Sem dívidas ou gastos neste mês",
             descricao = "Cadastre empréstimos ou registre lançamentos para comparar dívidas e consumo.",
-            acaoTexto = "Gerenciar empréstimos",
+            acaoTexto = "Ver empréstimos",
             onAcao = onAbrirEmprestimos,
         )
         return
@@ -152,7 +173,7 @@ private fun CardDividasPriorizadas(painel: PainelDividasFinanceiras, onAbrirEmpr
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(PingoTheme.colors.outlineVariant))
             }
         }
-        PingoButton(text = "Gerenciar empréstimos", onClick = onAbrirEmprestimos, type = PingoButtonType.Tonal, fillWidth = true)
+        PingoButton(text = "Ver empréstimos", onClick = onAbrirEmprestimos, type = PingoButtonType.Tonal, fillWidth = true)
     }
 }
 
@@ -190,43 +211,36 @@ private fun ItemDividaPriorizadaRow(item: ItemDividaFinanceira, maiorSaldo: Long
 }
 
 @Composable
-private fun SecaoFuturoDoOrcamento(
-    parametros: ProjecaoParametros,
-    projecao: ProjecaoFluxoCaixa,
-    onSelecionarHorizonte: (Int) -> Unit,
-    onAbrirPremissas: () -> Unit,
-) {
-    SectionHeader(title = "Futuro do orçamento", actionLabel = "Premissas", onAction = onAbrirPremissas)
-    ChipsControlesProjecao(parametros = parametros, onSelecionarHorizonte = onSelecionarHorizonte, onAbrirPremissas = onAbrirPremissas)
-    projecao.primeiroMesDeficit?.let { mes ->
-        PingoBanner(
-            title = "Déficit previsto em ${formatarMesLongo(mes)}",
-            description = "O mês nasce negativo antes de novos gastos variáveis.",
-            tone = PingoBannerTone.Warning,
-            showTrailingChevron = false,
+private fun SecaoFuturoDoOrcamento(parametros: ProjecaoParametros, projecao: ProjecaoFluxoCaixa, onSelecionarHorizonte: (Int) -> Unit) {
+    SectionHeader(title = "Projeção do orçamento")
+    ChipsHorizonteProjecao(horizonteAtual = parametros.horizonteMeses, onSelecionarHorizonte = onSelecionarHorizonte)
+    val mesDeficit = projecao.meses.firstOrNull { it.emDeficit }
+    if (mesDeficit != null) {
+        val saldoTexto = if (mesDeficit.saldoProjetadoCentavos < 0L) {
+            "-${Valores.formatar(-mesDeficit.saldoProjetadoCentavos)}"
+        } else {
+            Valores.formatar(mesDeficit.saldoProjetadoCentavos)
+        }
+        PingoDeficitAlertCard(
+            title = "Déficit em ${formatarMesLongo(mesDeficit.mes)}",
+            subtitle = "Compromissos superam entradas previstas",
+            amountFormatted = saldoTexto,
+            modifier = Modifier.testTag("alerta-deficit-projecao"),
         )
     }
     CardGraficoProjecao(projecao = projecao)
 }
 
 @Composable
-private fun ChipsControlesProjecao(parametros: ProjecaoParametros, onSelecionarHorizonte: (Int) -> Unit, onAbrirPremissas: () -> Unit) {
-    val colors = PingoTheme.colors
-    val premissaLabel = if (parametros.salarioLiquidoJaDescontaConsignado) "Folha c/ consignado" else "Consignado somado"
+private fun ChipsHorizonteProjecao(horizonteAtual: Int, onSelecionarHorizonte: (Int) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(PingoSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         listOf(3, 6, 12).forEach { meses ->
-            PingoChoiceChip(text = "${meses}m", selected = parametros.horizonteMeses == meses, onClick = { onSelecionarHorizonte(meses) })
+            PingoChoiceChip(text = "${meses}m", selected = horizonteAtual == meses, onClick = { onSelecionarHorizonte(meses) })
         }
-        PingoStatusTag(
-            label = premissaLabel,
-            containerColor = colors.primaryContainer,
-            contentColor = colors.onPrimaryContainer,
-            modifier = Modifier.clickable(onClick = onAbrirPremissas),
-        )
     }
 }
 
@@ -236,17 +250,9 @@ private fun CardGraficoProjecao(projecao: ProjecaoFluxoCaixa) {
     val inicial = projecao.meses.indexOfFirst { it.emDeficit }.takeIf { it >= 0 } ?: 0
     var indiceSelecionado by remember(projecao.meses) { mutableIntStateOf(inicial) }
     val indiceSeguro = indiceSelecionado.coerceIn(0, projecao.meses.lastIndex)
-    val points = projecao.meses.mapIndexed { idx, mes ->
-        val saidas = (mes.receitasPrevistasCentavos - mes.saldoProjetadoCentavos).coerceAtLeast(0L)
-        PingoIncomeExpensePoint(
-            monthLabel = formatarMesCurto(mes.mes),
-            income = mes.receitasPrevistasCentavos.coerceAtLeast(0L) / 100.0,
-            expense = saidas / 100.0,
-            incomeFormatted = Valores.formatar(mes.receitasPrevistasCentavos),
-            expenseFormatted = Valores.formatar(saidas),
-            isHighlighted = idx == indiceSeguro || mes.emDeficit,
-        )
-    }
+    val mesAtivo = projecao.meses[indiceSeguro]
+    val points = mapearPontosProjecao(projecao.meses, indiceSeguro)
+    val resumo = resumoMesProjecao(mesAtivo)
     val shape = RoundedCornerShape(PingoRadius.xl)
     PingoCard(
         modifier = Modifier.pingoElevation(level = PingoElevationLevel.Level1, shape = shape),
@@ -257,17 +263,49 @@ private fun CardGraficoProjecao(projecao: ProjecaoFluxoCaixa) {
             points = points,
             incomeLabel = "Entradas",
             expenseLabel = "Compromissos",
-            barChartHeight = 136.dp,
+            barChartHeight = 148.dp,
+            headerBadgeText = formatarMesLongo(mesAtivo.mes),
+            headerBadgePositive = !mesAtivo.emDeficit,
+            summaryMetrics = resumo,
             onSelectMonth = { indiceSelecionado = it },
         )
-        DetalheMesSelecionadoBox(mes = projecao.meses[indiceSeguro])
+        DetalheMesSelecionadoBox(mes = mesAtivo)
     }
+}
+
+private fun mapearPontosProjecao(meses: List<MesProjetadoFluxoCaixa>, indiceSeguro: Int): List<PingoIncomeExpensePoint> =
+    meses.mapIndexed { idx, mes ->
+        val saidas = (mes.receitasPrevistasCentavos - mes.saldoProjetadoCentavos).coerceAtLeast(0L)
+        PingoIncomeExpensePoint(
+            monthLabel = formatarMesCurto(mes.mes),
+            income = mes.receitasPrevistasCentavos.coerceAtLeast(0L) / 100.0,
+            expense = saidas / 100.0,
+            incomeFormatted = Valores.formatar(mes.receitasPrevistasCentavos),
+            expenseFormatted = Valores.formatar(saidas),
+            isHighlighted = idx == indiceSeguro,
+            netLabel = formatarDeltaCompacto(mes.saldoProjetadoCentavos),
+            isDeficit = mes.emDeficit,
+        )
+    }
+
+@Composable
+private fun resumoMesProjecao(mesAtivo: MesProjetadoFluxoCaixa): List<PingoChartSummaryMetric> {
+    val colors = PingoTheme.colors
+    val saidasAtivo = (mesAtivo.receitasPrevistasCentavos - mesAtivo.saldoProjetadoCentavos).coerceAtLeast(0L)
+    return listOf(
+        PingoChartSummaryMetric("Entradas", Valores.formatar(mesAtivo.receitasPrevistasCentavos), colors.income),
+        PingoChartSummaryMetric("Compromissos", Valores.formatar(saidasAtivo), colors.expense),
+        PingoChartSummaryMetric(
+            "Saldo",
+            formatarSaldoAssinado(mesAtivo.saldoProjetadoCentavos),
+            if (mesAtivo.emDeficit) colors.expense else colors.income,
+        ),
+    )
 }
 
 @Composable
 private fun DetalheMesSelecionadoBox(mes: MesProjetadoFluxoCaixa) {
     val colors = PingoTheme.colors
-    val corSaldo = if (mes.emDeficit) colors.expense else colors.income
     val parcelas = mes.parcelasEmprestimoContaCentavos + mes.parcelasConsignadoFolhaCentavos
     val outros = mes.recorrenciasFixasCentavos + mes.faturasLancadasCentavos + mes.assinaturasCentavos +
         mes.gastosVariaveisEstimadosCentavos
@@ -279,22 +317,13 @@ private fun DetalheMesSelecionadoBox(mes: MesProjetadoFluxoCaixa) {
             .padding(PingoSpacing.md),
         verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            PingoText(text = "${formatarMesLongo(mes.mes)} · selecionado", style = PingoTheme.typography.bodyStrong)
-            PingoText(
-                text = "Saldo ${Valores.formatar(mes.saldoProjetadoCentavos)}",
-                style = PingoTheme.typography.amount,
-                color = corSaldo,
-            )
-        }
         PingoText(
-            text = "Entradas ${Valores.formatar(mes.receitasPrevistasCentavos)} · " +
-                "Parcelas ${Valores.formatar(parcelas)} · Fixos/faturas ${Valores.formatar(outros)}",
+            text = "Parcelas ${Valores.formatar(parcelas)} · Fixos e faturas ${Valores.formatar(outros)}",
             style = PingoTheme.typography.caption,
             color = colors.onSurfaceVariant,
         )
         PingoText(
-            text = "Caixa acumulado até o mês: ${Valores.formatar(mes.caixaAcumuladoCentavos)}",
+            text = "Caixa acumulado: ${formatarSaldoAssinado(mes.caixaAcumuladoCentavos)}",
             style = PingoTheme.typography.caption,
             color = colors.onSurfaceVariant,
         )
@@ -344,33 +373,26 @@ private fun MarcoAlivioRow(marco: MarcoAlivioDivida) {
     }
 }
 
-@Composable
-fun PremissasProjecaoSheet(
-    parametros: ProjecaoParametros,
-    onAlternarSalarioConsignado: (Boolean) -> Unit,
-    onAtualizarDecimoTerceiro: (String) -> Unit,
-    onFechar: () -> Unit,
-) {
-    PingoBottomSheet(
-        onDismissRequest = onFechar,
-        title = "Premissas da projeção",
-        subtitle = "Ajuste como o salário líquido e o 13º entram no cálculo dos próximos meses.",
-    ) {
-        PingoCheckbox(
-            checked = parametros.salarioLiquidoJaDescontaConsignado,
-            onCheckedChange = onAlternarSalarioConsignado,
-            label = "Salário já vem com consignado descontado",
-        )
-        PingoCurrencyField(
-            value = parametros.decimoTerceiroReais,
-            onValueChange = onAtualizarDecimoTerceiro,
-            label = "13º previsto em dezembro (opcional)",
-        )
-        PingoButton(text = "Aplicar na projeção", onClick = onFechar, type = PingoButtonType.Primary, fillWidth = true)
+internal fun formatarDeltaCompacto(saldoCentavos: Long): String {
+    val sinal = if (saldoCentavos < 0L) "-" else "+"
+    val reais = abs(saldoCentavos) / 100.0
+    return when {
+        reais >= 1_000.0 -> {
+            val k = reais / 1_000.0
+            val texto = if (k % 1.0 < 0.05) "${k.toInt()}k" else String.format(LOCALE_PT, "%.1fk", k)
+            "$sinal$texto"
+        }
+        else -> "$sinal${reais.roundToInt()}"
     }
 }
 
-private fun formatarMesCurto(mes: YearMonth): String = mes.format(MES_CURTO_FORMAT).lowercase(LOCALE_PT)
+internal fun formatarSaldoAssinado(centavos: Long): String = if (centavos < 0L) {
+    "-${Valores.formatar(-centavos)}"
+} else {
+    Valores.formatar(centavos)
+}
+
+private fun formatarMesCurto(mes: YearMonth): String = mes.format(MES_CURTO_FORMAT).removeSuffix(".").lowercase(LOCALE_PT)
 
 private fun formatarMesLongo(mes: YearMonth): String =
     mes.format(MES_LONGO_FORMAT).replaceFirstChar { if (it.isLowerCase()) it.titlecase(LOCALE_PT) else it.toString() }

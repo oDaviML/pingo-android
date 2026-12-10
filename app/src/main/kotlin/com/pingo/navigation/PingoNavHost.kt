@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.pingo.navigation
 
 import androidx.compose.foundation.background
@@ -6,12 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -24,12 +32,14 @@ import androidx.navigation.navDeepLink
 import com.pingo.core.auth.SessionState
 import com.pingo.core.designsystem.component.AbaInferior
 import com.pingo.core.designsystem.component.PingoBottomBar
+import com.pingo.core.designsystem.component.PingoDropFab
 import com.pingo.core.designsystem.theme.PingoTheme
 import com.pingo.core.designsystem.theme.rememberReducedMotion
 import com.pingo.feature.accounts.api.AccountsRoute
 import com.pingo.feature.accounts.impl.AccountsScreen
 import com.pingo.feature.accounts.impl.ContaFormScreen
 import com.pingo.feature.accounts.impl.FaturasScreen
+import com.pingo.feature.accounts.impl.RatearRecargaCajuScreen
 import com.pingo.feature.capturestatus.api.CaptureStatusRoute
 import com.pingo.feature.capturestatus.impl.CaptureStatusScreen
 import com.pingo.feature.home.api.HomeRoute
@@ -57,6 +67,7 @@ import com.pingo.feature.transactions.api.TransactionsRoute
 import com.pingo.feature.transactions.impl.DetalheDoLancamentoScreen
 import com.pingo.feature.transactions.impl.NovoLancamentoScreen
 import com.pingo.feature.transactions.impl.TransactionsScreen
+import com.pingo.ui.PlanScreen
 
 @Composable
 fun PingoNavHost(
@@ -88,9 +99,9 @@ fun PingoNavHost(
 
 @Composable
 private fun NavegacaoComBarraInferior(navController: NavHostController, destinoInicial: DestinoInicial, onConsentAccepted: () -> Unit) {
-    val reducedMotion = rememberReducedMotion()
     val entradaAtual by navController.currentBackStackEntryAsState()
     val abaSelecionada = abaParaRota(entradaAtual?.destination?.route)
+    var planoSubTab by rememberSaveable { mutableStateOf(PlanSubTab.FLUXO) }
 
     Column(
         modifier = Modifier
@@ -98,31 +109,83 @@ private fun NavegacaoComBarraInferior(navController: NavHostController, destinoI
             .background(PingoTheme.colors.background)
             .windowInsetsPadding(WindowInsets.systemBars),
     ) {
+        ConteudoNavHostComFab(
+            navController = navController,
+            destinoInicial = destinoInicial,
+            onConsentAccepted = onConsentAccepted,
+            abaSelecionada = abaSelecionada,
+            planoSubTab = planoSubTab,
+            onSelecionarPlanoSubTab = { planoSubTab = it },
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
+        if (abaSelecionada != null) {
+            PingoBottomBar(
+                selecionada = abaSelecionada,
+                onSelecionar = { aba -> navController.abrirAba(aba) },
+            )
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun ConteudoNavHostComFab(
+    navController: NavHostController,
+    destinoInicial: DestinoInicial,
+    onConsentAccepted: () -> Unit,
+    abaSelecionada: AbaInferior?,
+    planoSubTab: PlanSubTab,
+    onSelecionarPlanoSubTab: (PlanSubTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val reducedMotion = rememberReducedMotion()
+    Box(modifier = modifier) {
         NavHost(
             navController = navController,
             startDestination = destinoInicial.rota(),
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             enterTransition = { enterEmpurravel(reducedMotion) },
             exitTransition = { exitEmpurravel(reducedMotion) },
             popEnterTransition = { popEnterEmpurravel(reducedMotion) },
             popExitTransition = { popExitEmpurravel(reducedMotion) },
         ) {
             onboardingGraph(navController = navController, onConsentAccepted = onConsentAccepted)
-            telasDeAba(navController = navController, reducedMotion = reducedMotion)
+            telasDeAba(navController, reducedMotion, planoSubTab, onSelecionarPlanoSubTab)
             telasDeLancamento(navController = navController, reducedMotion = reducedMotion)
             telasDeCadastroDeConta(navController = navController)
             telasDeApoio(navController = navController)
             telasDeRecorrencias(navController = navController)
             telasDeEmprestimos(navController = navController)
         }
-        if (abaSelecionada != null) {
-            PingoBottomBar(
-                selecionada = abaSelecionada,
-                onSelecionar = { aba -> navController.abrirAba(aba) },
-                onNovo = { navController.navigate(TransactionsRoute.NOVO_ROUTE) },
+        if (abaSelecionada != null && abaSelecionada != AbaInferior.ANALISES) {
+            FabContextualAba(
+                aba = abaSelecionada,
+                planoSubTab = planoSubTab,
+                navController = navController,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 16.dp),
             )
         }
     }
+}
+
+@Composable
+private fun FabContextualAba(aba: AbaInferior, planoSubTab: PlanSubTab, navController: NavHostController, modifier: Modifier = Modifier) {
+    val (descricao, rota) = destinoFabContextual(aba, planoSubTab)
+    PingoDropFab(
+        onClick = { navController.navigate(rota) },
+        contentDescription = descricao,
+        modifier = modifier,
+    )
+}
+
+internal fun destinoFabContextual(aba: AbaInferior, planoSubTab: PlanSubTab): Pair<String, String> = when (aba) {
+    AbaInferior.CARTEIRA -> "Nova conta" to AccountsRoute.NOVA_ROUTE
+    AbaInferior.PLANO -> when (planoSubTab) {
+        PlanSubTab.FLUXO -> "Novo lançamento" to TransactionsRoute.NOVO_ROUTE
+        PlanSubTab.RECORRENCIAS -> "Nova recorrência" to RecurrencesRoute.NOVA_ROUTE
+        PlanSubTab.EMPRESTIMOS -> "Novo empréstimo" to LoansRoute.NOVO_ROUTE
+    }
+    AbaInferior.INICIO, AbaInferior.EXTRATO, AbaInferior.ANALISES -> "Novo lançamento" to TransactionsRoute.NOVO_ROUTE
 }
 
 @Composable
@@ -155,16 +218,61 @@ private fun AbrirDetalhePendente(
     }
 }
 
-private fun NavGraphBuilder.telasDeAba(navController: NavHostController, reducedMotion: Boolean) {
-    abaInicio(navController = navController, reducedMotion = reducedMotion)
+private fun NavGraphBuilder.telasDeAba(
+    navController: NavHostController,
+    reducedMotion: Boolean,
+    planoSubTab: PlanSubTab,
+    onSelecionarPlanoSubTab: (PlanSubTab) -> Unit,
+) {
+    val abrirPlano: (PlanSubTab) -> Unit = { subTab ->
+        onSelecionarPlanoSubTab(subTab)
+        navController.abrirAba(AbaInferior.PLANO)
+    }
+    abaInicio(navController = navController, reducedMotion = reducedMotion, abrirPlano = abrirPlano)
+    abaExtrato(navController = navController, reducedMotion = reducedMotion)
+    abaPlano(
+        navController = navController,
+        reducedMotion = reducedMotion,
+        planoSubTab = planoSubTab,
+        onSelecionarPlanoSubTab = onSelecionarPlanoSubTab,
+    )
+    abaCarteira(navController = navController, reducedMotion = reducedMotion, abrirPlano = abrirPlano)
+    abaRelatorios(navController = navController, reducedMotion = reducedMotion)
+}
+
+private fun NavGraphBuilder.abaExtrato(navController: NavHostController, reducedMotion: Boolean) {
     abaComposable(route = TransactionsRoute.ROUTE, reducedMotion = reducedMotion) {
         TransactionsScreen(
             onOpenDetalhe = { publicId -> navController.navigate(TransactionsRoute.detalhe(publicId)) },
             onOpenNovo = { navController.navigate(TransactionsRoute.NOVO_ROUTE) },
             onSelecionarAba = { aba -> navController.abrirAba(aba) },
             mostrarBarraInferior = false,
+            onAbrirRevisao = { navController.navigate(ReviewRoute.ROUTE) },
         )
     }
+}
+
+private fun NavGraphBuilder.abaPlano(
+    navController: NavHostController,
+    reducedMotion: Boolean,
+    planoSubTab: PlanSubTab,
+    onSelecionarPlanoSubTab: (PlanSubTab) -> Unit,
+) {
+    abaComposable(route = PlanRoute.ROUTE, reducedMotion = reducedMotion) {
+        PlanScreen(
+            subTab = planoSubTab,
+            onSelecionarSubTab = onSelecionarPlanoSubTab,
+            onNovaRecorrencia = { navController.navigate(RecurrencesRoute.NOVA_ROUTE) },
+            onAbrirDetalheRecorrencia = { id -> navController.navigate(RecurrencesRoute.detalhe(id)) },
+            onAbrirConta = { contaId -> navController.navigate(AccountsRoute.editar(contaId)) },
+            onNovoEmprestimo = { navController.navigate(LoansRoute.NOVO_ROUTE) },
+            onSimuladorEmprestimo = { navController.navigate(LoansRoute.SIMULADOR_ROUTE) },
+            onAbrirDetalheEmprestimo = { id -> navController.navigate(LoansRoute.detalhe(id)) },
+        )
+    }
+}
+
+private fun NavGraphBuilder.abaCarteira(navController: NavHostController, reducedMotion: Boolean, abrirPlano: (PlanSubTab) -> Unit) {
     abaComposable(route = AccountsRoute.ROUTE, reducedMotion = reducedMotion) {
         AccountsScreen(
             onSelecionarAba = { aba -> navController.abrirAba(aba) },
@@ -173,14 +281,14 @@ private fun NavGraphBuilder.telasDeAba(navController: NavHostController, reduced
             onOpenNovo = { navController.navigate(TransactionsRoute.NOVO_ROUTE) },
             mostrarBarraInferior = false,
             onAbrirFaturas = { instrumentoId -> navController.navigate(AccountsRoute.faturas(instrumentoId)) },
-            onAbrirRecorrencias = { navController.navigate(RecurrencesRoute.ROUTE) },
-            onAbrirEmprestimos = { navController.navigate(LoansRoute.ROUTE) },
+            onAbrirRecorrencias = { abrirPlano(PlanSubTab.RECORRENCIAS) },
+            onAbrirEmprestimos = { abrirPlano(PlanSubTab.EMPRESTIMOS) },
+            onRatearRecarga = { navController.navigate(AccountsRoute.ratearRecarga()) },
         )
     }
-    abaRelatorios(navController = navController, reducedMotion = reducedMotion)
 }
 
-private fun NavGraphBuilder.abaInicio(navController: NavHostController, reducedMotion: Boolean) {
+private fun NavGraphBuilder.abaInicio(navController: NavHostController, reducedMotion: Boolean, abrirPlano: (PlanSubTab) -> Unit) {
     abaComposable(route = HomeRoute.ROUTE, reducedMotion = reducedMotion) {
         HomeScreen(
             onOpenSettings = { navController.navigate(SettingsRoute.ROUTE) },
@@ -190,9 +298,10 @@ private fun NavGraphBuilder.abaInicio(navController: NavHostController, reducedM
             onSelecionarAba = { aba -> navController.abrirAba(aba) },
             mostrarBarraInferior = false,
             onAbrirFaturas = { instrumentoId -> navController.navigate(AccountsRoute.faturas(instrumentoId)) },
-            onAbrirRecorrencias = { navController.navigate(RecurrencesRoute.ROUTE) },
+            onAbrirRecorrencias = { abrirPlano(PlanSubTab.RECORRENCIAS) },
             onAbrirRecorrencia = { id -> navController.navigate(RecurrencesRoute.detalhe(id)) },
-            onAbrirEmprestimos = { navController.navigate(LoansRoute.ROUTE) },
+            onAbrirEmprestimos = { abrirPlano(PlanSubTab.EMPRESTIMOS) },
+            onAbrirFluxo = { abrirPlano(PlanSubTab.FLUXO) },
         )
     }
 }
@@ -206,7 +315,6 @@ private fun NavGraphBuilder.abaRelatorios(navController: NavHostController, redu
             onAbrirCategoriaNoMes = { categoriaId, mes ->
                 navController.navigate(TransactionsRoute.porCategoria(categoriaId, mes.toString()))
             },
-            onAbrirEmprestimos = { navController.navigate(LoansRoute.ROUTE) },
         )
     }
 }
@@ -266,6 +374,18 @@ private fun NavGraphBuilder.telasDeCadastroDeConta(navController: NavHostControl
             onAbrirLancamento = { publicId -> navController.navigate(TransactionsRoute.detalhe(publicId)) },
         )
     }
+    composable(
+        route = AccountsRoute.RATEAR_RECARGA_ROUTE,
+        arguments = listOf(
+            navArgument(AccountsRoute.ARG_LANCAMENTO_ID) {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+        ),
+    ) {
+        RatearRecargaCajuScreen(onVoltar = { navController.popBackStack() })
+    }
 }
 
 private fun NavGraphBuilder.telasDeApoio(navController: NavHostController) {
@@ -273,6 +393,7 @@ private fun NavGraphBuilder.telasDeApoio(navController: NavHostController) {
         ReviewScreen(
             onCorrigir = { publicId -> navController.navigate(TransactionsRoute.detalhe(publicId)) },
             onVoltar = { navController.popBackStack() },
+            onDividirRecargaVoucher = { publicId -> navController.navigate(AccountsRoute.ratearRecarga(publicId)) },
         )
     }
     composable(CaptureStatusRoute.ROUTE) {
@@ -369,9 +490,10 @@ private fun NavGraphBuilder.telasDeEmprestimos(navController: NavHostController)
 
 internal fun abaParaRota(rota: String?): AbaInferior? = when (rota) {
     HomeRoute.ROUTE -> AbaInferior.INICIO
-    TransactionsRoute.ROUTE -> AbaInferior.LANCAMENTOS
-    AccountsRoute.ROUTE -> AbaInferior.CONTAS
-    ReportsRoute.ROUTE -> AbaInferior.RELATORIOS
+    TransactionsRoute.ROUTE -> AbaInferior.EXTRATO
+    PlanRoute.ROUTE -> AbaInferior.PLANO
+    AccountsRoute.ROUTE -> AbaInferior.CARTEIRA
+    ReportsRoute.ROUTE -> AbaInferior.ANALISES
     else -> null
 }
 
@@ -384,9 +506,10 @@ private fun DestinoInicial.rota(): String = when (this) {
 private fun NavHostController.abrirAba(aba: AbaInferior) {
     val rota = when (aba) {
         AbaInferior.INICIO -> HomeRoute.ROUTE
-        AbaInferior.LANCAMENTOS -> TransactionsRoute.ROUTE
-        AbaInferior.CONTAS -> AccountsRoute.ROUTE
-        AbaInferior.RELATORIOS -> ReportsRoute.ROUTE
+        AbaInferior.EXTRATO -> TransactionsRoute.ROUTE
+        AbaInferior.PLANO -> PlanRoute.ROUTE
+        AbaInferior.CARTEIRA -> AccountsRoute.ROUTE
+        AbaInferior.ANALISES -> ReportsRoute.ROUTE
     }
 
     if (currentDestination?.route == rota) {

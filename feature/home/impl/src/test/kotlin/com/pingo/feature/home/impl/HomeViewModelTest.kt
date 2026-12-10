@@ -155,10 +155,10 @@ class HomeViewModelTest {
 
         val ultimos = viewModel.uiState.value.ultimos
 
-        assertEquals(5, ultimos.size)
+        assertEquals(3, ultimos.size)
         assertEquals("pendente-nulo", ultimos.first().lancamento.publicId)
         assertEquals(null, ultimos.first().instrumento)
-        assertEquals("t2", ultimos.last().lancamento.publicId)
+        assertEquals("t4", ultimos.last().lancamento.publicId)
     }
 
     @Test

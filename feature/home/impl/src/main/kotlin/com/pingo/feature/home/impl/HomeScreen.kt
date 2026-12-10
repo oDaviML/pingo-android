@@ -58,10 +58,11 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     emprestimosViewModel: HomeEmprestimosViewModel = hiltViewModel(),
     mostrarBarraInferior: Boolean = true,
-    onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CONTAS) },
+    onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CARTEIRA) },
     onAbrirRecorrencias: () -> Unit = {},
     onAbrirRecorrencia: (String) -> Unit = {},
     onAbrirEmprestimos: () -> Unit = {},
+    onAbrirFluxo: () -> Unit = { onSelecionarAba(AbaInferior.PLANO) },
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -84,6 +85,7 @@ fun HomeScreen(
         onAbrirFaturas = onAbrirFaturas,
         onAbrirRecorrencias = onAbrirRecorrencias,
         onAbrirRecorrencia = onAbrirRecorrencia,
+        onAbrirFluxo = onAbrirFluxo,
         blocoEmprestimos = {
             BlocoChecklistConsignadoInicio(
                 itens = checklistConsignado,
@@ -116,9 +118,10 @@ fun HomeContent(
     onSelecionarAba: (AbaInferior) -> Unit = {},
     zona: ZoneId = ZoneId.systemDefault(),
     mostrarBarraInferior: Boolean = true,
-    onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CONTAS) },
+    onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CARTEIRA) },
     onAbrirRecorrencias: () -> Unit = {},
     onAbrirRecorrencia: (String) -> Unit = {},
+    onAbrirFluxo: () -> Unit = { onSelecionarAba(AbaInferior.PLANO) },
     acoesAtualizacao: AcoesAtualizacaoHome = AcoesAtualizacaoHome(),
     blocoEmprestimos: (@Composable () -> Unit)? = null,
 ) {
@@ -138,8 +141,8 @@ fun HomeContent(
                 onAbrirFaturas = onAbrirFaturas,
                 onAbrirRecorrencias = onAbrirRecorrencias,
                 onAbrirRecorrencia = onAbrirRecorrencia,
+                onAbrirFluxo = onAbrirFluxo,
                 blocoEmprestimos = blocoEmprestimos,
-                onOpenAtualizacao = acoesAtualizacao.onAbrir,
                 zona = zona,
                 animarTopoId = animarTopoId.value,
                 onAnimacaoConcluida = { animarTopoId.value = null },
@@ -201,8 +204,8 @@ private fun CorpoDaInicio(
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
     onAbrirRecorrencia: (String) -> Unit,
+    onAbrirFluxo: () -> Unit,
     blocoEmprestimos: (@Composable () -> Unit)?,
-    onOpenAtualizacao: () -> Unit,
     zona: ZoneId,
     animarTopoId: String?,
     onAnimacaoConcluida: () -> Unit,
@@ -221,8 +224,7 @@ private fun CorpoDaInicio(
             },
             onSettingsClick = onOpenSettings,
             hasUnreadNotifications = state.pendentes > 0 || state.capturaParada,
-            hasUpdateAvailable = state.temAtualizacaoDisponivel,
-            onUpdateClick = onOpenAtualizacao,
+            pendingReviewCount = state.pendentes,
         )
 
         SecoesDaInicio(
@@ -236,6 +238,7 @@ private fun CorpoDaInicio(
             onAbrirFaturas = onAbrirFaturas,
             onAbrirRecorrencias = onAbrirRecorrencias,
             onAbrirRecorrencia = onAbrirRecorrencia,
+            onAbrirFluxo = onAbrirFluxo,
             blocoEmprestimos = blocoEmprestimos,
             zona = zona,
             animarTopoId = animarTopoId,
@@ -257,6 +260,7 @@ private fun SecoesDaInicio(
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
     onAbrirRecorrencia: (String) -> Unit,
+    onAbrirFluxo: () -> Unit,
     blocoEmprestimos: (@Composable () -> Unit)?,
     zona: ZoneId,
     animarTopoId: String?,
@@ -288,6 +292,7 @@ private fun SecoesDaInicio(
                 onAbrirFaturas = onAbrirFaturas,
                 onAbrirRecorrencias = onAbrirRecorrencias,
                 onAbrirRecorrencia = onAbrirRecorrencia,
+                onAbrirFluxo = onAbrirFluxo,
                 zona = zona,
                 animarTopoId = animarTopoId,
                 onAnimacaoConcluida = onAnimacaoConcluida,
@@ -305,19 +310,17 @@ private fun ConteudoAtivoDaInicio(
     onAbrirFaturas: (String) -> Unit,
     onAbrirRecorrencias: () -> Unit,
     onAbrirRecorrencia: (String) -> Unit,
+    onAbrirFluxo: () -> Unit,
     zona: ZoneId,
     animarTopoId: String?,
     onAnimacaoConcluida: () -> Unit,
 ) {
-    SaldoDoMes(state)
-    BlocoFaturasCredito(
-        estado = state.faturasAbertas,
-        onVerContas = { onSelecionarAba(AbaInferior.CONTAS) },
+    SaldoDoMes(state = state, onAbrirFluxo = onAbrirFluxo)
+    BentoResumoFinanceiroInicio(
+        faturas = state.faturasAbertas,
+        vouchers = state.saldosVoucher,
         onAbrirFatura = onAbrirFaturas,
-    )
-    BlocoSaldosBeneficios(
-        estado = state.saldosVoucher,
-        onVerContas = { onSelecionarAba(AbaInferior.CONTAS) },
+        onVerCarteira = { onSelecionarAba(AbaInferior.CARTEIRA) },
     )
     BlocoProximasRecorrencias(
         itens = state.proximasRecorrencias,
@@ -326,11 +329,11 @@ private fun ConteudoAtivoDaInicio(
     )
     TopCategorias(
         state = state,
-        onVerRelatorio = { onSelecionarAba(AbaInferior.RELATORIOS) },
+        onVerRelatorio = { onSelecionarAba(AbaInferior.ANALISES) },
     )
     UltimosLancamentos(
         state = state,
-        onVerTudo = { onSelecionarAba(AbaInferior.LANCAMENTOS) },
+        onVerTudo = { onSelecionarAba(AbaInferior.EXTRATO) },
         zona = zona,
         animarTopoId = animarTopoId,
         onAnimacaoConcluida = onAnimacaoConcluida,

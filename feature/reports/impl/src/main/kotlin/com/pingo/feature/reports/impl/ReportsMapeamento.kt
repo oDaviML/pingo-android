@@ -109,6 +109,7 @@ private fun mapearSerieSeisMeses(
     mesSelecionado: YearMonth,
     serie: List<com.pingo.core.model.relatorio.PontoSerieMensal>,
 ): List<PontoSerieUi> = serie.map { ponto ->
+    val saldo = ponto.receitasCentavos - ponto.despesasCentavos
     PontoSerieUi(
         mes = ponto.mes,
         point = PingoIncomeExpensePoint(
@@ -118,6 +119,8 @@ private fun mapearSerieSeisMeses(
             incomeFormatted = Valores.formatar(ponto.receitasCentavos),
             expenseFormatted = Valores.formatar(ponto.despesasCentavos),
             isHighlighted = ponto.mes == mesSelecionado,
+            netLabel = formatarDeltaCompacto(saldo),
+            isDeficit = saldo < 0L,
         ),
     )
 }

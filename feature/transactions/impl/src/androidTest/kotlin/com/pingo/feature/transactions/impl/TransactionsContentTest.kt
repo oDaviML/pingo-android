@@ -249,21 +249,11 @@ class TransactionsContentTest {
         val abas = mutableListOf<AbaInferior>()
         mostrar(estadoPadrao(), aoSelecionarAba = { abas += it })
 
-        composeRule.onNodeWithTag("aba-CONTAS").performClick()
-        composeRule.onNodeWithTag("aba-RELATORIOS").performClick()
+        composeRule.onNodeWithTag("aba-CARTEIRA").performClick()
+        composeRule.onNodeWithTag("aba-ANALISES").performClick()
         composeRule.onNodeWithTag("aba-INICIO").performClick()
 
-        assertEquals(listOf(AbaInferior.CONTAS, AbaInferior.RELATORIOS, AbaInferior.INICIO), abas)
-    }
-
-    @Test
-    fun botaoNovoLancamentoDaBarraInferiorAbreOTerceiroPasso() {
-        var aberturas = 0
-        mostrar(estadoPadrao(), aoAbrirNovo = { aberturas++ })
-
-        composeRule.onNodeWithContentDescription("Novo lançamento").performClick()
-
-        assertEquals(1, aberturas)
+        assertEquals(listOf(AbaInferior.CARTEIRA, AbaInferior.ANALISES, AbaInferior.INICIO), abas)
     }
 
     @Test

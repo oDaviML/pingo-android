@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pingo.core.designsystem.component.PingoBanner
 import com.pingo.core.designsystem.component.PingoBannerTone
+import com.pingo.core.designsystem.component.PingoBentoStatCard
 import com.pingo.core.designsystem.component.PingoCard
 import com.pingo.core.designsystem.component.PingoIcon
 import com.pingo.core.designsystem.component.PingoInstitution
@@ -44,6 +45,98 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 private val FORMATO_DIA_MES: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
+
+@Composable
+internal fun BentoResumoFinanceiroInicio(
+    faturas: EstadoBlocoFinanceiro<List<FaturaAbertaInicio>>,
+    vouchers: EstadoBlocoFinanceiro<List<SaldoVoucherInicio>>,
+    onAbrirFatura: (String) -> Unit,
+    onVerCarteira: () -> Unit,
+) {
+    val listaFaturas = (faturas as? EstadoBlocoFinanceiro.Sucesso)?.dados.orEmpty()
+    val listaVouchers = (vouchers as? EstadoBlocoFinanceiro.Sucesso)?.dados.orEmpty()
+    if (listaFaturas.isNotEmpty() || listaVouchers.isNotEmpty()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("bento-resumo-inicio"),
+            horizontalArrangement = Arrangement.spacedBy(PingoSpacing.md),
+        ) {
+            if (listaFaturas.isNotEmpty()) {
+                BentoFaturasCard(
+                    faturas = listaFaturas,
+                    onClick = {
+                        if (listaFaturas.size == 1) onAbrirFatura(listaFaturas.first().instrumentoPublicId) else onVerCarteira()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (listaVouchers.isNotEmpty()) {
+                BentoVouchersCard(vouchers = listaVouchers, onClick = onVerCarteira, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+    ErrosBlocosInicio(faturasErro = faturas is EstadoBlocoFinanceiro.Erro, vouchersErro = vouchers is EstadoBlocoFinanceiro.Erro)
+}
+
+@Composable
+private fun ErrosBlocosInicio(faturasErro: Boolean, vouchersErro: Boolean) {
+    if (faturasErro) {
+        PingoBanner(
+            title = "Não foi possível carregar as faturas",
+            tone = PingoBannerTone.Error,
+            modifier = Modifier.testTag("erro-faturas-inicio"),
+        )
+    }
+    if (vouchersErro) {
+        PingoBanner(
+            title = "Não foi possível carregar os saldos de benefícios",
+            tone = PingoBannerTone.Error,
+            modifier = Modifier.testTag("erro-vouchers-inicio"),
+        )
+    }
+}
+
+@Composable
+private fun BentoFaturasCard(faturas: List<FaturaAbertaInicio>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = PingoTheme.colors
+    val total = faturas.sumOf { it.valorCentavos }
+    val proxima = faturas.minByOrNull { it.diasParaVencimento }
+    val badge = proxima?.let { textoContagemVencimento(it.diasParaVencimento) } ?: "${faturas.size} aberta(s)"
+    val subtitulo = when {
+        faturas.size == 1 && proxima != null -> proxima.apelidoCartao
+        else -> "${faturas.size} cartões"
+    }
+    PingoBentoStatCard(
+        icon = PingoIcons.CreditCard,
+        iconTint = colors.expense,
+        iconContainer = colors.expenseContainer,
+        badgeText = badge,
+        badgeColor = colors.expense,
+        title = "Faturas",
+        value = Valores.formatar(total),
+        subtitle = subtitulo,
+        onClick = onClick,
+        modifier = modifier.testTag("secao-faturas-credito"),
+    )
+}
+
+@Composable
+private fun BentoVouchersCard(vouchers: List<SaldoVoucherInicio>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = PingoTheme.colors
+    val total = vouchers.sumOf { it.saldoCentavos }
+    val siglas = vouchers.map { it.beneficio.name }.distinct().joinToString(" · ")
+    PingoBentoStatCard(
+        icon = PingoIcons.Wallet,
+        iconTint = colors.income,
+        iconContainer = colors.incomeContainer,
+        badgeText = "${vouchers.size} ativo(s)",
+        badgeColor = colors.income,
+        title = "Benefícios",
+        value = Valores.formatar(total),
+        subtitle = siglas.ifBlank { "${vouchers.size} ativos" },
+        onClick = onClick,
+        modifier = modifier.testTag("secao-saldos-beneficios"),
+    )
+}
 
 @Composable
 internal fun BlocoFaturasCredito(

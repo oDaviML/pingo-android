@@ -22,7 +22,7 @@ data class PingoElevationSpec(val color: Color, val offsetY: Dp, val blurRadius:
 enum class PingoElevationLevel(val spec: PingoElevationSpec) {
     Level1(
         PingoElevationSpec(
-            color = Color(0x140B2A33),
+            color = Color(0x0D0F1B20),
             offsetY = 1.dp,
             blurRadius = 3.dp,
             spread = 0.dp,
@@ -30,7 +30,7 @@ enum class PingoElevationLevel(val spec: PingoElevationSpec) {
     ),
     Level2(
         PingoElevationSpec(
-            color = Color(0x1A0B2A33),
+            color = Color(0x140F1B20),
             offsetY = 4.dp,
             blurRadius = 12.dp,
             spread = 0.dp,
@@ -38,7 +38,7 @@ enum class PingoElevationLevel(val spec: PingoElevationSpec) {
     ),
     Level3(
         PingoElevationSpec(
-            color = Color(0x260B2A33),
+            color = Color(0x220F1B20),
             offsetY = 8.dp,
             blurRadius = 24.dp,
             spread = (-4).dp,

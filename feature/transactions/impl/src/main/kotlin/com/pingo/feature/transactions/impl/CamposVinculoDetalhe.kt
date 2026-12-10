@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.pingo.core.data.detalhe.CampoDoDetalhe
 import com.pingo.core.designsystem.component.PingoCheckbox
-import com.pingo.core.designsystem.component.PingoChoiceChip
+import com.pingo.core.designsystem.component.PingoPaymentMethodSelector
 import com.pingo.core.designsystem.component.PingoText
 import com.pingo.core.designsystem.icon.PingoIcons
 import com.pingo.core.designsystem.theme.PingoSpacing
@@ -84,7 +84,7 @@ internal fun CampoCategoriaDetalhe(state: DetalheDoLancamentoUiState, onEvent: (
 
 @Composable
 private fun FormasDePagamentoDetalheChips(state: DetalheDoLancamentoUiState, onEvent: (DetalheDoLancamentoEvent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(PingoSpacing.sm)) {
         PingoText(
             text = "Forma de pagamento",
             style = PingoTheme.typography.bodySmall,
@@ -94,20 +94,10 @@ private fun FormasDePagamentoDetalheChips(state: DetalheDoLancamentoUiState, onE
                 PingoTheme.colors.onSurfaceVariant
             },
         )
-        androidx.compose.foundation.layout.FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
-            verticalArrangement = Arrangement.spacedBy(PingoSpacing.xs),
-        ) {
-            state.formasPagamento.forEach { opcao ->
-                val selecionada = state.formaPagamento?.instrumentoPublicId == opcao.instrumentoPublicId &&
-                    (state.formaPagamento != null || opcao.instrumentoPublicId == null)
-                PingoChoiceChip(
-                    text = opcao.rotulo,
-                    selected = selecionada,
-                    onClick = { onEvent(DetalheDoLancamentoEvent.SelecionarFormaPagamento(opcao.instrumentoPublicId)) },
-                )
-            }
-        }
+        PingoPaymentMethodSelector(
+            options = state.formasPagamento.paraOpcoesSelector(),
+            selectedId = state.formaPagamento?.instrumentoPublicId,
+            onSelect = { id -> onEvent(DetalheDoLancamentoEvent.SelecionarFormaPagamento(id)) },
+        )
     }
 }

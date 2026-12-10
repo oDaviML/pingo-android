@@ -154,7 +154,7 @@ private fun iconButtonAppearance(style: PingoIconButtonStyle, enabled: Boolean, 
         PingoIconButtonStyle.Surface -> IconButtonAppearance(
             container = if (highlighted) colors.surfaceVariant else colors.surface,
             tint = colors.onBackground,
-            border = null,
+            border = colors.outlineVariant,
         )
         PingoIconButtonStyle.Standard -> IconButtonAppearance(
             container = if (highlighted) colors.surfaceVariant.copy(alpha = 0.6f) else Color.Transparent,
@@ -217,7 +217,7 @@ fun PingoTopBar(
     }
 }
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "UNUSED_PARAMETER")
 @Composable
 fun PingoHomeTopBar(
     greeting: String,
@@ -226,6 +226,7 @@ fun PingoHomeTopBar(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     hasUnreadNotifications: Boolean = false,
+    pendingReviewCount: Int = 0,
     hasUpdateAvailable: Boolean = false,
     onUpdateClick: (() -> Unit)? = null,
 ) {
@@ -240,9 +241,8 @@ fun PingoHomeTopBar(
         HomeTopBarTitles(greeting = greeting, name = name, modifier = Modifier.weight(1f))
         HomeTopBarActions(
             hasUnreadNotifications = hasUnreadNotifications,
-            hasUpdateAvailable = hasUpdateAvailable,
+            pendingReviewCount = pendingReviewCount,
             onNotificationsClick = onNotificationsClick,
-            onUpdateClick = onUpdateClick,
             onSettingsClick = onSettingsClick,
         )
     }
@@ -270,25 +270,19 @@ private fun HomeTopBarTitles(greeting: String, name: String, modifier: Modifier 
 @Composable
 private fun HomeTopBarActions(
     hasUnreadNotifications: Boolean,
-    hasUpdateAvailable: Boolean,
+    pendingReviewCount: Int,
     onNotificationsClick: () -> Unit,
-    onUpdateClick: (() -> Unit)?,
     onSettingsClick: () -> Unit,
 ) {
-    PingoIconButton(
-        icon = PingoIcons.Bell,
-        contentDescription = "Notificações",
-        onClick = onNotificationsClick,
-        style = PingoIconButtonStyle.Surface,
-        showBadgeDot = hasUnreadNotifications,
-    )
-    if (onUpdateClick != null) {
+    if (pendingReviewCount > 0) {
+        ReviewBadgeButton(count = pendingReviewCount, onClick = onNotificationsClick)
+    } else {
         PingoIconButton(
-            icon = PingoIcons.Download,
-            contentDescription = if (hasUpdateAvailable) "Atualização disponível" else "Atualizações do aplicativo",
-            onClick = onUpdateClick,
-            style = if (hasUpdateAvailable) PingoIconButtonStyle.Tonal else PingoIconButtonStyle.Surface,
-            showBadgeDot = hasUpdateAvailable,
+            icon = PingoIcons.Bell,
+            contentDescription = "Notificações",
+            onClick = onNotificationsClick,
+            style = PingoIconButtonStyle.Surface,
+            showBadgeDot = hasUnreadNotifications,
         )
     }
     PingoIconButton(
@@ -297,6 +291,33 @@ private fun HomeTopBarActions(
         onClick = onSettingsClick,
         style = PingoIconButtonStyle.Surface,
     )
+}
+
+@Composable
+private fun ReviewBadgeButton(count: Int, onClick: () -> Unit) {
+    val colors = PingoTheme.colors
+    val shape = RoundedCornerShape(PingoRadius.md)
+    Row(
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .background(color = colors.surface, shape = shape)
+            .border(width = 1.dp, color = colors.outlineVariant, shape = shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = PingoSpacing.md, vertical = PingoSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PingoIcon(imageVector = PingoIcons.Bell, contentDescription = "Revisões pendentes", modifier = Modifier.size(20.dp))
+        Box(
+            modifier = Modifier
+                .background(color = colors.expense, shape = RoundedCornerShape(PingoRadius.full))
+                .padding(horizontal = 6.dp, vertical = 1.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            PingoText(text = count.toString(), style = PingoTheme.typography.labelSmall, color = colors.onPrimary)
+        }
+    }
 }
 
 @Composable
@@ -372,9 +393,9 @@ private fun HomeDropMark(modifier: Modifier = Modifier) {
     val basePath = remember { PathParser().parsePathString(TOP_BAR_DROP_PATH).toNodes().toPath() }
     val gradient = remember {
         listOf(
-            Color(0xFF1AA7BC),
-            Color(0xFF088395),
-            Color(0xFF09637E),
+            Color(0xFF29C2D6),
+            Color(0xFF0A7F91),
+            Color(0xFF074B5E),
         )
     }
 

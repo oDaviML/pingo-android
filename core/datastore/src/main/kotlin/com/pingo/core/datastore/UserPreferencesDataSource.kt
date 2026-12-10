@@ -96,5 +96,10 @@ interface UserPreferencesDataSource {
 
     suspend fun salvarPerfilUsuario(email: String?, nome: String?) = Unit
 
+    val cajuRateioPadrao: Flow<Map<String, Long>>
+        get() = flowOf(emptyMap())
+
+    suspend fun setCajuRateioPadrao(rateio: Map<String, Long>) = Unit
+
     suspend fun clear()
 }

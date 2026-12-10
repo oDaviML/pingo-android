@@ -63,9 +63,9 @@ class PingoMotionAndTokensTest {
     fun elevationLevelsUseDeepTealTint() {
         PingoElevationLevel.entries.forEach { level ->
             assertTrue(level.color.value != 0UL)
-            assertEquals(11f / 255f, level.color.red, 0.01f)
-            assertEquals(42f / 255f, level.color.green, 0.01f)
-            assertEquals(51f / 255f, level.color.blue, 0.01f)
+            assertEquals(15f / 255f, level.color.red, 0.01f)
+            assertEquals(27f / 255f, level.color.green, 0.01f)
+            assertEquals(32f / 255f, level.color.blue, 0.01f)
         }
     }
 

@@ -431,35 +431,62 @@ fun SettingsContent(
             .background(PingoTheme.colors.background),
     ) {
         PingoTopBar(title = "Configurações", onBack = onBack)
+        SettingsSectionsColumn(
+            onShowTerm = onShowTerm,
+            onDeleteAccount = onDeleteAccount,
+            notificacoes = notificacoes,
+            aparencia = aparencia,
+            conta = conta,
+            seguranca = seguranca,
+            privacidade = privacidade,
+            sobre = sobre,
+        )
+    }
+}
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = PingoSpacing.xl, vertical = PingoSpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
-        ) {
-            SectionHeader("Conta")
-            ContaCartao(conta = conta)
-            SectionHeader("Aparência")
-            AparenciaCartao(aparencia = aparencia)
-            SectionHeader("Segurança e categorias")
-            SegurancaCartao(seguranca = seguranca)
-            SectionHeader("Notificações do Pingo")
-            NotificacoesCartao(notificacoes = notificacoes)
-            if (notificacoes.permissaoNotificacaoNegada) {
-                PingoBanner(
-                    title = "Permissão de notificações bloqueada",
-                    description = "Ative as notificações nas configurações do aparelho para receber avisos de assinaturas.",
-                    tone = PingoBannerTone.Warning,
-                    onClick = notificacoes.onAbrirConfiguracoesNotificacao,
-                )
-            }
-            SectionHeader("Privacidade e dados")
-            PrivacidadeCartao(privacidade = privacidade.copy(onShowTerm = onShowTerm, onDeleteAccount = onDeleteAccount))
-            SectionHeader("Sobre o Pingo")
-            SobreCartao(sobre = sobre)
+@Suppress("LongParameterList")
+@Composable
+private fun SettingsSectionsColumn(
+    onShowTerm: () -> Unit,
+    onDeleteAccount: () -> Unit,
+    notificacoes: SettingsNotificacoesUi,
+    aparencia: SettingsAparenciaUi,
+    conta: SettingsContaUi,
+    seguranca: SettingsSegurancaUi,
+    privacidade: SettingsPrivacidadeUi,
+    sobre: SettingsSobreUi,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = PingoSpacing.xl, vertical = PingoSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(PingoSpacing.md),
+    ) {
+        SectionHeader("Conta")
+        ContaCartao(conta = conta)
+        SectionHeader("Aparência")
+        AparenciaCartao(aparencia = aparencia)
+        SectionHeader("Organização")
+        OrganizacaoCartao(onAbrirCategoriasERegras = seguranca.onAbrirCategoriasERegras)
+        SectionHeader("Integrações e IA")
+        IntegracoesCartao(onAbrirAgentesMcp = seguranca.onAbrirAgentesMcp)
+        SectionHeader("Segurança")
+        SegurancaCartao(seguranca = seguranca)
+        SectionHeader("Notificações do Pingo")
+        NotificacoesCartao(notificacoes = notificacoes)
+        if (notificacoes.permissaoNotificacaoNegada) {
+            PingoBanner(
+                title = "Permissão de notificações bloqueada",
+                description = "Ative as notificações nas configurações do aparelho para receber avisos de assinaturas.",
+                tone = PingoBannerTone.Warning,
+                onClick = notificacoes.onAbrirConfiguracoesNotificacao,
+            )
         }
+        SectionHeader("Privacidade e dados")
+        PrivacidadeCartao(privacidade = privacidade.copy(onShowTerm = onShowTerm, onDeleteAccount = onDeleteAccount))
+        SectionHeader("Sobre o Pingo")
+        SobreCartao(sobre = sobre)
     }
 }
 

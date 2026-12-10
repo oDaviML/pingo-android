@@ -89,4 +89,4 @@ private fun registradoEm(lancamento: Lancamento, mes: YearMonth, zona: ZoneId): 
     YearMonth.from(lancamento.dataHora.atZone(zona)) == mes
 
 private const val TOP_CATEGORIAS = 3
-private const val ULTIMOS_LANCAMENTOS = 5
+private const val ULTIMOS_LANCAMENTOS = 3

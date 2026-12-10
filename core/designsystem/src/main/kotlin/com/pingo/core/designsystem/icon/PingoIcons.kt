@@ -644,6 +644,65 @@ object PingoIcons {
         )
     }
 
+    val Bot: ImageVector by lazy {
+        strokeIcon(
+            name = "Bot",
+            "M12 8V4H8",
+            "M6 8H18A2 2 0 0 1 20 10V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V10A2 2 0 0 1 6 8Z",
+            "M2 14h2",
+            "M20 14h2",
+            "M15 13v2",
+            "M9 13v2",
+        )
+    }
+
+    val Calculator: ImageVector by lazy {
+        strokeIcon(
+            name = "Calculator",
+            "M6 2H18A2 2 0 0 1 20 4V20A2 2 0 0 1 18 22H6A2 2 0 0 1 4 20V4A2 2 0 0 1 6 2Z",
+            "M8 6h8",
+            "M16 14v4",
+            "M16 10h.01",
+            "M12 10h.01",
+            "M8 10h.01",
+            "M12 14h.01",
+            "M8 14h.01",
+            "M12 18h.01",
+            "M8 18h.01",
+        )
+    }
+
+    val CalendarClock: ImageVector by lazy {
+        strokeIcon(
+            name = "CalendarClock",
+            "M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5",
+            "M16 2v4",
+            "M8 2v4",
+            "M3 10h5",
+            "M17.5 17.5 16 16.3V14",
+            "M16 10A6 6 0 1 0 16 22A6 6 0 1 0 16 10Z",
+        )
+    }
+
+    val Copy: ImageVector by lazy {
+        strokeIcon(
+            name = "Copy",
+            "M10 8H20A2 2 0 0 1 22 10V20A2 2 0 0 1 20 22H10A2 2 0 0 1 8 20V10A2 2 0 0 1 10 8Z",
+            "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+        )
+    }
+
+    val KeyRound: ImageVector by lazy {
+        strokeIcon(
+            name = "KeyRound",
+            (
+                "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 " +
+                    "1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+                ),
+            "M16.5 7.5h.01",
+        )
+    }
+
     val ArrowRightLeft: ImageVector get() = ArrowLeftRight
     val Backspace: ImageVector get() = Delete
     val CarFront: ImageVector get() = Car

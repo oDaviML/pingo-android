@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pingo.core.designsystem.component.AbaInferior
 import com.pingo.core.designsystem.component.PingoBottomBar
+import com.pingo.core.designsystem.component.PingoDropFab
 import com.pingo.core.designsystem.theme.PingoTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -32,18 +33,21 @@ class PingoBottomBarTest {
 
         composeRule.setContent {
             PingoTheme {
-                PingoBottomBar(
-                    selecionada = AbaInferior.INICIO,
-                    onSelecionar = { selectedTabs += it },
-                    onNovo = { addClicked++ },
-                )
+                androidx.compose.foundation.layout.Column {
+                    PingoDropFab(onClick = { addClicked++ })
+                    PingoBottomBar(
+                        selecionada = AbaInferior.INICIO,
+                        onSelecionar = { selectedTabs += it },
+                    )
+                }
             }
         }
 
         composeRule.onNodeWithTag("aba-INICIO").assertIsDisplayed().assertIsSelected()
-        composeRule.onNodeWithTag("aba-LANCAMENTOS").assertIsDisplayed()
-        composeRule.onNodeWithTag("aba-CONTAS").assertIsDisplayed()
-        composeRule.onNodeWithTag("aba-RELATORIOS").assertIsDisplayed()
+        composeRule.onNodeWithTag("aba-EXTRATO").assertIsDisplayed()
+        composeRule.onNodeWithTag("aba-PLANO").assertIsDisplayed()
+        composeRule.onNodeWithTag("aba-CARTEIRA").assertIsDisplayed()
+        composeRule.onNodeWithTag("aba-ANALISES").assertIsDisplayed()
         composeRule.onNodeWithTag("novo-lancamento")
             .assertIsDisplayed()
             .assertWidthIsAtLeast(48.dp)
@@ -54,11 +58,11 @@ class PingoBottomBarTest {
             composeRule.onNodeWithText(aba.rotulo).assertIsDisplayed()
         }
 
-        composeRule.onNodeWithTag("aba-CONTAS").performClick()
-        composeRule.onNodeWithTag("aba-RELATORIOS").performClick()
+        composeRule.onNodeWithTag("aba-CARTEIRA").performClick()
+        composeRule.onNodeWithTag("aba-ANALISES").performClick()
         composeRule.onNodeWithContentDescription("Novo lançamento").performClick()
 
-        assertEquals(listOf(AbaInferior.CONTAS, AbaInferior.RELATORIOS), selectedTabs)
+        assertEquals(listOf(AbaInferior.CARTEIRA, AbaInferior.ANALISES), selectedTabs)
         assertEquals(1, addClicked)
     }
 }

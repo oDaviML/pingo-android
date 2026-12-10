@@ -218,23 +218,17 @@ class HomeScreenTest {
             onAbrirFaturas = { faturasAbertas.add(it) },
         )
 
-        composeRule.onNodeWithText("Faturas de crédito").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Nubank · crédito").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Faturas").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(Valores.formatar(128450)).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Vence em 19 dias").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithText("Saldos de benefícios").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("VR · Refeição").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Benefícios").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(Valores.formatar(48620)).performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithTag("fatura-inicio-${fatura.instrumentoPublicId}").performScrollTo().performClick()
+        composeRule.onNodeWithTag("secao-faturas-credito").performScrollTo().performClick()
         assertEquals(listOf(fatura.instrumentoPublicId), faturasAbertas)
 
-        composeRule.onNodeWithTag("voucher-inicio-${voucher.instrumentoPublicId}").performScrollTo().performClick()
-        assertEquals(listOf(AbaInferior.CONTAS), abasSelecionadas)
-
-        composeRule.onAllNodesWithText("Ver contas")[0].performScrollTo().performClick()
-        assertEquals(listOf(AbaInferior.CONTAS, AbaInferior.CONTAS), abasSelecionadas)
+        composeRule.onNodeWithTag("secao-saldos-beneficios").performScrollTo().performClick()
+        assertEquals(listOf(AbaInferior.CARTEIRA), abasSelecionadas)
     }
 
     @Test
@@ -246,9 +240,8 @@ class HomeScreenTest {
             ),
         )
 
-        composeRule.onAllNodesWithText("Faturas de crédito").assertCountEquals(0)
-        composeRule.onAllNodesWithText("Saldos de benefícios").assertCountEquals(0)
-        composeRule.onAllNodesWithText("Ver contas").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Faturas").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Benefícios").assertCountEquals(0)
     }
 
     @Test
@@ -264,7 +257,7 @@ class HomeScreenTest {
 
         composeRule.onNodeWithTag("erro-faturas-inicio").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Não foi possível carregar as faturas").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("voucher-inicio-${voucher.instrumentoPublicId}").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("secao-saldos-beneficios").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(Valores.formatar(48620)).performScrollTo().assertIsDisplayed()
         composeRule.onAllNodes(hasText("R$ 0,00") and hasAnyAncestor(hasTestTag("secao-faturas-credito"))).assertCountEquals(0)
     }
@@ -282,7 +275,7 @@ class HomeScreenTest {
 
         composeRule.onNodeWithTag("erro-vouchers-inicio").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Não foi possível carregar os saldos de benefícios").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("fatura-inicio-${fatura.instrumentoPublicId}").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("secao-faturas-credito").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(Valores.formatar(128450)).performScrollTo().assertIsDisplayed()
         composeRule.onAllNodes(hasText("R$ 0,00") and hasAnyAncestor(hasTestTag("secao-saldos-beneficios"))).assertCountEquals(0)
     }
@@ -295,7 +288,7 @@ class HomeScreenTest {
         onMesAnterior: () -> Unit = {},
         onMesProximo: () -> Unit = {},
         onSelecionarAba: (AbaInferior) -> Unit = {},
-        onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CONTAS) },
+        onAbrirFaturas: (String) -> Unit = { onSelecionarAba(AbaInferior.CARTEIRA) },
         mostrarBarraInferior: Boolean = true,
     ) {
         composeRule.setContent {
