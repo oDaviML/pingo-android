@@ -113,23 +113,57 @@ comp "$V"; prop "$V" Day text '"Hoje · qui, 22 out"' "$T"; prop "$V" Total text
 group "$B" "Cards" '{"layout":"horizontal","wrap":true,"gap":24,"crossGap":24,"sizingH":"fixed","width":1340,"sizingV":"hug","fills":[]}'
 G=$R
 
-frame "$G" "BalanceCard" '{"layout":"vertical","gap":16,"padding":20,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","clip":true,"fills":[{"type":"linearGradient","stops":["#09637E","#088395"],"from":[0,0],"to":[1,1]}]}' 372
+frame "$G" "BalanceCard" '{"layout":"vertical","gap":14,"padding":20,"cornerRadius":24,"sizingH":"fixed","sizingV":"hug","clip":true,"fills":[{"type":"linearGradient","stops":["#074B5E","#0A7F91"],"from":[0,0],"to":[1,1]}]}' 372
 V=$R
-step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Ripple", x:250, y:-60, width:180, height:180, props:{absolute:true, fills:[], stroke:"#FFFFFF", strokeWeight:18, opacity:0.08}}')"
-step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Ripple 2", x:290, y:-20, width:100, height:100, props:{absolute:true, fills:[], stroke:"#FFFFFF", strokeWeight:12, opacity:0.08}}')"
-txt "$V" "Saldo de outubro" Overline "#FFFFFF"; set_props "$R" '{"fill":"#CDE6EA"}'
+step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Ripple", x:248, y:-60, width:184, height:184, props:{absolute:true, fills:[], stroke:"#FFFFFF", strokeWeight:16, opacity:0.08}}')"
+step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Ripple 2", x:290, y:-18, width:100, height:100, props:{absolute:true, fills:[], stroke:"#FFFFFF", strokeWeight:10, opacity:0.08}}')"
+txt "$V" "Saldo de outubro" Overline "#FFFFFF"; set_props "$R" '{"fill":"#B8ECF3"}'
 txt "$V" "R\$ 2.481,90" "Amount Large" "#FFFFFF"; set_props "$R" '{"fill":"#FFFFFF"}'; BAL=$R
-row "$V" "Split" 12; SP=$R; set_props "$SP" '{"sizingH":"fill"}'
+row "$V" "Split" 10; SP=$R; set_props "$SP" '{"sizingH":"fill"}'
 for k in "Receitas|+ R\$ 6.200,00|arrow-down-left" "Despesas|- R\$ 3.718,10|arrow-up-right"; do
   lab="${k%%|*}"; rest="${k#*|}"; val="${rest%%|*}"; ic="${rest#*|}"
-  frame "$SP" "$lab" '{"layout":"horizontal","gap":10,"padding":[10,12,10,12],"cornerRadius":14,"crossAlign":"center","sizingH":"fill","sizingV":"hug","fill":"#FFFFFF1F"}'
+  frame "$SP" "$lab" '{"layout":"horizontal","gap":8,"padding":[10,12,10,10],"cornerRadius":14,"crossAlign":"center","sizingH":"fill","sizingV":"hug","fill":"#FFFFFF1A"}'
   P=$R
   icon "$P" white "$ic"
   col "$P" "T" 0; C=$R
-  txt "$C" "$lab" Caption "#FFFFFF"; set_props "$R" '{"fill":"#CDE6EA"}'
-  txt "$C" "$val" "Label" "#FFFFFF"; set_props "$R" '{"fill":"#FFFFFF"}'
+  txt "$C" "$lab" Caption "#FFFFFF"; set_props "$R" '{"fill":"#B8ECF3"}'
+  txt "$C" "$val" "Amount Small" "#FFFFFF"; set_props "$R" '{"fill":"#FFFFFF"}'
 done
-comp "$V"; prop "$V" Balance text '"R$ 2.481,90"' "$BAL"
+frame "$V" "ForecastRow" '{"layout":"horizontal","mainAlign":"spaceBetween","crossAlign":"center","padding":[10,0,0,0],"sizingH":"fill","sizingV":"hug","fills":[],"strokeSides":[true,false,false,false],"stroke":"#FFFFFF24","strokeWeight":1}'
+FRW=$R
+txt "$FRW" "Previsto fim do mês: + R\$ 1.940,00" Caption "#FFFFFF"; set_props "$R" '{"fill":"#DCF1F4"}'; FC=$R
+txt "$FRW" "Ver fluxo ›" "Label Small" "#FFFFFF"; set_props "$R" '{"fill":"#FFFFFF"}'
+comp "$V"; prop "$V" Balance text '"R$ 2.481,90"' "$BAL"; prop "$V" Forecast text '"Previsto fim do mês: + R$ 1.940,00"' "$FC"
+
+VARIANTS=()
+for bkind in Invoices Benefits; do
+  frame "$G" "Kind=$bkind" '{"layout":"vertical","gap":10,"padding":16,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"}' 180
+  V=$R; paint "$V" fill surface; paint "$V" stroke outlineVariant
+  row "$V" "Top" 8; BT=$R; set_props "$BT" '{"sizingH":"fill","mainAlign":"spaceBetween"}'
+  frame "$BT" "IconWrap" '{"layout":"horizontal","mainAlign":"center","crossAlign":"center","cornerRadius":10,"sizingH":"fixed","sizingV":"fixed"}' 32 32
+  if [[ $bkind == Invoices ]]; then
+    paint "$R" fill primaryContainer; icon "$R" deep credit-card
+    txt "$BT" "2 abertas" "Label Small" primary
+    txt "$V" "Faturas" Caption onSurfaceVariant; BTL=$R
+    txt "$V" "R\$ 1.926,60" Title onBackground; BVL=$R
+    frame "$V" "MiniBar" '{"layout":"horizontal","cornerRadius":999,"clip":true,"sizingH":"fill","sizingV":"fixed"}' "" 5
+    PR=$R; paint "$PR" fill surfaceVariant
+    frame "$PR" "Fill" '{"cornerRadius":999,"sizingH":"fixed","sizingV":"fill"}' 94; paint "$R" fill primary
+    txt "$V" "Nubank · Inter" Caption onSurfaceVariant; BSB=$R
+  else
+    paint "$R" fill incomeContainer; icon "$R" success ticket
+    txt "$BT" "VR + VA" "Label Small" income
+    txt "$V" "Benefícios" Caption onSurfaceVariant; BTL=$R
+    txt "$V" "R\$ 700,90" Title income; BVL=$R
+    frame "$V" "MiniBar" '{"layout":"horizontal","cornerRadius":999,"clip":true,"sizingH":"fill","sizingV":"fixed"}' "" 5
+    PR=$R; paint "$PR" fill surfaceVariant
+    frame "$PR" "Fill" '{"cornerRadius":999,"sizingH":"fixed","sizingV":"fill"}' 84; paint "$R" fill income
+    txt "$V" "Caju · recarga 01/11" Caption onSurfaceVariant; BSB=$R
+  fi
+  comp "$V"; prop "$V" Title text "$(jq -cn --arg v "$( [[ $bkind == Invoices ]] && echo 'Faturas' || echo 'Benefícios')" '$v')" "$BTL"; prop "$V" Value text "$(jq -cn --arg v "$( [[ $bkind == Invoices ]] && echo 'R$ 1.926,60' || echo 'R$ 700,90')" '$v')" "$BVL"; prop "$V" Subtitle text "$(jq -cn --arg v "$( [[ $bkind == Invoices ]] && echo 'Nubank · Inter' || echo 'Caju · recarga 01/11')" '$v')" "$BSB"
+  VARIANTS+=("$V")
+done
+combine "BentoStatCard" "$SETH" "${VARIANTS[@]}"
 
 VARIANTS=()
 for status in Open Closed; do
@@ -230,7 +264,7 @@ combine "SettingsRow" "$SET" "${VARIANTS[@]}"
 VARIANTS=()
 for state in Granted Pending Denied; do
   case $state in
-    Granted) bg=incomeContainer; it=success; ic=circle-check; desc="Ativo — lendo notificações dos bancos" ;;
+    Granted) bg=incomeContainer; it=success; ic=circle-check; desc="Lendo notificações dos bancos" ;;
     Pending) bg=warningContainer; it=warning; ic=triangle-alert; desc="Toque para permitir no Android" ;;
     Denied) bg=expenseContainer; it=danger; ic=circle-x; desc="Sem isso o Pingo fica só no manual" ;;
   esac

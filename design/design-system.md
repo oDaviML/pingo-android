@@ -1,121 +1,113 @@
-# Pingo — Design System
+# Pingo: Design System v2 (Clean Aqua Fintech)
 
-Fonte de verdade da STR-172. Arquivo de design: `design/pingo.figcraft` (FigCraft).
-Implementação alvo: `core:designsystem` (Jetpack Compose, ADR-03).
+Fonte de verdade da **PIN-66** (evolução da STR-172). Arquivo de design: `design/pingo.figcraft` (FigCraft).
+Implementação alvo: `core:designsystem` e módulos `feature:*` (Jetpack Compose).
 
-## 1. Identidade
+---
 
-Lúdico e limpo, identidade de gota: mascote gota com olhos, cantos moderados (nada de pílula
-em tudo), teal vivo sobre fundo neutro azulado e movimento sutil, com o “pingar” como assinatura.
+## 1. Direção Visual, Identidade e Microcopy
 
-Logo (página Foundations): `Logo/Mascote`, `Logo/Lockup` (gota + “pingo” em Nunito Black),
-`Logo/App icon` (adaptive, gradiente deep → primary) e `Logo/Mono`.
+**Clean Aqua Fintech** (referências: Copilot Money · Wise · Nubank clean):
+- **Light Mode mineral limpo:** fundo `#F5F7F8`, cards `#FFFFFF` com borda hairline `#E2EAEB` e sombras mínimas. O teal da marca (`#0A7F91` / `#074B5E`) atua com precisão no hero de saldo, elementos ativos e identidade da gota.
+- **Dark Mode grafite em 3 camadas:** `#0B1114` (base) → `#131C21` (cards) → `#1B272E` (sheets/modais elevados), bordas `#202E36`, acento teal luminoso `#29C2D6` e semânticas de alta legibilidade (`#34D399`, `#F87171`, `#FBBF24`).
+- **Identidade preservada:** mascote gota com olhos, assinatura de movimento "pingar" (400 ms) e wordmark `pingo` em **Nunito Black**.
+- **Regra editorial de microcopy:** textos curtos, diretos e escaneáveis (sem frases longas explicando opções e **sem uso de travessões `—` ou `–`** em rótulos, descrições ou títulos).
 
-## 2. Cores
+Logo (página Foundations): `Logo/Mascote`, `Logo/Lockup`, `Logo/App icon` (adaptive `#0A7F91 → #074B5E`) e `Logo/Mono`.
 
-Paleta base: `#09637E` deep · `#088395` primary · `#7AB2B2` soft · `#EBF4F6` surface.
-Coleção de variáveis `Pingo`, modos **Light** e **Dark**. Componentes sempre usam o token.
+---
+
+## 2. Arquitetura de Informação (IA) e Navegação v2
+
+Barra inferior de **5 abas por domínio** + **FAB Gota `+` vetorial contextual**:
+
+| Aba | Domínio mental | Conteúdo e telas filhas | FAB Gota `+` |
+| --- | --- | --- | --- |
+| **Início** | Pulso do mês | Header limpo (`[Gota + Saudação]`, ícone Revisão com badge, Configurações; **sem badge `Ativa` e sem ícone constante de atualização**). Quando houver nova versão, abre **Modal de Atualização (`T-02.5`)** com changelog e botões `Depois` / `Atualizar agora`. Hero `BalanceCard` v2, Bento 2×1 (Faturas + Benefícios), Próximos 7 dias (até 3), Últimos lançamentos (até 3), alertas contextuais (Captura parada / Checklist CLT). | Novo lançamento |
+| **Extrato** | Passado e presente | Busca, filtros (sheet), chip Pendentes, swipe (excluir/categoria + desfazer), exportação CSV, detalhe/edição (`T-08`). Novo lançamento (`T-07`) e Detalhe (`T-08`) usam **`PaymentMethodSelector`** tátil de 3 cartões (`Pix / Conta`, `Crédito`, `Débito`). | Novo lançamento |
+| **Plano** | Futuro e compromissos | `PlanoTabs` com 3 segmentos: **Fluxo** (`DeficitAlertCard` de alto impacto + `CashFlowChart` 3/6/12m com eixo Y, rótulos de saldo e grade 3 colunas, sem tela de Premissas + `ReliefMilestoneCard` + Dívidas × consumo) · **Recorrências** (Fixas + Assinaturas unificadas, pendentes de confirmação, criação com cartões curtos `Automática` / `Lembrete`) · **Empréstimos** (`LoanSummaryCard`, `PayrollChecklistCard` CLT, `LoanContractCard`, Detalhe/Parcelas, **Simulador Antecipação/Portabilidade**). | Contextual (Lançamento / Recorrência / Empréstimo) |
+| **Carteira** | Instrumentos financeiros | Resumo bento, Cartões de crédito & Faturas (`T-04.2` com botão **`Marcar fatura como paga`** + sheet `T-04.4`), Contas e débito, Benefícios VR/VA/VT (ajuste de saldo `T-04.3` + **Rateio de recarga única Caju VR/VA/VT `T-04.5`**), Cadastro/Edição (`T-09`). | Nova conta |
+| **Análises** | Retrospectiva pura | Seletor de mês, `DonutChart`, `ComparisonRow`, `CategoryRow`, **`IncomeExpenseBars`** v2 (eixo Y, rótulos de saldo por mês, destaque da coluna ativa e resumo 3 colunas), Exportar período CSV. | *(oculto)* |
+
+**Configurações v2 (`T-11`):**
+1. Conta (perfil + sair)
+2. Aparência (Tema: Sistema / Claro / Escuro)
+3. Organização (`Categorias e regras`)
+4. **Integrações & IA (`Agentes IA / MCP` · `T-15`)**
+5. Segurança (`Biometria` + `Bloquear após`)
+6. Notificações do Pingo
+7. Privacidade e dados (Telemetria, Termo LGPD, Excluir conta)
+8. Sobre (versão e verificação manual de atualização APK)
+
+---
+
+## 3. Cores (Coleção `Pingo` · Modos Light e Dark)
 
 | Token | Light | Dark | Uso |
 | --- | --- | --- | --- |
-| background | #EBF4F6 | #0B2A33 | fundo das telas |
-| surface | #FFFFFF | #0F3A47 | cards, sheets, campos |
-| surfaceVariant | #DCEAEC | #13404E | apoio, trilhos, chips inativos |
-| primary | #088395 | #1AA7BC | ação principal, seleção |
-| primaryPressed | #09637E | #7AB2B2 | estado pressionado |
-| onPrimary | #FFFFFF | #04222A | conteúdo sobre primary |
-| primaryContainer | #CDE6EA | #13505F | botão tonal, chip selecionado, indicador da aba |
-| onPrimaryContainer | #09637E | #CDE6EA | conteúdo sobre container |
-| secondary | #7AB2B2 | #7AB2B2 | tonal pressionado, detalhes |
-| brand | #09637E | #7AB2B2 | logo, títulos de marca |
-| onBackground | #0B2A33 | #EBF4F6 | texto principal |
-| onSurfaceVariant | #4A6A72 | #9FBEC4 | texto secundário |
-| outline / outlineVariant | #AFCBCE / #D3E3E5 | #2C5560 / #1E4955 | bordas / divisórias |
-| disabledContainer / onDisabled | #DCE3E5 / #9DB3B8 | #1B3F49 / #5E7F87 | desabilitado |
-| expense · Pressed · Container | #C8453B · #A8362D · #F8E1DF | #F08A82 · #F4A59E · #4A2522 | despesa, destrutivo |
-| income · Container | #2E7D5B · #DDEFE6 | #6FC79E · #1F3F31 | receita, sucesso |
-| transfer | #6B7A80 | #9FB1B6 | transferência |
-| warning · Container · onContainer | #C9802B · #FBEFD9 · #7A4E12 | #E6A84F · #4A3517 · #F3D29E | alertas, pendente |
-| scrim | #0B2A33 40% | #000 60% | atrás de sheets e diálogos |
+| `background` | `#F5F7F8` | `#0B1114` | Fundo mineral / grafite |
+| `surface` | `#FFFFFF` | `#131C21` | Cards, barras, campos |
+| `surfaceElevated` | `#FFFFFF` | `#1B272E` | Bottom sheets, diálogos, modais no Dark |
+| `surfaceVariant` | `#EBF0F2` | `#1A252C` | Trilhos, chips inativos, caixas internas, snippet MCP |
+| `primary` | `#0A7F91` | `#29C2D6` | Ação principal, aba ativa, acento cirúrgico |
+| `primaryPressed` | `#075E6E` | `#5CD4E3` | Estado pressionado |
+| `onPrimary` | `#FFFFFF` | `#041B21` | Conteúdo sobre primary |
+| `primaryContainer` | `#DCF1F4` | `#103A44` | Botão tonal, chip selecionado, pill da aba |
+| `onPrimaryContainer` | `#075363` | `#B8ECF3` | Texto/ícone sobre container |
+| `secondary` | `#6FA8AE` | `#6FA8AE` | Detalhes suaves, ondas |
+| `brand` | `#074B5E` | `#4DD0E1` | Wordmark, títulos de marca, endpoint MCP |
+| `onBackground` | `#0F1B20` | `#F1F5F7` | Texto principal |
+| `onSurfaceVariant` | `#52646C` | `#94A8B2` | Texto secundário e metadados |
+| `outline` / `outlineVariant` | `#C7D4D9` / `#E2EAEB` | `#2E404A` / `#202E36` | Bordas interativas / divisórias hairline |
+| `disabledContainer` / `onDisabled` | `#E4EAEC` / `#96A8B0` | `#19242A` / `#556973` | Desabilitado |
+| `expense` · `Pressed` · `Container` | `#D13F38` · `#AE312B` · `#FCE8E7` | `#F87171` · `#FCA5A5` · `#3D1C1E` | Despesa, déficit, destrutivo |
+| `income` · `Container` | `#187D58` · `#E0F5EC` | `#34D399` · `#12362B` | Receita, economia, positivo |
+| `transfer` | `#5F7078` | `#96A8B0` | Transferência neutra |
+| `warning` · `Container` · `onContainer` | `#C2781A` · `#FEF3DC` · `#7C4A0B` | `#FBBF24` · `#3B2D14` · `#FDE09B` | Alertas, folha CLT pendente, cautela |
+| `scrim` | `#0B1114 40%` | `#000000 65%` | Fundo de sheets e diálogos |
 
-Contraste: `primary` sobre branco ≈ 3,9:1 — use em superfícies, ícones e texto ≥ 18 sp;
-texto pequeno sobre claro usa `brand`/`onPrimaryContainer` (≈ 7:1).
+---
 
-## 3. Tipografia — Nunito
+## 4. Tipografia: Plus Jakarta Sans + Space Grotesk Mono (+ Nunito na marca)
 
-| Estilo | Peso | Tamanho/linha | Uso |
-| --- | --- | --- | --- |
-| Amount Large | ExtraBold | 40/48 · tnum | saldo, valor do lançamento manual |
-| Display | ExtraBold | 32/40 | títulos grandes |
-| Headline | Bold | 24/32 | valores de card, títulos de seção |
-| Title | Bold | 20/28 | títulos de diálogo/sheet |
-| Subtitle | SemiBold | 18/24 | top bars, seletor de mês |
-| Body Strong / Body / Body Small | SemiBold / Regular / Regular | 16/24 · 16/24 · 14/20 | texto |
-| Label / Label Small | Bold / SemiBold | 14/20 · 12/16 | botões, chips, rótulos |
-| Caption | Regular | 12/16 | metadados |
-| Overline | ExtraBold, caixa alta, +8% | 11/16 | cabeçalhos de grupo e de dia |
-| Amount | Bold · tnum | 16/24 | valores em listas |
+| Estilo | Família & Peso | Tamanho/Linha | Tracking / Features | Uso |
+| --- | --- | --- | --- | --- |
+| `Amount Large` | Plus Jakarta Sans ExtraBold | 38/44 | `-2%` · `tnum` | Hero de saldo, valor principal |
+| `Display` | Plus Jakarta Sans ExtraBold | 30/38 | `-2%` | Títulos grandes de aba (`TopAppBar Large`) |
+| `Headline` | Plus Jakarta Sans Bold | 24/30 | `-1%` | Valores de destaque, títulos de tela |
+| `Title` | Plus Jakarta Sans Bold | 20/26 | `-0.5%` | Bento KPIs, títulos de diálogo/sheet |
+| `Subtitle` | Plus Jakarta Sans SemiBold | 17/23 | `0` | Top bars internas, `SectionHeader` |
+| `Body Strong` / `Body` / `Body Small` | Plus Jakarta Sans SemiBold / Regular / Regular | 15/22 · 15/22 · 14/20 | `0` | Texto principal e descrições |
+| `Label` / `Label Small` | Plus Jakarta Sans SemiBold | 14/20 · 12/16 | `0` | Botões, chips, badges, abas |
+| `Caption` | Plus Jakarta Sans Regular | 12/16 | `0` | Metadados e datas |
+| `Overline` | Plus Jakarta Sans Bold | 11/16 | `+8%` · UPPERCASE | Cabeçalhos de grupo e de dia |
+| `Amount` / `Amount Small` | Plus Jakarta Sans Bold / SemiBold | 15/22 · 13/18 | `tnum` | Valores em listas e chips |
+| `Mono` | Space Grotesk Medium | 12/18 | `tnum` | Endpoint MCP, snippets JSON, prefixo de token |
+| Wordmark | **Nunito Black** | 44–52 | `-3%` | Exclusivo para `pingo` em `Logo/Lockup` e `Logo/Mono` |
 
-## 4. Forma, espaço e elevação
+---
 
-- Raios: `xs 4` badges · `sm 8` chips/checkbox · `md 12` botões/campos · `lg 16` cards ·
-  `xl 20` cards de destaque e sheets · `full` FAB, avatar, switch.
-- Espaço base 4: 4 · 8 · 12 · 16 · 20 · 24 · 32. Margem lateral 16–20 dp, área de toque ≥ 48 dp.
-- Elevação (estilos de efeito): `Elevation/1` cards · `Elevation/2` menus, FAB, barra inferior ·
-  `Elevation/3` sheets e diálogos. Sombra sempre tingida de `#0B2A33`, nunca preta.
+## 5. Biblioteca de Componentes v2 (página `Components`)
 
-## 5. Ícones
-
-Lucide, traço 2, 24 dp (`design/icons/src`, componentes `Icon/<nome>`). O build gera cópias
-tingidas por tom em `design/.build/icons/<tom>`; no Compose, use o mesmo conjunto com `tint`.
-
-## 6. Movimento
-
-Detalhado na página **Motion**. Durações `motion/short 150`, `motion/medium 250`,
-`motion/long 400` ms; curvas `standard (0.2,0,0,1)`, `decelerate (0,0,0,1)`, `accelerate (0.3,0,1,1)`
-e `spring/gentle`. “Pingar” (400 ms): gota cai, toca a lista, abre duas ondas e o item entra com
-fade + 8 dp — os 5 quadros estão ligados por Smart Animate (flow “Pingar”). Com “Remover animações”
-ativo no Android, tudo vira corte ou fade de 100 ms.
-
-## 7. Componentes (página Components)
-
-| Board | Componentes e variantes |
+| Board | Componentes e novidades v2 |
 | --- | --- |
-| Botões | `Button` Type (Primary, Tonal, Outline, Text, Danger) × State (Default, Pressed, Disabled, Loading) × Size (Medium 48, Small 36), props Label/Icon · `IconButton` Style × State · `FAB` Regular/Extended × Default/Pressed |
-| Campos | `TextField` (Default, Focused, Filled, Error, Disabled, ReadOnly) · `SearchField` · `Select` (Closed, Open com menu, Disabled) · `AmountField` (Empty, Filled, Error) · `TextArea` · `PinInput` · `NumericKeypad` |
-| Seleção | `Checkbox` · `Radio` · `Switch` · `FilterChip` (Toggle/Menu × Selected) · `InputChip` · `CategoryChip` · `SegmentedControl` (despesa/receita/transferência) · `Tabs` (faturas) |
-| Datas e horários | `MonthSelector` · `MonthGrid` · `DatePicker` (Single, Range) · `DatePickerDialog` · `DayOfMonthPicker` (fechamento/vencimento) · `TimePicker` (Dial, Wheel) |
-| Navegação | `StatusBar` · `GestureBar` · `TopAppBar` (Home, Large, Small, Modal) · `NavItem` · `BottomNavBar` (4 abas + “+” em gota) · `OnboardingStepper` (1–8) · `BottomSheet` (com slot) · `SectionHeader` |
-| Listas e cartões | `InstitutionAvatar` (5 bancos + Outra) · `CategoryAvatar` · `TransactionItem` Type × Status (Confirmed, Pending, Manual) · `SwipeAction` · `DayHeader` · `BalanceCard` · `InvoiceCard` (Open, Closed) · `VoucherCard` · `DebitCard` · `CategoryRow` · `SettingsRow` (Navigation, Switch, Value, Danger) · `PermissionItem` (Granted, Pending, Denied) · `SubscriptionRow` · `StatTile` · `ReviewCard` (4 motivos) |
-| Feedback | `Banner` (Info, Warning, Error, Success) · `Snackbar` (com Desfazer) · `Dialog` (Destructive, Confirm) · `Badge` · `StatusTag` · `LinearProgress` · `Spinner` · `SkeletonItem` · `EmptyState` (NoData, NoResults, AllDone, ManualOnly) · `Tooltip` |
-| Gráficos | `DonutChart` · `ComparisonRow` (Up/Down) · `IncomeExpenseBars` (6 meses) |
+| `Board/Buttons` | `Button` (5 tipos × 4 estados × 2 tamanhos), `IconButton`, `FAB` |
+| `Board/Inputs` | `TextField`, `SearchField`, `Select`, `AmountField`, `TextArea`, `PinInput`, `NumericKeypad` |
+| `Board/Selection` | `Checkbox`, `Radio`, `Switch`, `FilterChip`, `InputChip`, `CategoryChip`, `SegmentedControl`, `Tabs` |
+| `Board/Pickers` | `MonthSelector`, `MonthGrid`, `DatePicker`, `DatePickerDialog`, `DayOfMonthPicker`, `TimePicker` |
+| `Board/Navigation` *(v2)* | `StatusBar`/`StatusBarDark`, `GestureBar`, `TopAppBar` (`Home`/`HomeDark` limpos sem pill `Ativa`, `Large`/`LargeDark`, `Small`/`SmallDark`, `Modal`), `NavItem`/`NavItemDark` (5 abas), **`DropFAB`** (vetor gota simétrico sem ponta cortada), **`BottomNavBar` (5 abas)**, **`PlanoTabs` (Fluxo · Recorrências · Empréstimos)**, `OnboardingStepper`, `BottomSheet`, `SectionHeader` |
+| `Board/Data` *(v2)* | `InstitutionAvatar`, `CategoryAvatar`, `TransactionItem`, `SwipeAction`, `DayHeader`, **`BalanceCard` v2**, **`BentoStatCard`**, `InvoiceCard`, `VoucherCard`, `DebitCard`, `CategoryRow`, `SettingsRow`, `PermissionItem`, `SubscriptionRow`, `RecurrenceRow`, `StatTile`, `ReviewCard` |
+| `Board/Feedback` & `Board/Charts` | `Banner`, `Snackbar`, `Dialog`, `Badge`, `StatusTag`, `LinearProgress`, `Spinner`, `SkeletonItem`, `EmptyState`, `Tooltip`, `DonutChart`, `ComparisonRow`, **`IncomeExpenseBars` v2** (eixo Y, rótulos de saldo mensal, coluna ativa destacada, resumo 3 colunas) |
+| **`Board/V2Flows` *(NOVO)*** | **`PaymentMethodSelector`** (3 cartões táteis Pix/Crédito/Débito), **`DeficitAlertCard`** (destaque coral compacto), **`CashFlowChart`** (3/6/12m com eixo Y, rótulos de saldo e resumo 3 colunas), **`ReliefMilestoneCard`**, **`LoanSummaryCard`**, **`PayrollChecklistCard`**, **`LoanContractCard`**, **`InstallmentRow`**, **`SimulatorResultCard`**, **`UpdateModalCard`** (modal changelog + Depois/Atualizar), **`VoucherSplitRow`** (rateio recarga Caju VR/VA/VT), **`McpConfigCard`/`Dark`**, **`ApiTokenCard`/`Dark`** |
 
-Nomes dos componentes = nomes dos composables (`PingoButton`, `PingoTextField`…), e as
-propriedades viram parâmetros.
+---
 
-## 8. Trabalhando no FigCraft
+## 6. Build e Reprodutibilidade no FigCraft
 
-- CLI headless: **`figcraft-cli`**. O binário `figcraft` é o app desktop (abre janela).
-- Fonte: `design/scripts/*.jsonl` — comandos FigCraft puros, um por linha, com `{"$step": n}`
-  referenciando nós criados antes no mesmo script. Rodam em ordem; cada um é tudo-ou-nada.
-- `design/build.sh` gera os ícones tingidos, valida as referências (`tools/check-refs.jq`),
-  resolve `{"@ref": "Nome"}` para componentes de scripts anteriores, roda os scripts e exporta
-  `exports/Foundations.png`, `exports/Components/*.png` e `exports/Motion/*.png`.
-- `tools/authoring/*.sh` geram os `.jsonl` das matrizes de variantes (o que seria inviável
-  numerar à mão). Edite o gerador e rode `bash tools/authoring/<board>.sh scripts/<board>.jsonl`.
-- Para abrir e mexer visualmente: `figcraft design/pingo.figcraft`. Edições feitas no app não
-  voltam para os scripts — combine antes qual dos dois é a fonte de uma mudança.
-- Requisitos: `figcraft-cli` 0.7+, `jq`, fonte Nunito instalada (`~/.local/share/fonts`).
-
-## 9. Limitações conhecidas (FigCraft 0.7)
-
-- Modo de variável definido no componente principal não passa para as instâncias; por isso as
-  variantes ligam as cores direto nos tokens, sem coleção de “tons”.
-- Ícones importados de SVG têm cor fixa por tom (não seguem Light/Dark); no Compose a cor vem
-  do `tint`.
-- Emoji não renderiza na Nunito no export (aparece no app pela fonte do sistema).
-
-## 10. Próximo passo
-
-Protótipos completos das telas T-01 a T-11 na página **Screens**, montados só com instâncias
-destes componentes, com estados (vazio, filtros, permissão negada) e navegação do §13.
+```bash
+cd pingo-android/design
+for s in 10-foundations 11-icons 24-navigation 25-data 26-feedback 27-v2-flows 30-motion 40-screens; do
+  bash "tools/authoring/$s.sh" "scripts/$s.jsonl"
+done
+bash build.sh
+```

@@ -43,7 +43,7 @@ for k in 0 1 2 3; do
 done
 step proto.flow.add "$(jq -cn --argjson s "$(ref "${FRAMES[0]}")" '{start:$s, name:"Pingar"}')"
 
-board "Board/Motion tokens" "Movimento" "Animações curtas e informativas (150–400 ms). Nada pisca, nada quica forte. Com “Remover animações” do Android ativo, tudo vira corte seco ou fade de 100 ms." 0 520 1400
+board "Board/Motion tokens" "Movimento" "Animações curtas e informativas (150 a 400 ms). Com Remover animações ativo no Android, tudo vira corte seco ou fade de 100 ms." 0 520 1400
 M=$R
 
 group "$M" "Easing e duração"
@@ -70,7 +70,7 @@ for r in "Animação|Onde|Como|Duração · curva" \
          "Contador de saldo|card de saldo (Início)|número corre do valor antigo ao novo, algarismos tabulares|250 ms · standard" \
          "Toque no FAB|botão + em gota|escala 0,94 ao pressionar, volta com mola|150 ms · spring/gentle" \
          "Troca de aba|barra inferior|indicador desliza + crossfade do conteúdo|150 ms · standard" \
-         "Deslizar item|lista de lançamentos|revela ação com resistência; passa de 40% e confirma; solta e volta com mola|— · spring/gentle" \
+         "Deslizar item|lista de lançamentos|revela ação com resistência; passa de 40% e confirma; volta com mola|gesto · spring/gentle" \
          "Puxar para atualizar|Início, Status da captura|gota enche conforme puxa e pinga ao soltar|250 ms · decelerate" \
          "Snackbar|exclusão com Desfazer|sobe 16 dp + fade; some sozinho em 4 s|200 ms · decelerate" \
          "Bottom sheet / diálogo|trocar categoria, confirmações|sobe da base + scrim em fade|250 ms · decelerate" \

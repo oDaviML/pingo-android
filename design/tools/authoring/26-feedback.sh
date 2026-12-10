@@ -106,8 +106,8 @@ done
 combine "LinearProgress" "$SETH" "${VARIANTS[@]}"
 frame "$G" "Spinner" '{"sizingH":"fixed","sizingV":"fixed","fills":[]}' 40 40
 V=$R
-step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Track", x:2, y:2, width:36, height:36, props:{fills:[], stroke:"#DCEAEC", strokeWeight:4}}')"
-step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Arc", x:2, y:2, width:36, height:36, props:{fills:[], stroke:"#088395", strokeWeight:4, strokeCap:"round", arcStart:-90, arcSweep:110, arcInner:0.78}}')"
+step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Track", x:2, y:2, width:36, height:36, props:{fills:[], stroke:"#EBF0F2", strokeWeight:4}}')"
+step node.create "$(jq -cn --argjson p "$(ref "$V")" '{type:"ellipse", parent:$p, name:"Arc", x:2, y:2, width:36, height:36, props:{fills:[], stroke:"#0A7F91", strokeWeight:4, strokeCap:"round", arcStart:-90, arcSweep:110, arcInner:0.78}}')"
 comp "$V"
 
 group "$B" "Skeleton"
@@ -170,7 +170,7 @@ V=$R; paint "$V" fill surface
 frame "$V" "Ring" '{"sizingH":"fixed","sizingV":"fixed","fills":[]}' 152 152
 RG=$R
 start=-90
-for seg in "0.32|#09637E" "0.21|#088395" "0.17|#7AB2B2" "0.12|#C9802B" "0.18|#B9D4D7"; do
+for seg in "0.32|#074B5E" "0.21|#0A7F91" "0.17|#6FA8AE" "0.12|#C2781A" "0.18|#C7D4D9"; do
   frac="${seg%|*}"; col="${seg#*|}"
   step node.create "$(jq -cn --argjson p "$(ref "$RG")" --arg c "$col" --argjson s "$start" --argjson f "$frac" '{type:"ellipse", parent:$p, name:"Segment", x:0, y:0, width:152, height:152, props:{fill:$c, arcStart:$s, arcSweep:($f * 360 - 3), arcInner:0.68}}')"
   start=$(awk -v s="$start" -v f="$frac" 'BEGIN{printf "%.2f\n", s + f*360}')
@@ -180,7 +180,7 @@ CE=$R
 txt "$CE" "Despesas" Caption onSurfaceVariant
 txt "$CE" "R\$ 3.718" Title onBackground; TOT=$R
 col "$V" "Legend" 10; LG=$R; set_props "$LG" '{"sizingH":"fill"}'
-for it in "Alimentação|32%|#09637E" "Mercado|21%|#088395" "Transporte|17%|#7AB2B2" "Assinaturas|12%|#C9802B" "Outros|18%|#B9D4D7"; do
+for it in "Alimentação|32%|#074B5E" "Mercado|21%|#0A7F91" "Transporte|17%|#6FA8AE" "Assinaturas|12%|#C2781A" "Outros|18%|#C7D4D9"; do
   name="${it%%|*}"; rest="${it#*|}"; pct="${rest%%|*}"; col="${rest#*|}"
   row "$LG" "Item" 8; LI=$R; set_props "$LI" '{"sizingH":"fill"}'
   frame "$LI" "Key" '{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"}' 10 10; set_props "$R" "$(jq -cn --arg c "$col" '{fill:$c}')"
@@ -210,25 +210,53 @@ combine "ComparisonRow" "$SET" "${VARIANTS[@]}"
 
 group "$C" "IncomeExpenseBars"
 G=$R
-frame "$G" "IncomeExpenseBars" '{"layout":"vertical","gap":16,"padding":20,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug"}' 412
-V=$R; paint "$V" fill surface
-row "$V" "Legend" 16
-LG=$R
+frame "$G" "IncomeExpenseBars" '{"layout":"vertical","gap":14,"padding":18,"cornerRadius":20,"sizingH":"fixed","sizingV":"hug","strokeWeight":1,"strokeAlign":"inside"}' 372
+V=$R; paint "$V" fill surface; paint "$V" stroke outlineVariant
+row "$V" "Header" 8; HD=$R; set_props "$HD" '{"sizingH":"fill","mainAlign":"spaceBetween"}'
+row "$HD" "Legend" 12; LG=$R
 for k in "Receitas|income" "Despesas|expense"; do
-  row "$LG" "Key" 6; K=$R
-  frame "$K" "Dot" '{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"}' 10 10; paint "$R" fill "${k#*|}"
-  txt "$K" "${k%|*}" "Label Small" onSurfaceVariant
+  row "$LG" "Key" 5; K=$R
+  frame "$K" "Dot" '{"cornerRadius":3,"sizingH":"fixed","sizingV":"fixed"}' 9 9; paint "$R" fill "${k#*|}"
+  txt "$K" "${k%|*}" Caption onSurfaceVariant
 done
-frame "$V" "Plot" '{"layout":"horizontal","gap":0,"mainAlign":"spaceBetween","crossAlign":"max","sizingH":"fill","sizingV":"fixed","fills":[],"strokeSides":[false,false,true,false],"strokeWeight":1}' "" 160
+frame "$HD" "NetPill" '{"layout":"horizontal","padding":[3,9,3,9],"cornerRadius":8,"sizingH":"hug","sizingV":"hug"}'
+paint "$R" fill incomeContainer; txt "$R" "Out: + R\$ 2,5k" "Label Small" income
+
+frame "$V" "ChartWrap" '{"layout":"horizontal","gap":8,"crossAlign":"max","sizingH":"fill","sizingV":"hug","fills":[]}'
+CW=$R
+frame "$CW" "YAxis" '{"layout":"vertical","mainAlign":"spaceBetween","crossAlign":"max","padding":[18,0,22,0],"sizingH":"fixed","sizingV":"fixed","fills":[]}' 24 166
+YA=$R
+for yv in "6k" "4k" "2k" "0"; do txt "$YA" "$yv" Caption onSurfaceVariant; done
+
+frame "$CW" "PlotCol" '{"layout":"vertical","gap":0,"sizingH":"fill","sizingV":"hug","fills":[]}'
+PC=$R
+frame "$PC" "Plot" '{"layout":"horizontal","gap":4,"mainAlign":"spaceBetween","crossAlign":"max","padding":[6,4,0,4],"sizingH":"fill","sizingV":"fixed","fills":[],"strokeSides":[false,false,true,false],"strokeWeight":1}' "" 144
 PL=$R; paint "$PL" stroke outlineVariant
-for m in "mai|120|98" "jun|120|110" "jul|124|132" "ago|126|104" "set|128|116" "out|130|78"; do
-  IFS='|' read -r lab inc exp <<< "$m"
-  frame "$PL" "Month/$lab" '{"layout":"vertical","gap":6,"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]}'
-  MO=$R
-  row "$MO" "Bars" 4; BR=$R; set_props "$BR" '{"crossAlign":"max"}'
-  frame "$BR" "Income" '{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"}' 14 "$inc"; paint "$R" fill income
-  frame "$BR" "Expense" '{"cornerRadius":[6,6,2,2],"sizingH":"fixed","sizingV":"fixed"}' 14 "$exp"; paint "$R" fill "$( [[ $lab == out ]] && echo expense || echo expenseContainer)"
+for m in "mai|96|76|+1,1k|income" "jun|96|86|+0,5k|income" "jul|100|108|-0,4k|expense" "ago|102|82|+1,1k|income" "set|104|92|+0,6k|income" "out|112|66|+2,5k|income"; do
+  IFS='|' read -r lab inc exp net ntone <<< "$m"
+  if [[ $lab == out ]]; then
+    frame "$PL" "Month/$lab" '{"layout":"vertical","gap":5,"padding":[6,6,0,6],"cornerRadius":[10,10,0,0],"crossAlign":"center","sizingH":"hug","sizingV":"hug"}'
+    MO=$R; paint "$MO" fill surfaceVariant
+  else
+    frame "$PL" "Month/$lab" '{"layout":"vertical","gap":5,"padding":[6,2,0,2],"crossAlign":"center","sizingH":"hug","sizingV":"hug","fills":[]}'
+    MO=$R
+  fi
+  txt "$MO" "$net" Caption "$( [[ $lab == out || $ntone == expense ]] && echo "$ntone" || echo onSurfaceVariant )"
+  row "$MO" "Bars" 3; BR=$R; set_props "$BR" '{"crossAlign":"max"}'
+  frame "$BR" "Income" '{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"}' 12 "$inc"; paint "$R" fill income
+  if [[ $lab != out ]]; then set_props "$R" '{"opacity":0.55}'; fi
+  frame "$BR" "Expense" '{"cornerRadius":[5,5,2,2],"sizingH":"fixed","sizingV":"fixed"}' 12 "$exp"; paint "$R" fill expense
+  if [[ $lab != out ]]; then set_props "$R" '{"opacity":0.55}'; fi
 done
-row "$V" "Labels" 0; LB=$R; set_props "$LB" '{"sizingH":"fill","mainAlign":"spaceBetween","padding":[0,4,0,4]}'
-for lab in mai jun jul ago set out; do txt "$LB" "$lab" Caption "$( [[ $lab == out ]] && echo primary || echo onSurfaceVariant)"; done
+row "$PC" "Labels" 0; LB=$R; set_props "$LB" '{"sizingH":"fill","mainAlign":"spaceBetween","padding":[6,10,0,10]}'
+for lab in mai jun jul ago set out; do txt "$LB" "$lab" "$( [[ $lab == out ]] && echo 'Label Small' || echo Caption )" "$( [[ $lab == out ]] && echo primary || echo onSurfaceVariant )"; done
+
+frame "$V" "SelectedSummary" '{"layout":"horizontal","gap":8,"padding":[10,12,10,12],"cornerRadius":12,"sizingH":"fill","sizingV":"hug"}'
+SS=$R; paint "$SS" fill surfaceVariant
+for sm in "Receitas out|+ R\$ 6.200|income" "Despesas out|- R\$ 3.718|expense" "Sobra|+ R\$ 2.482|primary"; do
+  IFS='|' read -r sl sv sc <<< "$sm"
+  col "$SS" "M/$sl" 2; MC=$R; set_props "$MC" '{"sizingH":"fill"}'
+  txt "$MC" "$sl" Caption onSurfaceVariant
+  txt "$MC" "$sv" "Amount Small" "$sc"
+done
 comp "$V"
